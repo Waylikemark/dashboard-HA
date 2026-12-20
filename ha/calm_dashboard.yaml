@@ -40,8 +40,8 @@ script:
                   title: Dashboard bijgewerkt
                   message: "{{ result.stdout }}. Open het dashboard opnieuw om de nieuwe versie te zien."
 
-# GitHub calls the webhook as soon as a new version has been built. The call itself carries no data: it only
-# says "come and look". HA also looks at startup, in case it was off when the call came.
+# GitHub calls the webhook at every step of a build; only the last one ("completed") counts. The call only says
+# "come and look": nothing from it is used. HA also looks at startup, in case it was off when the call came.
 automation:
   - id: calm_dashboard_update
     alias: Dashboard automatisch bijwerken
@@ -52,6 +52,8 @@ automation:
         local_only: false
       - trigger: homeassistant
         event: start
+    conditions:
+      - "{{ trigger.platform != 'webhook' or (trigger.json | default({})).get('action') == 'completed' }}"
     actions:
       - action: script.calm_dashboard_update
     mode: single

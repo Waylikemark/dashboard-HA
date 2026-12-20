@@ -92,10 +92,10 @@ Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel
    voorwaarden, badges.
 
 ## Uitrollen naar Home Assistant
-Push naar `main` → GitHub Actions test en bouwt → tak `ha` (alleen gebouwde bestanden) → webhook naar HA (secret
-`HA_WEBHOOK_URL`) → HA haalt op met `ha/update.py` (ook bij opstarten, of script "Dashboard bijwerken"). Bewust geen vast interval.
+Push naar `main` → GitHub Actions test en bouwt → tak `ha` (alleen gebouwde bestanden) → GitHub-webhook naar HA
+(event "Workflow runs"; HA reageert alleen op `completed`) → HA haalt op met `ha/update.py` (ook bij opstarten, of script "Dashboard bijwerken"). Bewust geen vast interval.
 Dus: **een push naar `main` staat binnen enkele minuten live.** Alleen pushen als de eigenaar erom vraagt.
-Logs van GitHub Actions zijn openbaar: laat er nooit het adres van HA in verschijnen.
+Het seintje komt bewust niet uit een Actions-stap: die servers worden door Cloudflare geweerd, en de logs zijn openbaar.
 Wijzigt `ha/`, dan moeten die bestanden in HA opnieuw met de hand gekopieerd worden.
 
 Draaien: `npm run dev` (demohuis, of je eigen huis uit `local/mockHome.js`; `?demo` = altijd demohuis, `?error` = HA weigert alles,

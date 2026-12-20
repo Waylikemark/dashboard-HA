@@ -51,15 +51,21 @@ Gaat er iets mis, dan krijg je een melding met de reden en blijft de oude versie
 ### Meteen bijwerken na een push (voor je eigen repo of fork)
 
 Elke push naar `main` wordt door GitHub getest en gebouwd (`.github/workflows/build.yml`). Het resultaat staat in de tak `ha`.
-Daarna kan GitHub je Home Assistant een seintje geven:
+Daarna kan GitHub je Home Assistant een seintje geven. Je Home Assistant moet daarvoor van buitenaf bereikbaar zijn.
 
 1. Gebruik je een fork? Zet dan je eigen repo bij `REPO` in `ha/update.py`.
-2. Maak op GitHub onder Settings › Secrets and variables › Actions een *repository secret* met de naam `HA_WEBHOOK_URL`
-   en als waarde `https://JOUW-HA-ADRES/api/webhook/DE_CODE` (het adres waarmee je HA buitenshuis opent).
+2. Ga op GitHub naar Settings › Webhooks › Add webhook en vul in:
+   - **Payload URL:** `https://JOUW-HA-ADRES/api/webhook/DE_CODE`
+   - **Content type:** `application/json` (anders reageert Home Assistant niet)
+   - **Secret:** leeg laten
+   - **Which events:** *Let me select individual events* › alleen **Workflow runs** (zet *Pushes* uit)
 
-Werkt het seintje? Start op GitHub de bouw opnieuw (Actions › Test and build › Run workflow) en kijk in HA bij de
-automatisering "Dashboard automatisch bijwerken" of hij net is uitgevoerd. Een groen vinkje op GitHub bewijst dat niet:
-HA antwoordt ook "ok" op een webhook die hij niet kent.
+Werkt het? Start op GitHub de bouw opnieuw (Actions › Test and build › Run workflow) en kijk in HA of de automatisering
+"Dashboard automatisch bijwerken" net is uitgevoerd. Bij de webhook op GitHub staat onder *Recent Deliveries* welk antwoord
+er terugkwam. Alleen een 200 bewijst niets: HA antwoordt ook zo op een webhook die hij niet kent.
+
+**Achter Cloudflare** kan Bot Fight Mode het seintje tegenhouden (403 bij *Recent Deliveries*). Laat dan het netwerk van GitHub
+toe: Security › WAF › Tools › IP Access Rules, waarde `AS36459`, actie *Allow*.
 
 Zet de webhookcode en het adres van je Home Assistant nooit in de repo zelf.
 
