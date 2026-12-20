@@ -86,8 +86,8 @@
 /* Liquid glass: clear glass that lets the content shine through, with light breaking along the edges. */
 .tabbar.is-liquid {
   background: linear-gradient(180deg, var(--liquid-top), var(--liquid-bottom));
-  -webkit-backdrop-filter: blur(9px) saturate(200%) brightness(var(--liquid-clear));
-  backdrop-filter: blur(9px) saturate(200%) brightness(var(--liquid-clear));
+  -webkit-backdrop-filter: blur(calc(9px + var(--glass-nudge, 0px))) saturate(200%) brightness(var(--liquid-clear));
+  backdrop-filter: blur(calc(9px + var(--glass-nudge, 0px))) saturate(200%) brightness(var(--liquid-clear));
   box-shadow:
     inset 0 0 0 0.5px var(--liquid-edge),
     inset 1.5px 2px 2px -1.5px var(--liquid-sheen),

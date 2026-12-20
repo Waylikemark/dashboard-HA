@@ -1,6 +1,6 @@
-/* Three shapes that never move; only their color changes, so switching is smooth. */
-.background { position: absolute; inset: 0; overflow: hidden; background: color-mix(in srgb, var(--one) var(--tint-base), var(--base)); transition: background-color 0.8s ease; }
-.background::before, .background::after { content: ""; position: absolute; inset: 0; transition: background-color 0.8s ease; }
+/* Three shapes that never move. Switching = a new layer fades in over this one (opacity only, see Background.jsx). */
+.background { position: absolute; inset: 0; overflow: hidden; background: color-mix(in srgb, var(--one) var(--tint-base), var(--base)); }
+.background::before, .background::after { content: ""; position: absolute; inset: 0; }
 .background::before {
   background-color: color-mix(in srgb, var(--one) var(--tint-top), var(--base));
   -webkit-mask-image: radial-gradient(110% 60% at 85% 0%, #000, transparent 75%);
@@ -11,3 +11,6 @@
   -webkit-mask-image: radial-gradient(110% 55% at 5% 100%, #000, transparent 75%);
   mask-image: radial-gradient(110% 55% at 5% 100%, #000, transparent 75%);
 }
+.background.is-fading-in { animation: background-in 0.8s ease both; will-change: opacity; }
+@keyframes background-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .background.is-fading-in { animation: none; } }

@@ -3,6 +3,7 @@ import { GearSix, WarningCircle } from "@phosphor-icons/react";
 import TopBar from "../components/TopBar/TopBar.jsx";
 import Background, { colorOfTab } from "../components/Background/Background.jsx";
 import TabBar from "../components/TabBar/TabBar.jsx";
+import { useGlassRefresh } from "../components/Glass/useGlassRefresh.js";
 import Group from "../components/Group/Group.jsx";
 import SidebarButton from "../components/SidebarButton/SidebarButton.jsx";
 import GlassButton from "../components/GlassButton/GlassButton.jsx";
@@ -33,12 +34,16 @@ export default function TabsPage() {
   const index = Math.max(0, tabs.findIndex((t) => t.id === last.current));
   const active = tabs[index];
 
+  const root = useRef(null);
   const track = useRef(null);
   const swipedTo = useRef(null); // index we already swiped to: do not scroll again
   const selfScrolling = useRef(false); // are we scrolling ourselves (after a tap)?
   const width = useRef(0);
   const timer = useRef();
   const [scrolled, setScrolled] = useState({});
+
+  // The glass (tab bar, buttons at the top) must follow the color behind it when you switch tabs or change the background.
+  useGlassRefresh(root, `${colorOfTab(active, index)}|${values.appearance.background}`);
 
   const goTo = (id) => navigate(tabPath(tabs, id), { replace: true });
 
@@ -91,7 +96,7 @@ export default function TabsPage() {
   };
 
   return (
-    <div className="tabs">
+    <div className="tabs" ref={root}>
       <Background choice={values.appearance.background} tabColor={colorOfTab(active, index)} />
       <TopBar
         title={active.name}
