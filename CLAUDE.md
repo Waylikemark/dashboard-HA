@@ -58,6 +58,11 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Detailblad en lang indrukken: het blad opent terwijl je vinger nog op de tegel ligt. Daarom is alles in het blad niet selecteerbaar
   (anders begint de browser met dezelfde aanraking tekst te selecteren) en sluit de achtergrond alleen als de aanraking daar ook begon
   (anders sluit de klik bij het loslaten het blad meteen weer). Niet terugdraaien.
+- Glas en kleurwissel: Safari (dus ook de iPhone-app) laat glas met `backdrop-filter` soms de OUDE achtergrondkleur houden tot er iets
+  opnieuw getekend wordt (bijvoorbeeld je volgende tik). Daarom herstelt `Glass/useGlassRefresh.js` het glas tijdens een kleurwissel: elk
+  frame een verschil van 0,01 px (`[data-glass-refresh]` in `Glass.css`). In Chromium was dit probleem niet te reproduceren (de kleuren zijn
+  daar altijd goed), dus de werking op iOS is niet in de tests aangetoond. Nieuw glas dat op de achtergrond ligt: gebruik `--glass-nudge`
+  in de blur, zoals `Glass.css`.
 - Back-up (`settings/backup.js`, Instellingen › Back-up): alle instellingen als tekst bewaren en terugzetten.
 - Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen.
 - Kleur alleen als iets aan is; actieve alarmen (rook, lekkage…) staan rood bovenaan Thuis.
