@@ -1,7 +1,7 @@
 // The detail sheet: its two heights, and which info belongs to which entity.
 import { describe, expect, it } from "vitest";
 import { mediumHeight, progress, settle, velocityOf, visual } from "../src/components/Detail/detents.js";
-import { activityRows, climateSeries, downsample, hasActivity, historyKind, numbers, parseClimate, parseHistory, shares, stats, timeline, tone } from "../src/components/Detail/history.js";
+import { activityRows, at, climateSeries, downsample, hasActivity, historyKind, numbers, parseClimate, parseHistory, segmentAt, shares, stats, timeline, tone } from "../src/components/Detail/history.js";
 
 const make = (entity_id, state = "on", attributes = {}) => ({ entity_id, state, attributes });
 
@@ -223,5 +223,26 @@ describe("sheet progress and thermostat graph", () => {
     const s = climateSeries(parseClimate([{ s: "off", lu: start / 1000, a: { current_temperature: null, temperature: "" } }], start), start, end);
     expect(s.current).toEqual([{ t: start, v: null }]);
     expect(s.target).toEqual([]);
+  });
+});
+
+describe("the value at a moment (drag over a graph)", () => {
+  const list = [{ t: 10, v: 1 }, { t: 20, v: 2 }, { t: 30, v: 3 }];
+  it("is the last thing reported at or before it, never something in between", () => {
+    expect(at(list, 25)).toEqual({ t: 20, v: 2 });
+    expect(at(list, 20)).toEqual({ t: 20, v: 2 });
+    expect(at(list, 1000)).toEqual({ t: 30, v: 3 });
+  });
+  it("is nothing before the first record", () => {
+    expect(at(list, 5)).toBeNull();
+    expect(at([], 5)).toBeNull();
+  });
+  it("finds the stretch of a timeline, also at the very end", () => {
+    const segments = [{ state: "up", from: 0, to: 50 }, { state: "down", from: 50, to: 80 }];
+    expect(segmentAt(segments, 10).state).toBe("up");
+    expect(segmentAt(segments, 50).state).toBe("down");
+    expect(segmentAt(segments, 80).state).toBe("down");
+    expect(segmentAt(segments, -1)).toBeNull();
+    expect(segmentAt([], 5)).toBeNull();
   });
 });

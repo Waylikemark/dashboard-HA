@@ -46,7 +46,7 @@ function placeOf(id) {
 
 const GRAB_PX = 6; // as far as you have to drag before it counts as dragging (a tap stays a tap)
 // Dragging the sheet may never start on something with a gesture of its own (sliders, wheel, buttons).
-const OWN_GESTURE = 'button, a, input, select, textarea, label, [role="slider"], [role="radio"], [role="switch"], .detail-control, .round-buttons, .detail-options, .segmented';
+const OWN_GESTURE = 'button, a, input, select, textarea, label, [role="slider"], [role="radio"], [role="switch"], .detail-control, .round-buttons, .detail-options, .segmented, .scrub';
 const PAD = 36; // padding above and below the controls in the scrolling part
 
 function Sheet({ tile, close }) {
