@@ -20,6 +20,18 @@ export function BrightnessSlider({ e, label }) {
   );
 }
 
+// Brightness as a bar in a tile, beside the text or below it. The fill is the real brightness, except under your finger.
+export function BrightnessBar({ e, label }) {
+  const { hass } = useHass();
+  return (
+    <LevelSlider
+      className="tile-slider brightness-bar" style={lampStyle(e)} label={`Helderheid ${label}`} live disabled={e.state === "unavailable"}
+      value={brightnessPct(e)} requested={e._requested?.brightness} onChange={(p) => setBrightness(hass, e, p)}
+      content={(v, dragging) => <span className="slider-content"><Sun size={20} weight="fill" />{dragging && <b>{Math.round(v)}%</b>}</span>}
+    />
+  );
+}
+
 // All colors of the rainbow on a bar.
 export function ColorBar({ e, label }) {
   const { hass } = useHass();

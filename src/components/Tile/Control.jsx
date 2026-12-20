@@ -3,7 +3,7 @@ import LevelSlider from "../controls/LevelSlider/LevelSlider.jsx";
 import KelvinSlider from "../controls/KelvinSlider/KelvinSlider.jsx";
 import Segmented from "../controls/Segmented/Segmented.jsx";
 import Stepper from "../controls/Stepper/Stepper.jsx";
-import { ColorBar, Swatches } from "../controls/Color/Color.jsx";
+import { BrightnessBar, ColorBar, Swatches } from "../controls/Color/Color.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
 import { HVAC_TEXT, formatNumber, isUnavailable, mediaCan, coverCan, kindOf, statusText, vacuumCan } from "../../hass/selectors.js";
 import { selectOption, playPause, moveCover, sendVacuum, nextTrack, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
@@ -16,6 +16,7 @@ export default function Control({ type, e, label, columns, beside }) {
   const a = e.attributes;
   if (isUnavailable(e) && !beside) return null;
   switch (type) {
+    case "brightness": return <BrightnessBar e={e} label={label} />;
     case "colorTemp": return <KelvinSlider entity={e} />;
     case "color": return <ColorBar e={e} label={label} />;
     case "swatches": return <Swatches e={e} />;

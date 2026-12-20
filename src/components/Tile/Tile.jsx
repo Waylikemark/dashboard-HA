@@ -9,7 +9,6 @@ import { sizeOf } from "./size.js";
 import { controlLayout } from "./controls.js";
 import { useTileActions } from "./tapActions.js";
 import Control from "./Control.jsx";
-import DimSurface from "./DimSurface.jsx";
 import { domainOf, formatNumber, brightnessPct, isOn, isAlarm, isUnavailable, lampStyle, entityName, kindOf, statusText, thermostatNow } from "../../hass/selectors.js";
 import { playPause, moveCover, sendVacuum, toggle, execute } from "../../hass/actions.js";
 
@@ -71,24 +70,19 @@ function Card({ e, tile, label, status, message, className = "", style, filled, 
   const text = message ?? contentText(hass, e, tile.content, status !== undefined ? status : statusText(hass, e, now), now);
   const renderControl = (type, beside) => <Control key={type} type={type} e={e} label={label} columns={size.columns} beside={beside} />;
   const actions = useTileActions(tile, e, onToggle);
-  const dimming = below.includes("brightness") && !unavailable; // then the card itself is the dimmer
-  const rest = below.filter((type) => type !== "brightness");
-  const head = (pct) => (
-    <button type="button" className={`tile-in tile-head ${pending ? "is-pending" : ""}`} aria-pressed={on} {...actions}>
-      <TileText icon={icon ?? entityIcon(e.entity_id, e, tile.icon, label)} name={label} status={pct != null ? `${pct}%` : text} filled={filled} image={image} />
-    </button>
-  );
   return (
-    <div className={`tile ${className} ${unavailable ? "is-unavailable" : ""} ${rest.length ? "" : "is-bare"} ${dimming ? "is-dimmer" : ""} ${sizeClasses(size)}`} style={style ?? colorStyle(tile)}>
-      {behind}
-      {dimming ? <DimSurface e={e} label={label}>{head}</DimSurface> : head()}
+    <div className={`tile ${className} ${unavailable ? "is-unavailable" : ""} ${below.length ? "" : "is-bare"} ${beside ? "has-beside" : ""} ${sizeClasses(size)}`} style={style ?? colorStyle(tile)}>
+      {!beside && behind}
+      <button type="button" className={`tile-in tile-head ${pending ? "is-pending" : ""}`} aria-pressed={on} {...actions}>
+        <TileText icon={icon ?? entityIcon(e.entity_id, e, tile.icon, label)} name={label} status={text} filled={filled} image={image} />
+      </button>
       {beside && renderControl(beside, true)}
-      {rest.length > 0 && <div className="tile-below">{rest.map((type) => renderControl(type, false))}</div>}
+      {below.length > 0 && <div className="tile-below">{below.map((type) => renderControl(type, false))}</div>}
     </div>
   );
 }
 
-// Lamp: the whole card takes the color of the light and the fill is the brightness. Taller than one row it can be dragged (DimSurface).
+// Lamp: the whole card takes the color of the light and, on one row without controls, the fill is the brightness. Dimming is a bar (BrightnessBar), beside the text or below it.
 function LampTile(props) {
   const { hass } = useHass();
   const { e, tile } = props;

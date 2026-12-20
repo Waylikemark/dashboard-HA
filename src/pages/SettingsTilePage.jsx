@@ -5,7 +5,7 @@ import Glass from "../components/Glass/Glass.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
 import SizePicker from "../components/SizePicker/SizePicker.jsx";
 import { kindOfTile } from "../components/Tile/size.js";
-import { CONTROLS, chooseControls, possibleControls, visibleControls } from "../components/Tile/controls.js";
+import { CONTROLS, canInline, chooseControls, possibleControls, setInline, visibleControls } from "../components/Tile/controls.js";
 import { GESTURES, TOGGLE_TEXT, actionsOf } from "../components/Tile/tapActions.js";
 import { COLOR_NAMES, TAB_COLORS } from "../components/Background/Background.jsx";
 import TextField from "../components/controls/TextField/TextField.jsx";
@@ -64,7 +64,7 @@ function SizePanel({ hass, tile, e, ids, update }) {
       <span className="list-row-label">{CONTROLS[b]}</span>
       <Switch
         checked={included.includes(b)} label={CONTROLS[b]}
-        onChange={(on) => update((x) => chooseControls(x, e, on ? [...included, b] : included.filter((y) => y !== b)))}
+        onChange={(on) => update((x) => chooseControls(x, e, on ? (x.inline ? [b] : [...included, b]) : included.filter((y) => y !== b)))}
       />
     </>
   );
@@ -72,13 +72,20 @@ function SizePanel({ hass, tile, e, ids, update }) {
   return (
     <>
       <Section title="Formaat" note="Sleep aan de blauwe hoek hierboven, of kies hier.">
-        <SizeFields tiles={[tile]} onChange={(size) => update((x) => ({ ...x, ...size }))} />
-        {(tile.columns || tile.rows || tile.controls) && (
-          <ListGroup rows={[{ icon: ArrowsIn, tone: "gray", label: "Terug naar standaardformaat", onClick: () => update(({ columns: _k, rows: _r, controls: _b, ...x }) => x) }]} />
+        <SizeFields tiles={[tile]} onChange={(size) => update(({ inline: _i, ...x }) => ({ ...x, ...size }))} />
+        {(tile.columns || tile.rows || tile.controls || tile.inline) && (
+          <ListGroup rows={[{ icon: ArrowsIn, tone: "gray", label: "Terug naar standaardformaat", onClick: () => update(({ columns: _k, rows: _r, controls: _b, inline: _i, ...x }) => x) }]} />
         )}
       </Section>
       {can.length > 0 && (
-        <Section title="Bediening in de tegel" note="Zet je iets aan, dan groeit de tegel mee. Maak je hem zelf hoger, dan komt het volgende vanzelf in beeld.">
+        <Section title="Bediening in de tegel" note={tile.inline ? "Inline: één bediening naast de naam, op volle breedte. Kies je een andere, dan wisselt hij." : "Zet je iets aan, dan groeit de tegel mee. Maak je hem zelf hoger, dan komt het volgende vanzelf in beeld."}>
+          {canInline(e) && (
+            <Segmented
+              label="Plaats van de bediening" value={tile.inline ? "inline" : "below"}
+              options={[{ value: "below", label: "Onderkant" }, { value: "inline", label: "Inline" }]}
+              onChange={(v) => update((x) => setInline(x, e, v === "inline"))}
+            />
+          )}
           {included.length > 0 && (
             <SortableList items={included.map((b) => ({ id: b, label: CONTROLS[b] }))} renderRow={(b) => row(b.id)} onReorder={(list) => update((x) => chooseControls(x, e, list))} />
           )}
