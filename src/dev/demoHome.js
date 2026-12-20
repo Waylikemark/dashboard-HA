@@ -72,6 +72,7 @@ const LIST = [
   e("sensor.demo_afval_vandaag", "Geen", { friendly_name: "Afval vandaag" }),
   e("sensor.demo_afval_morgen", "GFT", { friendly_name: "Afval morgen" }),
   e("sensor.demo_home_assistant_status", "online", { friendly_name: "Home Assistant" }),
+  e("sensor.demo_server_status", "up", { friendly_name: "Server", device_class: "enum", options: ["down", "pending", "maintenance", "up"] }),
   e("script.demo_garagepoort", "off", { friendly_name: "Garagepoort" }),
   e("person.demo_alex", "home", { friendly_name: "Alex" }),
   e("person.demo_sam", "not_home", { friendly_name: "Sam" }),

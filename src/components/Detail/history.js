@@ -1,0 +1,111 @@
+// What the detail sheet shows besides the controls: history, activity, details. Which of it fits depends on the entity.
+// History comes from Home Assistant (websocket `history/history_during_period` and `logbook/get_events`). If that
+// fails we show nothing made up, only that it is unavailable.
+import { domainOf, kindOf } from "../../hass/selectors.js";
+
+// ---- What fits this entity? ----
+const NO_HISTORY = new Set(["weather", "sun", "calendar", "update", "todo", "event", "image"]);
+const numeric = (e) => e.attributes.unit_of_measurement != null || e.attributes.state_class != null;
+
+// "graph" for numbers, "timeline" for states (on/off, up/down...), null for what has no useful history.
+export function historyKind(e) {
+  const domain = domainOf(e.entity_id);
+  if (kindOf(e.entity_id) === "action" || NO_HISTORY.has(domain) || e.attributes.device_class === "timestamp") return null;
+  if (["sensor", "input_number", "number", "counter"].includes(domain) && numeric(e)) return "graph";
+  return "timeline";
+}
+// The logbook leaves out measurements, so for those there is no activity either.
+export const hasActivity = (e) => historyKind(e) !== "graph" && !NO_HISTORY.has(domainOf(e.entity_id)) && e.attributes.device_class !== "timestamp";
+
+// ---- Reading the answers of Home Assistant ----
+// Times are seconds (sometimes milliseconds) since 1970; we always use milliseconds.
+const ms = (t) => (t > 1e11 ? t : t * 1000);
+
+// [{ t, s }] sorted, with the first point moved to the start of the period.
+export function parseHistory(raw, start) {
+  const list = (Array.isArray(raw) ? raw : []).map((p) => ({ t: ms(p.lc ?? p.lu ?? p.last_changed ?? 0), s: String(p.s ?? p.state) })).filter((p) => p.t > 0);
+  list.sort((a, b) => a.t - b.t);
+  return list.map((p, i) => (i === 0 && p.t < start ? { ...p, t: start } : p));
+}
+
+// Stretches of the same state: [{ state, from, to }] from `start` to `end`.
+export function timeline(points, start, end) {
+  const out = [];
+  points.forEach((p, i) => {
+    const to = Math.min(points[i + 1]?.t ?? end, end);
+    const from = Math.max(p.t, start);
+    if (to <= from) return;
+    if (out.at(-1)?.state === p.s) out.at(-1).to = to;
+    else out.push({ state: p.s, from, to });
+  });
+  return out;
+}
+
+// How much of the time was every state? [{ state, share }] largest first. Shares add up to 1.
+export function shares(segments) {
+  const total = segments.reduce((sum, s) => sum + (s.to - s.from), 0);
+  if (!total) return [];
+  const by = new Map();
+  for (const s of segments) by.set(s.state, (by.get(s.state) ?? 0) + (s.to - s.from));
+  return [...by].map(([state, time]) => ({ state, share: time / total })).sort((a, b) => b.share - a.share);
+}
+
+export const numbers = (points) => points.map((p) => ({ t: p.t, v: parseFloat(p.s) })).filter((p) => Number.isFinite(p.v));
+
+// At most `n` points, as the average per piece of time.
+export function downsample(series, n = 90) {
+  if (series.length <= n) return series;
+  const size = series.length / n;
+  return Array.from({ length: n }, (_, i) => {
+    const part = series.slice(Math.floor(i * size), Math.floor((i + 1) * size) || undefined);
+    return { t: part[0].t, v: part.reduce((s, p) => s + p.v, 0) / part.length };
+  });
+}
+
+export const stats = (series) =>
+  series.length ? { min: Math.min(...series.map((p) => p.v)), max: Math.max(...series.map((p) => p.v)), avg: series.reduce((s, p) => s + p.v, 0) / series.length } : null;
+
+// Logbook: newest first, only what has a time.
+export function activityRows(raw, limit = 15) {
+  return (Array.isArray(raw) ? raw : [])
+    .map((x) => ({ t: ms(x.when ?? 0), state: x.state ?? null }))
+    .filter((x) => x.t > 0)
+    .sort((a, b) => b.t - a.t)
+    .slice(0, limit);
+}
+
+// ---- Colour of a state ----
+const GREEN = /^(up|online|ok|connected|home|running|available|locked|armed_.*)$/;
+const RED = /^(down|offline|problem|error|unlocked|triggered|disconnected)$/;
+const ORANGE = /^(pending|warning|heating|heat|opening|closing|paused)$/;
+const GRAY = /^(off|closed|idle|standby|docked|not_home|unknown|none|stopped|disarmed|cleaning_done)$/;
+const SPARE = ["purple", "teal", "pink", "indigo", "orange"];
+export function tone(state, domain) {
+  if (state === "unavailable") return "label-3";
+  if (GREEN.test(state)) return "green";
+  if (RED.test(state)) return "red";
+  if (state === "maintenance" || state === "cool" || state === "cooling") return "blue";
+  if (ORANGE.test(state)) return "orange";
+  if (GRAY.test(state)) return "gray";
+  if (state === "on" || state === "open" || state === "playing") return domain === "light" ? "yellow" : "blue";
+  return SPARE[[...state].reduce((a, c) => a + c.charCodeAt(0), 0) % SPARE.length];
+}
+
+// ---- Fetching ----
+const attempt = async (hass, msg) => {
+  if (typeof hass.callWS !== "function") throw new Error("no websocket");
+  return hass.callWS(msg);
+};
+
+export async function fetchHistory(hass, entityId, start, end) {
+  const raw = await attempt(hass, {
+    type: "history/history_during_period", start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(),
+    entity_ids: [entityId], include_start_time_state: true, significant_changes_only: false, minimal_response: true, no_attributes: true,
+  });
+  return parseHistory(raw?.[entityId], start);
+}
+
+export async function fetchActivity(hass, entityId, start, end) {
+  const raw = await attempt(hass, { type: "logbook/get_events", start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: [entityId] });
+  return activityRows(raw);
+}

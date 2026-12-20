@@ -1,0 +1,38 @@
+/* The info under the controls of the detail sheet: history, activity and details. */
+.detail-info { display: flex; flex-direction: column; gap: 22px; }
+.detail-section { display: flex; flex-direction: column; gap: 10px; }
+.detail-section-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; }
+.detail-section h3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--label-2); }
+.detail-aside { font-size: 13px; color: var(--label-2); }
+.detail-empty { margin: 0; padding: 14px 4px; font-size: 15px; color: var(--label-2); }
+.detail-skeleton { height: 64px; border-radius: 16px; background: var(--pressed); animation: detail-pulse 1.2s ease-in-out infinite; }
+@keyframes detail-pulse { 50% { opacity: 0.5; } }
+.detail-range .segmented { max-width: 100%; }
+
+.timeline { display: flex; gap: 2px; height: 28px; border-radius: 10px; overflow: hidden; background: var(--pressed); }
+.timeline > span { min-width: 2px; }
+.is-unavailable { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0 3px, transparent 3px 6px); }
+.timeline-axis { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.legend { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; border-radius: 16px; background: var(--pressed); }
+.legend li, .activity li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; font-size: 16px; }
+.legend li + li, .activity li + li { border-top: 0.5px solid var(--label-3); }
+.legend i, .activity i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.legend b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.graph { display: block; width: 100%; height: 110px; border-radius: 16px; background: var(--pressed); overflow: hidden; }
+.graph-line { fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.graph-fill { fill: var(--blue); opacity: 0.14; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 0; }
+.stats div { padding: 10px 12px; border-radius: 14px; background: var(--pressed); }
+.stats dt { font-size: 12px; color: var(--label-2); }
+.stats dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.activity { list-style: none; margin: 0; padding: 0; border-radius: 16px; background: var(--pressed); }
+.activity time { margin-left: auto; font-size: 14px; color: var(--label-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.detail-list { margin: 0; border-radius: 16px; background: var(--pressed); }
+.detail-list > div { display: flex; justify-content: space-between; gap: 16px; min-height: 44px; padding: 10px 14px; font-size: 16px; }
+.detail-list > div + div { border-top: 0.5px solid var(--label-3); }
+.detail-list dt { color: var(--label-2); flex: none; }
+.detail-list dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.detail-list .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; align-self: center; }
