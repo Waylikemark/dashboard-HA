@@ -251,3 +251,15 @@ describe("the value at a moment (drag over a graph)", () => {
     expect(segmentAt([], 5)).toBeNull();
   });
 });
+
+describe("a sheet with no real medium (tall controls)", () => {
+  const full = 780, medium = 724; // opens full; medium is only 56px lower
+  it("closes with a short pull down instead of a third of the sheet", () => {
+    expect(settle({ height: 600, medium, full })).toBe("close");
+    expect(settle({ height: 760, medium, full })).toBe("full");
+    expect(settle({ height: 700, velocity: -1200, medium, full })).toBe("close");
+  });
+  it("a normal sheet still has its medium", () => {
+    expect(settle({ height: 600, medium: 500, full })).toBe("medium");
+  });
+});

@@ -53,7 +53,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   slepen of vegen verkleint, ver omlaag sluit. Tikken op het streepje wisselt ook (toetsenbord en muis). In volledig kun je ook
   vanaf elke plek in de inhoud omlaag trekken zodra die bovenaan staat (native touch-luisteraar met `passive: false`, in
   `Detail.jsx`; start je midden in het scrollen, dan scrolt eerst de inhoud en trek je daarna opnieuw, net als in Safari zelf).
-  Sleep nooit starten op iets met een eigen gebaar (schuif, kleurwiel, knop): zie `OWN_GESTURE`. De luisteraars staan op `window`,
+  Sleep nooit starten op iets met een eigen gebaar (schuif, kleurwiel, knop): zie `OWN_GESTURE`; alleen het bedieningselement zelf, niet de lege ruimte ernaast (die sleept juist het blad). Omlaag trekken in de inhoud neemt het gebaar al na 2 px over: op iOS beslist Safari binnen een paar pixels of er gescrold wordt, en daarna kan een pagina de beweging niet meer stoppen (dan trekt de inhoud los met lege ruimte erboven). Bij hoge bediening zonder echte halve stand sluit een korte sleep omlaag. De luisteraars staan op `window`,
   anders verliest een snelle muis het blad. Half: de onderkant van het blad ligt op dezelfde plek als de onderkant van de tabbalk
   (`max(14px, --safe-bottom)`, zijkanten 10px); dat moet zo blijven. Volledig (zoals iOS): rand tot rand en tot de onderkant van het
   scherm, alleen de bovenhoeken rond; op een breed scherm blijft de breedte 480px, gecentreerd. Daartussen volgt alles `--sheet-t`
@@ -83,7 +83,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   blijven de balk gewoon scrollen als hij niet past.
 - Detailblad en lang indrukken: het blad opent terwijl je vinger nog op de tegel ligt. Daarom is alles in het blad niet selecteerbaar
   (anders begint de browser met dezelfde aanraking tekst te selecteren) en sluit de achtergrond alleen als de aanraking daar ook begon
-  (anders sluit de klik bij het loslaten het blad meteen weer). Niet terugdraaien.
+  (anders sluit de klik bij het loslaten het blad meteen weer). Hetzelfde geldt voor alles in het blad: een klik telt alleen als de aanraking
+  ook in het blad begon (`onClickCapture` in `Detail.jsx`), anders klapt het blad open of schakelt een knop als je vinger toevallig op het
+  streepje of een knop loslaat. Niet terugdraaien.
 - Glas en kleurwissel: Safari (dus ook de iPhone-app) laat glas met `backdrop-filter` soms de OUDE achtergrondtint houden tot er iets
   opnieuw getekend wordt (scrollen, tikken). De tint komt van de gemaskeerde vlakken in `Background`. Daarom verandert de achtergrond niet
   meer door de kleur zelf te animeren, maar fadet een nieuwe laag er in (alleen `opacity`) over de oude heen (`Background/layers.js`);
