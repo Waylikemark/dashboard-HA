@@ -9,6 +9,7 @@ import hashlib
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -27,8 +28,17 @@ def fetch(name):
         f"{API}/repos/{REPO}/contents/{name}?ref={BRANCH}",
         headers={"Accept": "application/vnd.github.raw+json", "User-Agent": "calm-dashboard"},
     )
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return response.read()
+    # A connection sometimes hangs: try three times. Short, because Home Assistant stops a command after 60 seconds.
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=8) as response:
+                return response.read()
+        except urllib.error.HTTPError:
+            raise  # a clear answer from GitHub: trying again does not help
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(1)
 
 
 def write(name, content):
