@@ -81,7 +81,7 @@ export const HVAC_TEXT = {
   heat: "Verwarmen", cool: "Koelen", heat_cool: "Automatisch", auto: "Automatisch", dry: "Drogen",
   fan_only: "Ventileren", off: "Uit",
 };
-const ACTION_TEXT = {
+export const ACTION_TEXT = {
   heating: "Verwarmt", cooling: "Koelt", idle: "In rust", off: "Uit", preheating: "Warmt op",
   defrosting: "Ontdooit", drying: "Ontvochtigt", fan: "Ventileert",
 };

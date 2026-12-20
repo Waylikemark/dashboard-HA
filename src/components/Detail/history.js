@@ -99,6 +99,21 @@ export function activityRows(raw, limit = 15) {
     .slice(0, limit);
 }
 
+// ---- What was it at a moment? (for the overlay when you drag over a graph) ----
+// The last record at or before `t`, from a list sorted by time. Null before the first one: then nothing was reported yet. Nothing is
+// guessed or drawn between two records; "the value at that moment" is the last thing Home Assistant reported before it.
+export function at(list, t) {
+  let lo = 0, hi = list.length - 1, found = null;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (list[mid].t <= t) { found = list[mid]; lo = mid + 1; } else hi = mid - 1;
+  }
+  return found;
+}
+
+// The stretch of a timeline that contains `t` (the end of the last stretch counts as part of it).
+export const segmentAt = (segments, t) => segments.find((s) => t >= s.from && t < s.to) ?? (t >= (segments.at(-1)?.to ?? Infinity) ? segments.at(-1) : null) ?? null;
+
 // ---- Thermostat: measured temperature, set temperature, when it was heating ----
 const num = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 

@@ -69,6 +69,11 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   Thermostaat (`historyKind` = "climate"): één grafiek zoals in HA: gemeten temperatuur (lijn), ingestelde temperatuur (trapjes) en
   verwarmen/koelen als gekleurd vlak, alleen als de thermostaat `hvac_action` meldt. Temperaturen zijn attributen, dus deze aanvraag
   haalt attributen op (`fetchClimate`, zwaarder dan gewone geschiedenis; bij 7 d is dat de duurste). Tijd van een punt = `lu`, niet `lc`.
+  Over een grafiek of kleurenbalk slepen (aanraken of muis) toont een lijn met een bubbel met de waarden van dat moment (`Detail/Scrub.jsx`):
+  thermostaat gemeten/ingesteld/wat hij deed, cijfers de waarde, kleurenbalk de stand en sinds wanneer. Het is altijd het laatst gemelde
+  voor dat moment (`at()` en `segmentAt()` in `history.js`), er wordt niets tussen twee metingen verzonnen; voor de eerste meting staat er
+  "Nog geen gegevens". De bubbel verdwijnt bij loslaten. `.scrub` staat in `OWN_GESTURE` (het blad gaat er niet door slepen) en heeft
+  `touch-action: pan-y`: verticaal vegen scrolt het blad en verbergt de bubbel.
 - Dimmen in een tegel vanaf 2 rijen: de kaart zelf is de dimmer (`Tile/DimSurface.jsx`), opzij slepen. Nooit bij 1 rij, want dan dim je
   per ongeluk bij het vegen tussen tabbladen.
 - Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
