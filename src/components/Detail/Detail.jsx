@@ -80,6 +80,7 @@ function Sheet({ tile, close }) {
   };
   const heightOf = (m) => size.current[m];
   const settleTo = (m) => {
+    if (m === "medium" && size.current.requiresFull) m = "full";
     const el = sheet.current;
     el.classList.add("is-settling");
     setTimeout(() => el.classList.remove("is-settling"), 450);
@@ -102,7 +103,9 @@ function Sheet({ tile, close }) {
     const full = bounds.current.offsetHeight;
     const controls = primary.current.offsetHeight;
     const content = grab.current.offsetHeight + PAD + (controls > 24 ? controls : Math.min(scroller.current.scrollHeight - PAD, full * 0.6));
-    size.current = { medium: mediumHeight(content, full), full };
+    const requiresFull = controls > 24 && content > full - 56;
+    size.current = { medium: mediumHeight(content, full), full, requiresFull };
+    if (requiresFull && modeRef.current === "medium") setMode("full");
     if (!drag.current?.started) show(heightOf(modeRef.current));
   };
   useLayoutEffect(() => {
@@ -125,6 +128,7 @@ function Sheet({ tile, close }) {
 
   // Drag the sheet by the grip and the title; in medium also by an empty spot. Up = bigger, down = smaller, far down = close.
   const onPointerDown = (ev) => {
+    if (drag.current) return;
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
     const hit = ev.target.closest?.(OWN_GESTURE);
     const inGrip = grab.current.contains(ev.target) && (!hit || hit.classList.contains("detail-grabber"));
@@ -157,6 +161,10 @@ function Sheet({ tile, close }) {
   const onPointerEnd = (ev) => {
     const d = drag.current;
     if (!d || ev.pointerId !== d.id) return;
+    if (ev.type === "pointerup") {
+      d.samples.push({ t: ev.timeStamp, y: ev.clientY });
+      if (d.samples.length > 8) d.samples.shift();
+    }
     drag.current = null;
     d.stop();
     sheet.current?.classList.remove("is-dragging");
@@ -209,16 +217,17 @@ function Sheet({ tile, close }) {
           <div className="detail-primary" ref={primary}>
             {!isUnavailable(e) && <DetailControls e={e} label={label} icon={Icon} color={tile.color} />}
           </div>
-          <Info e={e} />
+          <Info e={e} mode={mode} />
           <footer>
             {place && (
-              <button type="button" className="detail-more" onClick={() => (close(), navigate(`/settings/${place.map(encodeURIComponent).join("/")}`))}>
+              <button type="button" className="detail-more" tabIndex={mode === "full" ? undefined : -1} onClick={() => (close(), navigate(`/settings/${place.map(encodeURIComponent).join("/")}`))}>
                 Tegel aanpassen
               </button>
             )}
             <button
               type="button"
               className="detail-more"
+              tabIndex={mode === "full" ? undefined : -1}
               onClick={() => {
                 close();
                 element.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: e.entity_id }, bubbles: true, composed: true }));

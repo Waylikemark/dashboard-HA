@@ -33,6 +33,7 @@ describe("sheet heights", () => {
     const up = [{ t: 0, y: 500 }, { t: 50, y: 470 }, { t: 100, y: 440 }];
     expect(velocityOf(up)).toBeCloseTo(600);
     expect(velocityOf([{ t: 0, y: 5 }])).toBe(0);
+    expect(velocityOf([...up, { t: 250, y: 440 }])).toBe(0);
   });
 });
 
@@ -72,6 +73,17 @@ describe("reading history", () => {
     expect(segments[0].from).toBe(start);
     expect(segments.at(-1).to).toBe(end);
   });
+  it("keeps an unrecorded start as missing data and includes it in percentages", () => {
+    const segments = timeline([{ t: start + 6 * 3600_000, s: "up" }], start, end);
+    expect(segments).toEqual([
+      { state: null, from: start, to: start + 6 * 3600_000 },
+      { state: "up", from: start + 6 * 3600_000, to: end },
+    ]);
+    expect(shares(segments)).toEqual([
+      { state: "up", share: 0.75 },
+      { state: null, share: 0.25 },
+    ]);
+  });
   it("shares add up to one, largest first", () => {
     const list = shares(timeline(parseHistory(raw, start), start, end));
     expect(list[0].state).toBe("up");
@@ -86,13 +98,28 @@ describe("reading history", () => {
     expect(series).toEqual([{ t: 1, v: 20 }, { t: 3, v: 22.5 }]);
     expect(stats(series)).toEqual({ min: 20, max: 22.5, avg: 21.25 });
     expect(stats([])).toBeNull();
+    const withPeak = Array.from({ length: 101 }, (_, i) => ({ t: i, v: i === 50 ? 1000 : 0 }));
+    expect(stats(withPeak)).toEqual({ min: 0, max: 1000, avg: 1000 / 101 });
+    expect(stats(downsample(withPeak))).not.toEqual(stats(withPeak));
     const many = Array.from({ length: 500 }, (_, i) => ({ t: i, v: i }));
     expect(downsample(many, 50)).toHaveLength(50);
     expect(downsample(many.slice(0, 10), 50)).toHaveLength(10);
   });
   it("logbook: newest first, in milliseconds, limited", () => {
     const rows = activityRows([{ when: 100, state: "on" }, { when: 300, state: "off" }, { when: 200 }, { state: "x" }], 2);
-    expect(rows).toEqual([{ t: 300000, state: "off" }, { t: 200000, state: null }]);
+    expect(rows.map(({ t, state }) => ({ t, state }))).toEqual([{ t: 300000, state: "off" }, { t: 200000, state: null }]);
+  });
+  it("keeps custom logbook messages and only marks execution events as executed", () => {
+    const rows = activityRows([
+      { when: 100, message: "Aangepast bericht" },
+      { when: 200, domain: "script" },
+      { when: 300 },
+    ]);
+    expect(rows.map(({ message, execution }) => ({ message, execution }))).toEqual([
+      { message: null, execution: false },
+      { message: null, execution: true },
+      { message: "Aangepast bericht", execution: false },
+    ]);
   });
   it("colours: up is green, down red, unavailable apart", () => {
     expect(tone("up", "sensor")).toBe("green");

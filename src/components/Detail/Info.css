@@ -9,9 +9,10 @@
 @keyframes detail-pulse { 50% { opacity: 0.5; } }
 .detail-range .segmented { max-width: 100%; }
 
-.timeline { display: flex; gap: 2px; height: 28px; border-radius: 10px; overflow: hidden; background: var(--pressed); }
-.timeline > span { min-width: 2px; }
+.timeline { position: relative; height: 28px; border-radius: 10px; overflow: hidden; background: var(--pressed); }
+.timeline > span { position: absolute; top: 0; bottom: 0; }
 .is-unavailable { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0 3px, transparent 3px 6px); }
+.timeline .is-no-data, .legend .is-no-data { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0 3px, transparent 3px 6px); }
 .timeline-axis { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; color: var(--label-2); font-variant-numeric: tabular-nums; }
 .legend { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; border-radius: 16px; background: var(--pressed); }
 .legend li, .activity li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; font-size: 16px; }

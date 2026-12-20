@@ -31,13 +31,23 @@ export function parseHistory(raw, start) {
 // Stretches of the same state: [{ state, from, to }] from `start` to `end`.
 export function timeline(points, start, end) {
   const out = [];
-  points.forEach((p, i) => {
-    const to = Math.min(points[i + 1]?.t ?? end, end);
-    const from = Math.max(p.t, start);
+  const ordered = points.filter((p) => Number.isFinite(p.t)).slice().sort((a, b) => a.t - b.t);
+  if (!ordered.length) return out;
+  const previous = ordered.filter((p) => p.t <= start).at(-1);
+  const active = [
+    ...(previous ? [{ ...previous, t: start }] : []),
+    ...ordered.filter((p) => p.t > start && p.t < end),
+  ];
+  const append = (state, from, to) => {
     if (to <= from) return;
-    if (out.at(-1)?.state === p.s) out.at(-1).to = to;
-    else out.push({ state: p.s, from, to });
-  });
+    if (out.at(-1)?.state === state) out.at(-1).to = to;
+    else out.push({ state, from, to });
+  };
+  if (!active.length) append(null, start, end);
+  else {
+    if (active[0].t > start) append(null, start, active[0].t);
+    active.forEach((p, i) => append(p.s, Math.max(p.t, start), Math.min(active[i + 1]?.t ?? end, end)));
+  }
   return out;
 }
 
@@ -62,13 +72,26 @@ export function downsample(series, n = 90) {
   });
 }
 
-export const stats = (series) =>
-  series.length ? { min: Math.min(...series.map((p) => p.v)), max: Math.max(...series.map((p) => p.v)), avg: series.reduce((s, p) => s + p.v, 0) / series.length } : null;
+export function stats(series) {
+  if (!series.length) return null;
+  let min = Infinity, max = -Infinity, sum = 0;
+  for (const { v } of series) {
+    min = Math.min(min, v);
+    max = Math.max(max, v);
+    sum += v;
+  }
+  return { min, max, avg: sum / series.length };
+}
 
 // Logbook: newest first, only what has a time.
 export function activityRows(raw, limit = 15) {
   return (Array.isArray(raw) ? raw : [])
-    .map((x) => ({ t: ms(x.when ?? 0), state: x.state ?? null }))
+    .map((x) => ({
+      t: ms(x.when ?? 0),
+      state: x.state ?? null,
+      message: x.message == null ? null : String(x.message),
+      execution: ["script", "scene", "button", "input_button"].includes(x.domain) || ["call_service", "service_call"].includes(x.event_type),
+    }))
     .filter((x) => x.t > 0)
     .sort((a, b) => b.t - a.t)
     .slice(0, limit);
@@ -81,6 +104,7 @@ const ORANGE = /^(pending|warning|heating|heat|opening|closing|paused)$/;
 const GRAY = /^(off|closed|idle|standby|docked|not_home|unknown|none|stopped|disarmed|cleaning_done)$/;
 const SPARE = ["purple", "teal", "pink", "indigo", "orange"];
 export function tone(state, domain) {
+  if (state == null) return "label-3";
   if (state === "unavailable") return "label-3";
   if (GREEN.test(state)) return "green";
   if (RED.test(state)) return "red";
