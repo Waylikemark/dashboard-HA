@@ -1,14 +1,31 @@
 /* The sheet opens while your finger is still down on the tile (hold). The sheet then ends up under your finger, and without
    this the browser would carry on with that same press and start selecting the name or status text. Nothing here is meant to be selected. */
-.detail { position: absolute; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.detail-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); animation: detail-backdrop 0.25s ease; }
+.detail { --sheet-bottom: max(14px, var(--safe-bottom)); position: absolute; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.detail-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); animation: detail-backdrop 0.25s ease; transition: opacity 0.3s ease; }
+.detail.is-closing .detail-backdrop { opacity: 0; }
+/* The room the full sheet may take: from just under the clock to the same bottom edge as the tab bar. Only measured. */
+.detail-bounds { position: absolute; left: 0; right: 0; top: calc(var(--safe-top) + 12px); bottom: var(--sheet-bottom); visibility: hidden; pointer-events: none; }
+/* Same bottom edge and same side margins as the tab bar (TabBar.css), so the sheet sits exactly above it. */
 .detail-sheet {
-  width: min(100%, 480px); max-height: 85%; overflow-y: auto;
-  margin: 0 8px calc(var(--safe-bottom) + 8px); padding: 20px;
-  display: flex; flex-direction: column; gap: 16px; border-radius: 34px;
-  background: var(--sheet); animation: detail-up 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  position: relative; width: min(calc(100% - 20px), 480px); height: var(--sheet-h, auto); max-height: calc(100% - var(--safe-top) - 12px - var(--sheet-bottom));
+  margin: 0 10px var(--sheet-bottom); padding: 0 0 20px; overflow: hidden; /* the 20px below is outside the scrolling part, so nothing of the info peeks through there */
+  display: flex; flex-direction: column; border-radius: 34px;
+  background: var(--sheet); transform: translateY(var(--sheet-shift, 0px)); animation: detail-up 0.4s cubic-bezier(0.32, 0.72, 0, 1);
 }
+.detail-sheet.is-settling { transition: height 0.4s cubic-bezier(0.32, 0.72, 0, 1), transform 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+.detail-sheet.is-dragging { cursor: grabbing; }
 .detail-sheet::before { display: none; }
+/* Grip and title: the part you can always pull the sheet by. */
+.detail-grab { flex: none; padding: 0 20px; touch-action: none; }
+.detail-grabber { display: block; width: 100%; height: 26px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.detail-grabber::before { content: ""; display: block; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--label-3); }
+.detail-grabber:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; border-radius: 12px; }
+/* What scrolls: the controls, then the info below. Scrolling only happens when the sheet is large; otherwise pulling it up enlarges it. */
+.detail-scroll { flex: 1; min-height: 0; padding: 16px 20px 0; display: flex; flex-direction: column; gap: 16px; overflow: hidden; touch-action: none; overscroll-behavior: contain; }
+.detail-sheet.is-full .detail-scroll { overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.detail-scroll > * { flex: none; }
+.detail-primary { display: flex; flex-direction: column; gap: 16px; }
+.detail-primary:empty { display: none; }
 .detail-sheet header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .detail-sheet header > div { min-width: 0; }
 .detail-sheet h2 { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }

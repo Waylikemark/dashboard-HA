@@ -48,6 +48,20 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Detailblad in de stijl van de Woning-app (bewuste keuze): één groot staand vlak (`.tall`, maten in `tokens.css`).
   Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`. Geen iOS-schuifschakelaartje of greepjes in
   tegels of detailblad; het kleine `Switch` is alleen voor instelschermen.
+- Detailblad heeft twee standen (`Detail/detents.js`, getest in `tests/detail-sheet.test.js`): half (alleen de bediening) en bijna
+  volledig (daaronder meer info, scrollbaar). Omhoog slepen aan het streepje of de titel (of in half op een lege plek), omlaag
+  slepen of vegen verkleint, ver omlaag sluit. Tikken op het streepje wisselt ook (toetsenbord en muis). Sleep nooit starten op
+  iets met een eigen gebaar (schuif, kleurwiel, knop): zie `OWN_GESTURE` in `Detail.jsx`. De luisteraars staan op `window`, anders
+  verliest een snelle muis het blad. De onderkant van het blad ligt op dezelfde plek als de onderkant van de tabbalk
+  (`max(14px, --safe-bottom)`, zijkanten 10px); dat moet zo blijven. De 20px onder het scrollgebied staat bewust buiten
+  `.detail-scroll`, anders schemert de volgende kop door in de halve stand.
+- Info in het detailblad (`Detail/Info.jsx`, gegevens in `Detail/history.js`) hangt van de entiteit af. `historyKind`: cijfers
+  (eenheid of `state_class`) krijgen een grafiek met laagste/gemiddeld/hoogste, al het andere een kleurenbalk zoals de geschiedenis
+  van HA met per stand het percentage van de tijd (zo toont een Uptime Kuma-sensor ook zijn beschikbaarheid). Scripts, scènes en
+  knoppen: alleen activiteit; tijdstempels en weer: geen geschiedenis. Metingen staan niet in het logboek, dus daar ook geen
+  activiteit. Details (`detailRows` in `hass/content.js`): eerst wat bij dat soort apparaat hoort, daarna de rest. Alles komt uit
+  `history/history_during_period` en `logbook/get_events` via `hass.callWS`; lukt dat niet, dan staat er "niet beschikbaar",
+  nooit iets verzonnen. Perioden: 6 u / 24 u / 7 d.
 - Dimmen in een tegel vanaf 2 rijen: de kaart zelf is de dimmer (`Tile/DimSurface.jsx`), opzij slepen. Nooit bij 1 rij, want dan dim je
   per ongeluk bij het vegen tussen tabbladen.
 - Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
@@ -102,7 +116,7 @@ Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel
 1. [x] Basis, tabbladen, tegels, instellingen via de GUI, gegroepeerde kaarten, lampkleur, weergave.
 2. [x] Back-up van de indeling als tekst.
 3. [ ] Proef in een echte Home Assistant (app, Safari, Edge).
-4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: grafiekje in een tegel, number/lock/fan-bediening, meerdere
+4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: grafiekje in een tegel (de grafiek bestaat nu wel in het detailblad), number/lock/fan-bediening, meerdere
    voorwaarden, badges.
 
 ## Uitrollen naar Home Assistant

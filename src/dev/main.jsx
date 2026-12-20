@@ -213,19 +213,45 @@ function callWS(msg) {
   if (msg.type === "frontend/set_system_data") return setSystemData(msg);
   if (msg.type === "frontend/set_user_data") return setUserData(msg);
   if (msg.type === "frontend/get_system_data") return OLD ? tooOld() : Promise.resolve({ value: systemStore[msg.key] ?? null });
+  if (msg.type === "logbook/get_events") return logbook(msg);
   if (msg.type !== "history/history_during_period") return Promise.reject(new Error("not simulated"));
-  // Fake history: a wavy line around the current value (24 hours, every fifteen minutes).
+  // Fake history, in the compact form of Home Assistant ({ s: state, lu: seconds since 1970 }).
+  const start = new Date(msg.start_time).getTime(), end = new Date(msg.end_time).getTime();
   const res = {};
   for (const id of msg.entity_ids) {
-    const now = parseFloat(states[id]?.state);
-    if (isNaN(now)) continue;
     let seed = [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
     const noise = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - 0.5);
-    res[id] = Array.from({ length: 97 }, (_, i) => ({
-      s: String(i === 96 ? now : now + Math.sin((i / 96) * Math.PI * 2 + seed) * now * 0.05 + noise() * now * 0.006),
-    }));
+    const now = parseFloat(states[id]?.state);
+    if (!isNaN(now)) {
+      // Numbers: a wavy line around the current value, every fifteen minutes.
+      const n = Math.max(2, Math.round((end - start) / 900000));
+      res[id] = Array.from({ length: n + 1 }, (_, i) => ({
+        s: String(i === n ? now : now + Math.sin((i / n) * Math.PI * 2 + seed) * now * 0.05 + noise() * now * 0.006),
+        lu: (start + ((end - start) * i) / n) / 1000,
+      }));
+    } else {
+      // States: a few changes in the period, always ending in the current state.
+      const current = states[id]?.state ?? "unknown";
+      const other = { up: "down", online: "offline", on: "off", off: "on", open: "closed", closed: "open" }[current] ?? "unavailable";
+      const cuts = [0, 0.31, 0.34, 0.7, 0.73, 1].map((f) => start + (end - start) * f);
+      res[id] = cuts.slice(0, 5).map((t, i) => ({ s: i % 2 === 0 ? current : other, lu: t / 1000 }));
+    }
   }
   return new Promise((r) => setTimeout(() => r(res), 150));
+}
+
+// Fake logbook: the same changes as the fake history, newest last (the sheet sorts them).
+function logbook(msg) {
+  const id = msg.entity_ids[0];
+  const end = new Date(msg.end_time).getTime();
+  const current = states[id]?.state;
+  if (current == null) return Promise.resolve([]);
+  const other = { up: "down", online: "offline", on: "off", off: "on", open: "closed", closed: "open" }[current] ?? "unavailable";
+  const action = /^(script|scene|button|input_button)\./.test(id);
+  const rows = action
+    ? [{ when: (end - 3 * 3600000) / 1000 }, { when: (end - 20 * 60000) / 1000 }]
+    : [{ when: (end - 17 * 3600000) / 1000, state: other }, { when: (end - 16 * 3600000) / 1000, state: current }, { when: (end - 95 * 60000) / 1000, state: other }, { when: (end - 90 * 60000) / 1000, state: current }];
+  return new Promise((r) => setTimeout(() => r(rows), 150));
 }
 
 // As in Home Assistant: the address determines the route (prefix "" instead of "/calm").

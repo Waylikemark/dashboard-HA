@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowsVertical, Check, Palette, Power, SpeakerHigh, Stop, Sun, Thermometer, X } from "@phosphor-icons/react";
 import Glass from "../Glass/Glass.jsx";
 import GlassButton from "../GlassButton/GlassButton.jsx";
@@ -15,6 +15,8 @@ import { MODE_ICONS } from "../Tile/Control.jsx";
 import { currentTabs } from "../../settings/layout.js";
 import { entityIcon } from "../../icons/index.js";
 import { useNow } from "../../hass/useNow.js";
+import Info from "./Info.jsx";
+import { mediumHeight, settle, velocityOf, visual } from "./detents.js";
 import {
   HVAC_TEXT, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, thermostatNow, momentText,
 } from "../../hass/selectors.js";
@@ -42,6 +44,11 @@ function placeOf(id) {
   return null;
 }
 
+const GRAB_PX = 6; // as far as you have to drag before it counts as dragging (a tap stays a tap)
+// Dragging the sheet may never start on something with a gesture of its own (sliders, wheel, buttons).
+const OWN_GESTURE = 'button, a, input, select, textarea, label, [role="slider"], [role="radio"], [role="switch"], .detail-control, .round-buttons, .detail-options, .segmented';
+const PAD = 36; // padding above and below the controls in the scrolling part
+
 function Sheet({ tile, close }) {
   const { hass, element } = useHass();
   const navigate = useNavigate();
@@ -50,18 +57,133 @@ function Sheet({ tile, close }) {
   // A hold opens this sheet while your finger is still down on the tile. When you let go, the browser sends a click to whatever is
   // under your finger by then: the backdrop. That click must not close the sheet, so the backdrop only closes if the press started on it.
   const pressedBackdrop = useRef(false);
+  const root = useRef(null);
+  const sheet = useRef(null);
+  const bounds = useRef(null);
+  const grab = useRef(null);
+  const scroller = useRef(null);
+  const primary = useRef(null);
+  const size = useRef({ medium: 0, full: 0 });
+  const drag = useRef(null);
+  const justDragged = useRef(false);
+  const modeRef = useRef("medium");
+  const [mode, setModeState] = useState("medium"); // "medium": the controls; "full": almost the whole screen, with more info
+  const setMode = (m) => {
+    modeRef.current = m;
+    setModeState(m);
+  };
+
+  const show = (height) => {
+    const v = visual(height, size.current.medium, size.current.full);
+    sheet.current.style.setProperty("--sheet-h", `${v.height}px`);
+    sheet.current.style.setProperty("--sheet-shift", `${v.shift}px`);
+  };
+  const heightOf = (m) => size.current[m];
+  const settleTo = (m) => {
+    if (m === "medium" && size.current.requiresFull) m = "full";
+    const el = sheet.current;
+    el.classList.add("is-settling");
+    setTimeout(() => el.classList.remove("is-settling"), 450);
+    setMode(m);
+    show(heightOf(m));
+    if (m === "medium") scroller.current.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const dismiss = () => {
+    const el = sheet.current;
+    if (!el || root.current.classList.contains("is-closing")) return;
+    root.current.classList.add("is-closing");
+    el.classList.add("is-settling");
+    el.style.setProperty("--sheet-shift", `${el.offsetHeight + 60}px`);
+    setTimeout(close, 300);
+  };
+
+  // Sizes: medium = just the controls (or, without controls, a good piece of the info); full = up to just under the top.
+  const measure = () => {
+    if (!sheet.current) return;
+    const full = bounds.current.offsetHeight;
+    const controls = primary.current.offsetHeight;
+    const content = grab.current.offsetHeight + PAD + (controls > 24 ? controls : Math.min(scroller.current.scrollHeight - PAD, full * 0.6));
+    const requiresFull = controls > 24 && content > full - 56;
+    size.current = { medium: mediumHeight(content, full), full, requiresFull };
+    if (requiresFull && modeRef.current === "medium") setMode("full");
+    if (!drag.current?.started) show(heightOf(modeRef.current));
+  };
+  useLayoutEffect(() => {
+    if (!sheet.current) return;
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(measure);
+    [bounds.current, grab.current, primary.current, scroller.current.querySelector(".detail-info")].forEach((x) => x && watch.observe(x));
+    return () => watch.disconnect();
+  }, [!!e]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
-    const onKey = (ev) => ev.key === "Escape" && close();
+    const onKey = (ev) => ev.key === "Escape" && dismiss();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      drag.current?.stop(); // closed while dragging
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Drag the sheet by the grip and the title; in medium also by an empty spot. Up = bigger, down = smaller, far down = close.
+  const onPointerDown = (ev) => {
+    if (drag.current) return;
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    const hit = ev.target.closest?.(OWN_GESTURE);
+    const inGrip = grab.current.contains(ev.target) && (!hit || hit.classList.contains("detail-grabber"));
+    if (!inGrip && !(modeRef.current === "medium" && !hit)) return;
+    drag.current = { id: ev.pointerId, y0: ev.clientY, h0: heightOf(modeRef.current), height: heightOf(modeRef.current), started: false, samples: [{ t: ev.timeStamp, y: ev.clientY }] };
+    // On the window, so that a fast mouse that leaves the sheet is still followed (a finger is followed anyway).
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
+    drag.current.stop = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+    };
+  };
+  const onPointerMove = (ev) => {
+    const d = drag.current;
+    if (!d || ev.pointerId !== d.id) return;
+    const up = d.y0 - ev.clientY;
+    if (!d.started) {
+      if (Math.abs(up) < GRAB_PX) return;
+      d.started = true;
+      sheet.current.classList.add("is-dragging");
+    }
+    d.samples.push({ t: ev.timeStamp, y: ev.clientY });
+    if (d.samples.length > 8) d.samples.shift();
+    d.height = d.h0 + up;
+    show(d.height);
+  };
+  const onPointerEnd = (ev) => {
+    const d = drag.current;
+    if (!d || ev.pointerId !== d.id) return;
+    if (ev.type === "pointerup") {
+      d.samples.push({ t: ev.timeStamp, y: ev.clientY });
+      if (d.samples.length > 8) d.samples.shift();
+    }
+    drag.current = null;
+    d.stop();
+    sheet.current?.classList.remove("is-dragging");
+    if (!d.started) return;
+    justDragged.current = true; // the click that follows letting go is not a tap on the grip
+    setTimeout(() => (justDragged.current = false), 100);
+    const { medium, full } = size.current;
+    const go = ev.type === "pointercancel" ? modeRef.current : settle({ height: d.height, velocity: velocityOf(d.samples), medium, full });
+    if (go === "close") dismiss();
+    else settleTo(go);
+  };
+
   if (!e) return null;
   const label = tile.name || entityName(e);
   const Icon = entityIcon(e.entity_id, e, tile.icon, label);
   const place = hass.user?.is_admin && placeOf(tile.id);
   const changed = e.last_changed && momentText(e.last_changed, now);
   return (
-    <div className="detail">
+    <div className="detail" ref={root}>
       <div
         className="detail-backdrop"
         onPointerDown={() => (pressedBackdrop.current = true)}
@@ -69,35 +191,52 @@ function Sheet({ tile, close }) {
         onClick={() => {
           const wasPressed = pressedBackdrop.current;
           pressedBackdrop.current = false;
-          if (wasPressed) close();
+          if (wasPressed) dismiss();
         }}
       />
-      <Glass strong className="detail-sheet" role="dialog" aria-modal="true" aria-label={label}>
-        <header>
-          <div>
-            <h2>{label}</h2>
-            <p>{statusText(hass, e, now)}{changed && ` · gewijzigd ${changed}`}</p>
+      <div className="detail-bounds" ref={bounds} aria-hidden />
+      <Glass
+        strong ref={sheet} className={`detail-sheet is-${mode}`} role="dialog" aria-modal="true" aria-label={label}
+        onPointerDown={onPointerDown}
+      >
+        <div className="detail-grab" ref={grab}>
+          <button
+            type="button" className="detail-grabber" aria-expanded={mode === "full"}
+            aria-label={mode === "full" ? "Blad kleiner maken" : "Blad groter maken voor meer info"}
+            onClick={() => !justDragged.current && settleTo(mode === "full" ? "medium" : "full")}
+          />
+          <header>
+            <div>
+              <h2>{label}</h2>
+              <p>{statusText(hass, e, now)}{changed && ` · gewijzigd ${changed}`}</p>
+            </div>
+            <GlassButton icon={X} label="Sluiten" onClick={dismiss} />
+          </header>
+        </div>
+        <div className="detail-scroll" ref={scroller}>
+          <div className="detail-primary" ref={primary}>
+            {!isUnavailable(e) && <DetailControls e={e} label={label} icon={Icon} color={tile.color} />}
           </div>
-          <GlassButton icon={X} label="Sluiten" onClick={close} />
-        </header>
-        {!isUnavailable(e) && <DetailControls e={e} label={label} icon={Icon} color={tile.color} />}
-        <footer>
-        {place && (
-          <button type="button" className="detail-more" onClick={() => (close(), navigate(`/settings/${place.map(encodeURIComponent).join("/")}`))}>
-            Tegel aanpassen
-          </button>
-        )}
-        <button
-          type="button"
-          className="detail-more"
-          onClick={() => {
-            close();
-            element.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: e.entity_id }, bubbles: true, composed: true }));
-          }}
-        >
-          Meer in Home Assistant
-        </button>
-        </footer>
+          <Info e={e} mode={mode} />
+          <footer>
+            {place && (
+              <button type="button" className="detail-more" tabIndex={mode === "full" ? undefined : -1} onClick={() => (close(), navigate(`/settings/${place.map(encodeURIComponent).join("/")}`))}>
+                Tegel aanpassen
+              </button>
+            )}
+            <button
+              type="button"
+              className="detail-more"
+              tabIndex={mode === "full" ? undefined : -1}
+              onClick={() => {
+                close();
+                element.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: e.entity_id }, bubbles: true, composed: true }));
+              }}
+            >
+              Meer in Home Assistant
+            </button>
+          </footer>
+        </div>
       </Glass>
     </div>
   );
