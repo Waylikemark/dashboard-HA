@@ -237,6 +237,11 @@ describe("the value at a moment (drag over a graph)", () => {
     expect(at(list, 5)).toBeNull();
     expect(at([], 5)).toBeNull();
   });
+  it("keeps unavailable reports in the lookup without adding them to numeric values", () => {
+    const points = [{ t: 10, s: "20" }, { t: 20, s: "unavailable" }, { t: 30, s: "22.5" }];
+    expect(at(points, 25)).toEqual({ t: 20, s: "unavailable" });
+    expect(numbers(points)).toEqual([{ t: 10, v: 20 }, { t: 30, v: 22.5 }]);
+  });
   it("finds the stretch of a timeline, also at the very end", () => {
     const segments = [{ state: "up", from: 0, to: 50 }, { state: "down", from: 50, to: 80 }];
     expect(segmentAt(segments, 10).state).toBe("up");

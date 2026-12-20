@@ -86,7 +86,7 @@ function Timeline({ hass, e, segments, start, end, now }) {
 }
 
 // Line of a number over time, with lowest, average and highest below it.
-function Graph({ e, series, allSeries, start, end, now }) {
+function Graph({ hass, e, series, allSeries, historyPoints, start, end, now }) {
   const s = stats(allSeries);
   if (!s) return <p className="detail-empty">Geen metingen in deze periode.</p>;
   const unit = e.attributes.unit_of_measurement ?? "";
@@ -101,8 +101,12 @@ function Graph({ e, series, allSeries, start, end, now }) {
       <Scrub
         start={start} end={end} time={(t) => dayTime(t, now)}
         describe={(t) => {
-          const p = at(allSeries, t);
-          return p ? { rows: [{ color: "var(--blue)", label: "Waarde", value: text(p.v) }], dots: [{ y: y(p.v) / 80, color: "var(--blue)" }] } : { rows: [{ label: "Nog geen gegevens" }] };
+          const p = at(historyPoints, t);
+          if (!p) return { rows: [{ label: "Nog geen gegevens" }] };
+          const value = Number.parseFloat(p.s);
+          return Number.isFinite(value)
+            ? { rows: [{ color: "var(--blue)", label: "Waarde", value: text(value) }], dots: [{ y: y(value) / 80, color: "var(--blue)" }] }
+            : { rows: [{ label: stateLabel(hass, e, p.s) }] };
         }}
       >
         <svg className="graph" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={`Laagste ${text(s.min)}, hoogste ${text(s.max)}`}>
@@ -222,7 +226,7 @@ function History({ e, kind, now, mode }) {
         : !data ? <div className="detail-skeleton" aria-busy={loading} />
         : !data.length ? <p className="detail-empty">Geen geschiedenis in deze periode.</p>
         : kind === "climate" ? <ClimateGraph points={data} start={start} end={end} now={now} />
-        : kind === "graph" ? <Graph e={e} series={downsample(series)} allSeries={series} start={start} end={end} now={now} />
+        : kind === "graph" ? <Graph hass={hass} e={e} series={downsample(series)} allSeries={series} historyPoints={data} start={start} end={end} now={now} />
         : <Timeline hass={hass} e={e} segments={timeline(data, start, end)} start={start} end={end} now={now} />}
     </Section>
   );

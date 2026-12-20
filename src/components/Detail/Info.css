@@ -53,11 +53,13 @@
 
 /* Drag over a graph: line, dots on the lines and a bubble with the values of that moment (Scrub.jsx). */
 .scrub { position: relative; touch-action: pan-y; cursor: crosshair; -webkit-tap-highlight-color: transparent; }
+.scrub:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 16px; }
 .scrub-overlay { position: absolute; top: 0; bottom: 0; width: 0; pointer-events: none; z-index: 3; }
 .scrub-line { position: absolute; top: 0; bottom: 0; left: -0.75px; width: 1.5px; background: var(--label-2); }
 .scrub-dot { position: absolute; left: 0; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; border: 2px solid var(--sheet); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 /* The bubble sits above the graph and slides along with the line; at the left edge it starts at the line, at the right edge it ends there. */
 .scrub-tip { position: absolute; left: 0; bottom: calc(100% + 10px); min-width: 140px; padding: 8px 12px; border-radius: 14px; background: var(--sheet); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18), 0 0 0 0.5px var(--label-3); transform: translateX(calc(var(--x) * -100%)); white-space: nowrap; }
+.scrub-tip.is-below { top: calc(100% + 10px); bottom: auto; }
 .scrub-tip time { display: block; margin-bottom: 4px; font-size: 12px; color: var(--label-2); font-variant-numeric: tabular-nums; }
 .scrub-row { display: flex; align-items: center; gap: 8px; min-height: 22px; font-size: 14px; }
 .scrub-row i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
