@@ -33,6 +33,5 @@ button.glass { cursor: pointer; }
 button.glass:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 /* While the color behind the glass changes (see useGlassRefresh.js) this attribute flips on and off every frame.
-   A change of 0.01 px is invisible, but forces Safari to draw the backdrop again instead of keeping the old one. */
-[data-glass-refresh] { --glass-nudge: 0.01px; }
-[data-glass-refresh] .glass { translate: 0.01px 0; }
+   A change of a quarter pixel in the blur is invisible, but forces Safari to draw the backdrop again instead of keeping the old one. */
+[data-glass-refresh] { --glass-nudge: 0.25px; }
