@@ -157,8 +157,8 @@ function Sheet({ tile, close }) {
     if (!d.started) return;
     justDragged.current = true; // the click that follows letting go is not a tap on the grip
     setTimeout(() => (justDragged.current = false), 100);
-    const { medium, full } = size.current;
-    const go = cancelled ? modeRef.current : settle({ height: d.height, velocity: velocityOf(d.samples), medium, full });
+    const { medium, full, requiresFull } = size.current;
+    const go = cancelled ? modeRef.current : settle({ height: d.height, velocity: velocityOf(d.samples), medium, full, requiresFull });
     if (go === "close") dismiss();
     else settleTo(go);
   };
@@ -220,7 +220,7 @@ function Sheet({ tile, close }) {
         if (!ev.cancelable) { t = null; return; }
         ev.preventDefault();
         t.taking = true;
-        beginDrag("touch", f.clientY, ev.timeStamp, null);
+        beginDrag("touch", f.clientY, ev.timeStamp, () => {});
         drag.current.started = true; // the pull counts from here, so the sheet does not jump
         sheet.current.classList.add("is-dragging");
       }
