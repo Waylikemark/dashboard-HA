@@ -222,6 +222,21 @@ function callWS(msg) {
     let seed = [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
     const noise = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - 0.5);
     const now = parseFloat(states[id]?.state);
+    if (id.startsWith("climate.") && !msg.minimal_response) {
+      // Thermostat: a set temperature that changes with the time of day, a room that warms and cools, heating when it is too cold.
+      const n = Math.max(2, Math.round((end - start) / 600000)); // every ten minutes
+      let cur = 19.4, heating = false;
+      res[id] = Array.from({ length: n + 1 }, (_, i) => {
+        const t = start + ((end - start) * i) / n;
+        const hour = new Date(t).getHours();
+        const target = hour >= 6 && hour < 9 ? 20 : hour >= 17 && hour < 22 ? 20.5 : 18;
+        if (cur < target - 0.3) heating = true;
+        if (cur > target + 0.1) heating = false;
+        cur += heating ? 0.09 : -0.04 + noise() * 0.01;
+        return { s: "heat", lu: t / 1000, a: { current_temperature: Math.round(cur * 10) / 10, temperature: target, hvac_action: heating ? "heating" : "idle" } };
+      });
+      continue;
+    }
     if (!isNaN(now)) {
       // Numbers: a wavy line around the current value, every fifteen minutes.
       const n = Math.max(2, Math.round((end - start) / 900000));

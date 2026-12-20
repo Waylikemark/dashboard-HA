@@ -3,16 +3,20 @@
 .detail { --sheet-bottom: max(14px, var(--safe-bottom)); position: absolute; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .detail-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); animation: detail-backdrop 0.25s ease; transition: opacity 0.3s ease; }
 .detail.is-closing .detail-backdrop { opacity: 0; }
-/* The room the full sheet may take: from just under the clock to the same bottom edge as the tab bar. Only measured. */
-.detail-bounds { position: absolute; left: 0; right: 0; top: calc(var(--safe-top) + 12px); bottom: var(--sheet-bottom); visibility: hidden; pointer-events: none; }
-/* Same bottom edge and same side margins as the tab bar (TabBar.css), so the sheet sits exactly above it. */
+/* The room the full sheet may take: from just under the clock to the bottom of the screen. Only measured. */
+.detail-bounds { position: absolute; left: 0; right: 0; top: calc(var(--safe-top) + 12px); bottom: 0; visibility: hidden; pointer-events: none; }
+/* Medium: same bottom edge and side margins as the tab bar (TabBar.css), so the sheet sits exactly above it.
+   While you pull it up, --sheet-t goes from 0 to 1 (set in Detail.jsx) and the margins and the bottom corners disappear:
+   full is edge to edge, up to the bottom of the screen, as in iOS. On a wide screen the width stays at 480px. */
 .detail-sheet {
-  position: relative; width: min(calc(100% - 20px), 480px); height: var(--sheet-h, auto); max-height: calc(100% - var(--safe-top) - 12px - var(--sheet-bottom));
-  margin: 0 10px var(--sheet-bottom); padding: 0 0 20px; overflow: hidden; /* the 20px below is outside the scrolling part, so nothing of the info peeks through there */
-  display: flex; flex-direction: column; border-radius: 34px;
+  --edge: calc(1 - var(--sheet-t, 0));
+  position: relative; width: min(calc(100% - 20px * var(--edge)), 480px); height: var(--sheet-h, auto); max-height: calc(100% - var(--safe-top) - 12px);
+  margin: 0 calc(10px * var(--edge)) calc(var(--sheet-bottom) * var(--edge));
+  padding: 0 0 calc(20px + var(--safe-bottom) * var(--sheet-t, 0)); overflow: hidden; /* the padding below is outside the scrolling part, so nothing of the info peeks through there */
+  display: flex; flex-direction: column; border-radius: 34px 34px calc(34px * var(--edge)) calc(34px * var(--edge));
   background: var(--sheet); transform: translateY(var(--sheet-shift, 0px)); animation: detail-up 0.4s cubic-bezier(0.32, 0.72, 0, 1);
 }
-.detail-sheet.is-settling { transition: height 0.4s cubic-bezier(0.32, 0.72, 0, 1), transform 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+.detail-sheet.is-settling { transition: height 0.4s cubic-bezier(0.32, 0.72, 0, 1), transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), width 0.4s cubic-bezier(0.32, 0.72, 0, 1), margin 0.4s cubic-bezier(0.32, 0.72, 0, 1), padding 0.4s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
 .detail-sheet.is-dragging { cursor: grabbing; }
 .detail-sheet::before { display: none; }
 /* Grip and title: the part you can always pull the sheet by. */

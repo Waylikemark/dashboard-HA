@@ -37,3 +37,16 @@
 .detail-list dt { color: var(--label-2); flex: none; }
 .detail-list dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .detail-list .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; align-self: center; }
+
+/* Thermostat graph: measured line, stepped set temperature, band when heating. */
+.graph-wrap { position: relative; }
+.graph-heating { fill: var(--orange); opacity: 0.22; }
+.graph-cooling { fill: var(--teal); opacity: 0.22; }
+.graph-target { fill: none; stroke: var(--label-2); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.graph-y { position: absolute; left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--sheet); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--label-2); pointer-events: none; }
+.graph-y-top { top: 6px; }
+.graph-y-bottom { bottom: 6px; }
+.legend i.key-line { width: 18px; height: 3px; border-radius: 2px; background: var(--blue); }
+.legend i.key-steps { width: 18px; height: 0; border-radius: 0; border-top: 2px dashed var(--label-2); }
+.legend i.key-heating { width: 18px; height: 12px; border-radius: 3px; background: var(--orange); opacity: 0.5; }
+.legend i.key-cooling { width: 18px; height: 12px; border-radius: 3px; background: var(--teal); opacity: 0.5; }

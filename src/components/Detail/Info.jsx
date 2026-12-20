@@ -4,7 +4,7 @@ import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
 import { detailRows } from "../../hass/content.js";
 import { HVAC_TEXT, domainOf, formatNumber, statusText } from "../../hass/selectors.js";
-import { downsample, fetchActivity, fetchHistory, hasActivity, historyKind, numbers, shares, stats, timeline, tone } from "./history.js";
+import { climateSeries, downsample, fetchActivity, fetchClimate, fetchHistory, hasActivity, historyKind, numbers, shares, stats, timeline, tone } from "./history.js";
 
 const RANGES = [{ value: 6, label: "6 u" }, { value: 24, label: "24 u" }, { value: 168, label: "7 d" }];
 const HOUR = 3600_000;
@@ -103,20 +103,88 @@ function Graph({ e, series, allSeries, start, end, now }) {
   );
 }
 
+// Thermostat, as in Home Assistant: the measured temperature as a line, the set temperature as steps and the time it was heating
+// (or cooling) as a coloured band behind it. Only what the thermostat has reported; no band if it does not report what it is doing.
+function ClimateGraph({ points, start, end, now }) {
+  const { current, target, heating, cooling, reportsAction } = climateSeries(points, start, end);
+  const validCurrent = current.filter((p) => p.v != null && !p.projected);
+  const validTarget = target.filter((p) => p.v != null);
+  const all = [...validCurrent, ...validTarget];
+  const s = stats(validCurrent);
+  if (!all.length) return <p className="detail-empty">Geen temperaturen in deze periode.</p>;
+  const lo0 = Math.min(...all.map((p) => p.v)), hi0 = Math.max(...all.map((p) => p.v));
+  const pad = (hi0 - lo0) * 0.12 || 1;
+  const lo = lo0 - pad, hi = hi0 + pad;
+  const x = (t) => (((Math.max(start, Math.min(end, t))) - start) / (end - start)) * 300;
+  const y = (v) => 80 - ((v - lo) / (hi - lo)) * 80;
+  const segments = (series) => {
+    const out = [];
+    let segment = [];
+    for (const p of series) {
+      if (p.v == null) {
+        if (segment.length) out.push({ points: segment, end: p.t });
+        segment = [];
+      } else segment.push(p);
+    }
+    if (segment.length) out.push({ points: segment, end });
+    return out;
+  };
+  const lines = segments(current).map(({ points: run }) => downsample(run, 120).map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" "));
+  const steps = segments(target).map(({ points: run, end: segmentEnd }) => {
+    const startPoint = run[0];
+    let path = `M${x(startPoint.t).toFixed(1)},${y(startPoint.v).toFixed(1)}`;
+    for (const p of run.slice(1)) path += ` H${x(p.t).toFixed(1)} V${y(p.v).toFixed(1)}`;
+    return `${path} H${x(segmentEnd).toFixed(1)}`;
+  });
+  const degrees = (n) => `${formatNumber(n, 1)}°`;
+  const share = (list) => list.reduce((sum, r) => sum + (r.to - r.from), 0) / (end - start);
+  const band = (list, className) => list.map((r) => <rect key={r.from} className={className} x={x(r.from)} width={Math.max(0.6, x(r.to) - x(r.from))} y="0" height="80" />);
+  return (
+    <>
+      <div className="graph-wrap">
+        <svg className="graph" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={s ? `Gemeten tussen ${degrees(s.min)} en ${degrees(s.max)}` : "Temperatuur"}>
+          {band(heating, "graph-heating")}
+          {band(cooling, "graph-cooling")}
+          {steps.map((path, i) => <path key={i} d={path} className="graph-target" vectorEffect="non-scaling-stroke" />)}
+          {lines.map((line, i) => <polyline key={i} points={line} className="graph-line" vectorEffect="non-scaling-stroke" />)}
+        </svg>
+        <span className="graph-y graph-y-top">{degrees(hi0)}</span>
+        <span className="graph-y graph-y-bottom">{degrees(lo0)}</span>
+      </div>
+      <div className="timeline-axis"><span>{dayTime(start, now)}</span><span>nu</span></div>
+      <ul className="legend">
+        {validCurrent.length > 0 && <li><i className="key-line" />Gemeten temperatuur</li>}
+        {validTarget.length > 0 && <li><i className="key-steps" />Ingestelde temperatuur</li>}
+        {reportsAction && <li><i className="key-heating" />Verwarmen<b>{percent(share(heating))}</b></li>}
+        {cooling.length > 0 && <li><i className="key-cooling" />Koelen<b>{percent(share(cooling))}</b></li>}
+      </ul>
+      {s && (
+        <dl className="stats">
+          <div><dt>Laagste</dt><dd>{degrees(s.min)}</dd></div>
+          <div><dt>Gemiddeld</dt><dd>{degrees(s.avg)}</dd></div>
+          <div><dt>Hoogste</dt><dd>{degrees(s.max)}</dd></div>
+        </dl>
+      )}
+    </>
+  );
+}
+
 function History({ e, kind, now, mode }) {
   const { hass } = useHass();
   const [hours, setHours] = useState(24);
   // The period ends at the moment of loading; it is not shifted every half minute. A graph is loaded once, states again when they change.
-  const refresh = kind === "graph" ? 0 : e.last_changed;
+  const refresh = kind === "timeline" ? e.last_changed : 0;
   const { start, end } = useMemo(() => ({ start: Date.now() - hours * HOUR, end: Date.now() }), [hours, e.entity_id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { data, failed, loading } = useRemote(() => fetchHistory(hass, e.entity_id, start, end), [start, end, e.entity_id]);
-  const series = data && numbers(data);
+  const load = kind === "climate" ? fetchClimate : fetchHistory;
+  const { data, failed, loading } = useRemote(() => load(hass, e.entity_id, start, end), [start, end, e.entity_id]);
+  const series = data && kind === "graph" ? numbers(data) : null;
   return (
     <Section title="Geschiedenis">
       <div className="detail-range"><Segmented label="Periode" value={hours} onChange={setHours} options={RANGES} tabIndex={mode === "full" ? undefined : -1} /></div>
       {failed ? <p className="detail-empty">Geschiedenis is nu niet beschikbaar.</p>
         : !data ? <div className="detail-skeleton" aria-busy={loading} />
         : !data.length ? <p className="detail-empty">Geen geschiedenis in deze periode.</p>
+        : kind === "climate" ? <ClimateGraph points={data} start={start} end={end} now={now} />
         : kind === "graph" ? <Graph e={e} series={downsample(series)} allSeries={series} start={start} end={end} now={now} />
         : <Timeline hass={hass} e={e} segments={timeline(data, start, end)} start={start} end={end} now={now} />}
     </Section>
