@@ -12,6 +12,9 @@
 
 .tabbar {
   pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   width: min(100%, var(--count) * 92px + 8px);
   height: 62px;
   border-radius: 999px;
@@ -44,6 +47,18 @@
   transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1);
 }
 
+/* Dragging the lens (see TabBar.jsx): --drag-x is set from code. Without it, the lens stays at the active tab. */
+.tabbar-indicator.is-moved { transform: translateX(var(--drag-x, calc((100% - 6px) * var(--index)))); }
+.tabbar-indicator.is-grabbed { transition: none; } /* follows your finger without delay */
+.tabbar.is-liquid .tabbar-indicator.is-grabbed::before {
+  animation: none;
+  transform: scale(1.12);
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tabbar:not(.is-liquid) .tabbar-indicator.is-grabbed { filter: brightness(1.15); }
+.tabbar-row.is-dragging .tabbar-item { transform: none; }
+.tabbar-row.is-dragging { cursor: grabbing; }
+
 .tabbar-item {
   position: relative;
   display: flex;
@@ -64,6 +79,7 @@
 }
 .tabbar-item:active { transform: scale(0.92); }
 .tabbar-item.is-active { color: var(--blue); }
+.tabbar-item[aria-current="page"] { touch-action: none; cursor: grab; } /* you can grab the lens; the other tabs still scroll the bar */
 .tabbar-item:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .tabbar-item span { max-width: 100%; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

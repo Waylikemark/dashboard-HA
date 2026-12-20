@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowsVertical, Check, Palette, Power, SpeakerHigh, Stop, Sun, Thermometer, X } from "@phosphor-icons/react";
 import Glass from "../Glass/Glass.jsx";
 import GlassButton from "../GlassButton/GlassButton.jsx";
@@ -47,6 +47,9 @@ function Sheet({ tile, close }) {
   const navigate = useNavigate();
   const now = useNow();
   const e = hass.states[tile.entity];
+  // A hold opens this sheet while your finger is still down on the tile. When you let go, the browser sends a click to whatever is
+  // under your finger by then: the backdrop. That click must not close the sheet, so the backdrop only closes if the press started on it.
+  const pressedBackdrop = useRef(false);
   useEffect(() => {
     const onKey = (ev) => ev.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
@@ -59,7 +62,16 @@ function Sheet({ tile, close }) {
   const changed = e.last_changed && momentText(e.last_changed, now);
   return (
     <div className="detail">
-      <div className="detail-backdrop" onClick={close} />
+      <div
+        className="detail-backdrop"
+        onPointerDown={() => (pressedBackdrop.current = true)}
+        onPointerCancel={() => (pressedBackdrop.current = false)}
+        onClick={() => {
+          const wasPressed = pressedBackdrop.current;
+          pressedBackdrop.current = false;
+          if (wasPressed) close();
+        }}
+      />
       <Glass strong className="detail-sheet" role="dialog" aria-modal="true" aria-label={label}>
         <header>
           <div>

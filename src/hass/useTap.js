@@ -3,6 +3,14 @@ import { useEffect, useRef } from "react";
 const HOLD_MS = 450; // ms
 const DOUBLE_TAP_MS = 260;
 
+function clearSelection() {
+  try {
+    window.getSelection?.()?.removeAllRanges();
+  } catch (e) {
+    // no selection to clear
+  }
+}
+
 // Short tap, hold and double tap on one element. A right click counts as a hold.
 // If your finger moves (scrolling, swiping), nothing happens.
 // icon: another action for a tap on the icon. doubleTap: only then does a single tap wait for a moment.
@@ -21,6 +29,7 @@ export function useTap(onTap, onHold, { icon, doubleTap } = {}) {
         ...s.current, x: ev.clientX, y: ev.clientY, held: false,
         timer: setTimeout(() => {
           s.current.held = true;
+          clearSelection(); // the hold opens something under your finger: do not let the same press select text there
           onHold?.();
         }, HOLD_MS),
       };
