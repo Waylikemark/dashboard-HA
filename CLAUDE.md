@@ -50,11 +50,15 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   tegels of detailblad; het kleine `Switch` is alleen voor instelschermen.
 - Detailblad heeft twee standen (`Detail/detents.js`, getest in `tests/detail-sheet.test.js`): half (alleen de bediening) en bijna
   volledig (daaronder meer info, scrollbaar). Omhoog slepen aan het streepje of de titel (of in half op een lege plek), omlaag
-  slepen of vegen verkleint, ver omlaag sluit. Tikken op het streepje wisselt ook (toetsenbord en muis). Sleep nooit starten op
-  iets met een eigen gebaar (schuif, kleurwiel, knop): zie `OWN_GESTURE` in `Detail.jsx`. De luisteraars staan op `window`, anders
-  verliest een snelle muis het blad. De onderkant van het blad ligt op dezelfde plek als de onderkant van de tabbalk
-  (`max(14px, --safe-bottom)`, zijkanten 10px); dat moet zo blijven. De 20px onder het scrollgebied staat bewust buiten
-  `.detail-scroll`, anders schemert de volgende kop door in de halve stand.
+  slepen of vegen verkleint, ver omlaag sluit. Tikken op het streepje wisselt ook (toetsenbord en muis). In volledig kun je ook
+  vanaf elke plek in de inhoud omlaag trekken zodra die bovenaan staat (native touch-luisteraar met `passive: false`, in
+  `Detail.jsx`; start je midden in het scrollen, dan scrolt eerst de inhoud en trek je daarna opnieuw, net als in Safari zelf).
+  Sleep nooit starten op iets met een eigen gebaar (schuif, kleurwiel, knop): zie `OWN_GESTURE`. De luisteraars staan op `window`,
+  anders verliest een snelle muis het blad. Half: de onderkant van het blad ligt op dezelfde plek als de onderkant van de tabbalk
+  (`max(14px, --safe-bottom)`, zijkanten 10px); dat moet zo blijven. Volledig (zoals iOS): rand tot rand en tot de onderkant van het
+  scherm, alleen de bovenhoeken rond; op een breed scherm blijft de breedte 480px, gecentreerd. Daartussen volgt alles `--sheet-t`
+  (0 = half, 1 = volledig, `progress()` in `detents.js`), dus het blad wordt tijdens het slepen geleidelijk breder. De 20px onder het
+  scrollgebied staat bewust buiten `.detail-scroll`, anders schemert de volgende kop door in de halve stand.
 - Info in het detailblad (`Detail/Info.jsx`, gegevens in `Detail/history.js`) hangt van de entiteit af. `historyKind`: cijfers
   (eenheid of `state_class`) krijgen een grafiek met laagste/gemiddeld/hoogste, al het andere een kleurenbalk zoals de geschiedenis
   van HA met per stand het percentage van de tijd (zo toont een Uptime Kuma-sensor ook zijn beschikbaarheid). Scripts, scènes en
@@ -62,6 +66,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   activiteit. Details (`detailRows` in `hass/content.js`): eerst wat bij dat soort apparaat hoort, daarna de rest. Alles komt uit
   `history/history_during_period` en `logbook/get_events` via `hass.callWS`; lukt dat niet, dan staat er "niet beschikbaar",
   nooit iets verzonnen. Perioden: 6 u / 24 u / 7 d.
+  Thermostaat (`historyKind` = "climate"): één grafiek zoals in HA: gemeten temperatuur (lijn), ingestelde temperatuur (trapjes) en
+  verwarmen/koelen als gekleurd vlak, alleen als de thermostaat `hvac_action` meldt. Temperaturen zijn attributen, dus deze aanvraag
+  haalt attributen op (`fetchClimate`, zwaarder dan gewone geschiedenis; bij 7 d is dat de duurste). Tijd van een punt = `lu`, niet `lc`.
 - Dimmen in een tegel vanaf 2 rijen: de kaart zelf is de dimmer (`Tile/DimSurface.jsx`), opzij slepen. Nooit bij 1 rij, want dan dim je
   per ongeluk bij het vegen tussen tabbladen.
 - Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.

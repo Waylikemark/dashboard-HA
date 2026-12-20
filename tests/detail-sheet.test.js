@@ -1,7 +1,7 @@
 // The detail sheet: its two heights, and which info belongs to which entity.
 import { describe, expect, it } from "vitest";
-import { mediumHeight, settle, velocityOf, visual } from "../src/components/Detail/detents.js";
-import { activityRows, downsample, hasActivity, historyKind, numbers, parseHistory, shares, stats, timeline, tone } from "../src/components/Detail/history.js";
+import { mediumHeight, progress, settle, velocityOf, visual } from "../src/components/Detail/detents.js";
+import { activityRows, climateSeries, downsample, hasActivity, historyKind, numbers, parseClimate, parseHistory, shares, stats, timeline, tone } from "../src/components/Detail/history.js";
 
 const make = (entity_id, state = "on", attributes = {}) => ({ entity_id, state, attributes });
 
@@ -128,5 +128,49 @@ describe("reading history", () => {
     expect(tone("on", "light")).toBe("yellow");
     expect(tone("on", "switch")).toBe("blue");
     expect(tone("something odd", "sensor")).toBe(tone("something odd", "sensor"));
+  });
+});
+
+describe("sheet progress and thermostat graph", () => {
+  it("progress runs from medium (0) to full (1)", () => {
+    expect(progress(500, 500, 780)).toBe(0);
+    expect(progress(640, 500, 780)).toBe(0.5);
+    expect(progress(900, 500, 780)).toBe(1);
+    expect(progress(300, 500, 780)).toBe(0);
+    expect(progress(780, 780, 780)).toBe(1); // there is no medium: always full
+  });
+
+  const start = 1_000_000, end = start + 10_000;
+  const raw = [
+    { s: "heat", lu: start / 1000 - 5, a: { current_temperature: 19.1, temperature: 20, hvac_action: "idle" } },
+    { s: "heat", lc: (start - 5000) / 1000, lu: (start + 2000) / 1000, a: { current_temperature: 19.4, temperature: 20, hvac_action: "heating" } },
+    { s: "heat", lc: (start - 5000) / 1000, lu: (start + 4000) / 1000 }, // no attributes: keeps what was known
+    { s: "heat", lu: (start + 6000) / 1000, a: { current_temperature: 20.2, temperature: 21, hvac_action: "idle" } },
+  ];
+  it("uses the time of the update and carries attributes forward", () => {
+    const p = parseClimate(raw, start);
+    expect(p.map((x) => x.t)).toEqual([start, start + 2000, start + 4000, start + 6000]);
+    expect(p[2]).toMatchObject({ current: 19.4, target: 20, action: "heating" });
+  });
+  it("makes lines, steps and heating stretches", () => {
+    const s = climateSeries(parseClimate(raw, start), start, end);
+    expect(s.current.map((x) => x.v)).toEqual([19.1, 19.4, 19.4, 20.2]);
+    expect(s.target).toEqual([{ t: start, v: 20 }, { t: start + 6000, v: 21 }]); // only the changes
+    expect(s.heating).toEqual([{ from: start + 2000, to: start + 6000 }]);
+    expect(s.cooling).toEqual([]);
+    expect(s.reportsAction).toBe(true);
+  });
+  it("a thermostat that does not report what it does has no heating band", () => {
+    const s = climateSeries(parseClimate([{ s: "heat", lu: start / 1000, a: { current_temperature: 20, temperature: 21 } }], start), start, end);
+    expect(s.reportsAction).toBe(false);
+    expect(s.heating).toEqual([]);
+  });
+  it("a thermostat gets its own kind of graph", () => {
+    expect(historyKind(make("climate.a", "heat"))).toBe("climate");
+  });
+  it("measurements without value are skipped", () => {
+    const s = climateSeries(parseClimate([{ s: "off", lu: start / 1000, a: { current_temperature: null, temperature: "" } }], start), start, end);
+    expect(s.current).toEqual([]);
+    expect(s.target).toEqual([]);
   });
 });

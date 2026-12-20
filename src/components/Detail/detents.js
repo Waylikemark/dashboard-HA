@@ -11,6 +11,13 @@ export function visual(height, medium, full) {
   return { height, shift: 0 };
 }
 
+// How far the sheet has opened: 0 = medium, 1 = full. The width, the edges and the corners follow this, so the sheet becomes
+// edge to edge while you pull it up, like in iOS.
+export function progress(height, medium, full) {
+  if (full <= medium) return 1;
+  return Math.min(1, Math.max(0, (height - medium) / (full - medium)));
+}
+
 // Where does the sheet go when you let go? velocity in px/s, positive = upward.
 export function settle({ height, velocity = 0, medium, full }) {
   const aim = height + velocity * LOOK_AHEAD;

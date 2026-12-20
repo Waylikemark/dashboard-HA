@@ -7,9 +7,11 @@ import { domainOf, kindOf } from "../../hass/selectors.js";
 const NO_HISTORY = new Set(["weather", "sun", "calendar", "update", "todo", "event", "image"]);
 const numeric = (e) => e.attributes.unit_of_measurement != null || e.attributes.state_class != null;
 
-// "graph" for numbers, "timeline" for states (on/off, up/down...), null for what has no useful history.
+// "graph" for numbers, "climate" for a thermostat (several lines in one graph), "timeline" for states (on/off, up/down...),
+// null for what has no useful history.
 export function historyKind(e) {
   const domain = domainOf(e.entity_id);
+  if (domain === "climate") return "climate";
   if (kindOf(e.entity_id) === "action" || NO_HISTORY.has(domain) || e.attributes.device_class === "timestamp") return null;
   if (["sensor", "input_number", "number", "counter"].includes(domain) && numeric(e)) return "graph";
   return "timeline";
@@ -97,6 +99,48 @@ export function activityRows(raw, limit = 15) {
     .slice(0, limit);
 }
 
+// ---- Thermostat: measured temperature, set temperature, when it was heating ----
+const num = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+
+// [{ t, state, current, target, action }] sorted. Here the time of the last update counts (`lu`), because most records are
+// changes of an attribute while the state (heat) stays the same. A record without attributes keeps what was known before.
+export function parseClimate(raw, start) {
+  const list = (Array.isArray(raw) ? raw : [])
+    .map((p) => ({ t: ms(p.lu ?? p.lc ?? p.last_updated ?? 0), state: String(p.s ?? p.state), a: p.a ?? p.attributes ?? null }))
+    .filter((p) => p.t > 0)
+    .sort((a, b) => a.t - b.t);
+  let known = {};
+  return list.map((p, i) => {
+    if (p.a) known = p.a;
+    return { t: i === 0 && p.t < start ? start : p.t, state: p.state, current: num(known.current_temperature), target: num(known.temperature), action: known.hvac_action ?? null };
+  });
+}
+
+// What the graph draws: two lines (the set temperature as steps) and the stretches of heating and cooling.
+export function climateSeries(points, start, end) {
+  const inside = points.filter((p) => p.t <= end);
+  const current = inside.filter((p) => p.current != null).map((p) => ({ t: p.t, v: p.current }));
+  const target = [];
+  for (const p of inside) {
+    if (p.target == null) continue;
+    const last = target.at(-1);
+    if (last && last.v === p.target) continue; // only changes: the step line needs nothing else
+    target.push({ t: p.t, v: p.target });
+  }
+  const stretches = (action) => {
+    const out = [];
+    inside.forEach((p, i) => {
+      if (p.action !== action) return;
+      const from = Math.max(p.t, start), to = Math.min(inside[i + 1]?.t ?? end, end);
+      if (to <= from) return;
+      if (out.at(-1)?.to === from) out.at(-1).to = to;
+      else out.push({ from, to });
+    });
+    return out;
+  };
+  return { current, target, heating: stretches("heating"), cooling: stretches("cooling"), reportsAction: inside.some((p) => p.action != null) };
+}
+
 // ---- Colour of a state ----
 const GREEN = /^(up|online|ok|connected|home|running|available|locked|armed_.*)$/;
 const RED = /^(down|offline|problem|error|unlocked|triggered|disconnected)$/;
@@ -127,6 +171,15 @@ export async function fetchHistory(hass, entityId, start, end) {
     entity_ids: [entityId], include_start_time_state: true, significant_changes_only: false, minimal_response: true, no_attributes: true,
   });
   return parseHistory(raw?.[entityId], start);
+}
+
+// A thermostat needs its attributes; the temperatures are attributes, not states. That is more data than a plain history.
+export async function fetchClimate(hass, entityId, start, end) {
+  const raw = await attempt(hass, {
+    type: "history/history_during_period", start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(),
+    entity_ids: [entityId], include_start_time_state: true, significant_changes_only: false, minimal_response: false, no_attributes: false,
+  });
+  return parseClimate(raw?.[entityId], start);
 }
 
 export async function fetchActivity(hass, entityId, start, end) {

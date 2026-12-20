@@ -16,7 +16,7 @@ import { currentTabs } from "../../settings/layout.js";
 import { entityIcon } from "../../icons/index.js";
 import { useNow } from "../../hass/useNow.js";
 import Info from "./Info.jsx";
-import { mediumHeight, settle, velocityOf, visual } from "./detents.js";
+import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js";
 import {
   HVAC_TEXT, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, thermostatNow, momentText,
 } from "../../hass/selectors.js";
@@ -77,6 +77,7 @@ function Sheet({ tile, close }) {
     const v = visual(height, size.current.medium, size.current.full);
     sheet.current.style.setProperty("--sheet-h", `${v.height}px`);
     sheet.current.style.setProperty("--sheet-shift", `${v.shift}px`);
+    sheet.current.style.setProperty("--sheet-t", String(progress(height, size.current.medium, size.current.full)));
   };
   const heightOf = (m) => size.current[m];
   const settleTo = (m) => {
@@ -126,56 +127,119 @@ function Sheet({ tile, close }) {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Drag the sheet by the grip and the title; in medium also by an empty spot. Up = bigger, down = smaller, far down = close.
+  // Dragging, whatever starts it (finger on the grip, mouse, or a pull down on the content): begin, follow, let go.
+  // `stop` removes the listeners of that drag.
+  const beginDrag = (id, y, t, stop) => {
+    const h = heightOf(modeRef.current);
+    drag.current = { id, y0: y, h0: h, height: h, started: false, samples: [{ t, y }], stop };
+  };
+  const followDrag = (y, t) => {
+    const d = drag.current;
+    const up = d.y0 - y;
+    if (!d.started) {
+      if (Math.abs(up) < GRAB_PX) return;
+      d.started = true;
+      sheet.current.classList.add("is-dragging");
+    }
+    d.samples.push({ t, y });
+    if (d.samples.length > 8) d.samples.shift();
+    d.height = d.h0 + up;
+    show(d.height);
+  };
+  const finishDrag = (cancelled) => {
+    const d = drag.current;
+    drag.current = null;
+    d.stop?.();
+    sheet.current?.classList.remove("is-dragging");
+    if (!d.started) return;
+    justDragged.current = true; // the click that follows letting go is not a tap on the grip
+    setTimeout(() => (justDragged.current = false), 100);
+    const { medium, full } = size.current;
+    const go = cancelled ? modeRef.current : settle({ height: d.height, velocity: velocityOf(d.samples), medium, full });
+    if (go === "close") dismiss();
+    else settleTo(go);
+  };
+
+  // Pointer (mouse, pen, and a finger on the grip): by the grip and the title; in medium also by an empty spot.
+  // Up = bigger, down = smaller, far down = close.
   const onPointerDown = (ev) => {
     if (drag.current) return;
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
     const hit = ev.target.closest?.(OWN_GESTURE);
     const inGrip = grab.current.contains(ev.target) && (!hit || hit.classList.contains("detail-grabber"));
     if (!inGrip && !(modeRef.current === "medium" && !hit)) return;
-    drag.current = { id: ev.pointerId, y0: ev.clientY, h0: heightOf(modeRef.current), height: heightOf(modeRef.current), started: false, samples: [{ t: ev.timeStamp, y: ev.clientY }] };
+    beginDrag(ev.pointerId, ev.clientY, ev.timeStamp, () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+    });
     // On the window, so that a fast mouse that leaves the sheet is still followed (a finger is followed anyway).
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerEnd);
-    window.addEventListener("pointercancel", onPointerEnd);
-    drag.current.stop = () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerEnd);
-      window.removeEventListener("pointercancel", onPointerEnd);
+    const onMove = (e2) => drag.current?.id === e2.pointerId && followDrag(e2.clientY, e2.timeStamp);
+    const onEnd = (e2) => {
+      if (drag.current?.id !== e2.pointerId) return;
+      if (e2.type === "pointerup") {
+        drag.current.samples.push({ t: e2.timeStamp, y: e2.clientY });
+        if (drag.current.samples.length > 8) drag.current.samples.shift();
+      }
+      finishDrag(e2.type === "pointercancel");
     };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
   };
-  const onPointerMove = (ev) => {
-    const d = drag.current;
-    if (!d || ev.pointerId !== d.id) return;
-    const up = d.y0 - ev.clientY;
-    if (!d.started) {
-      if (Math.abs(up) < GRAB_PX) return;
-      d.started = true;
-      sheet.current.classList.add("is-dragging");
-    }
-    d.samples.push({ t: ev.timeStamp, y: ev.clientY });
-    if (d.samples.length > 8) d.samples.shift();
-    d.height = d.h0 + up;
-    show(d.height);
-  };
-  const onPointerEnd = (ev) => {
-    const d = drag.current;
-    if (!d || ev.pointerId !== d.id) return;
-    if (ev.type === "pointerup") {
-      d.samples.push({ t: ev.timeStamp, y: ev.clientY });
-      if (d.samples.length > 8) d.samples.shift();
-    }
-    drag.current = null;
-    d.stop();
-    sheet.current?.classList.remove("is-dragging");
-    if (!d.started) return;
-    justDragged.current = true; // the click that follows letting go is not a tap on the grip
-    setTimeout(() => (justDragged.current = false), 100);
-    const { medium, full } = size.current;
-    const go = ev.type === "pointercancel" ? modeRef.current : settle({ height: d.height, velocity: velocityOf(d.samples), medium, full });
-    if (go === "close") dismiss();
-    else settleTo(go);
-  };
+
+  // Touch on the content of the full sheet: you scroll, but as soon as you pull down while the content is at the top, the
+  // sheet takes over and gets smaller (as in iOS). Native touch events, because the browser only lets us stop scrolling
+  // with a listener that is not passive (React's are).
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let t = null; // { id, y, atTop, taking }
+    const find = (ev) => t && [...ev.touches].find((x) => x.identifier === t.id);
+    const down = (ev) => {
+      if (modeRef.current !== "full" || drag.current || ev.touches.length !== 1 || ev.target.closest?.(OWN_GESTURE)) return;
+      t = { id: ev.touches[0].identifier, y: ev.touches[0].clientY, atTop: el.scrollTop <= 0, taking: false };
+    };
+    const move = (ev) => {
+      const f = find(ev);
+      if (!f) return;
+      if (t.taking) {
+        ev.preventDefault();
+        followDrag(f.clientY, ev.timeStamp);
+        return;
+      }
+      if (el.scrollTop > 0) { t.atTop = false; return; }
+      if (!t.atTop) { t.atTop = true; t.y = f.clientY; return; } // just arrived at the top: pulling counts from here
+      if (f.clientY - t.y > GRAB_PX) {
+        if (!ev.cancelable) { t = null; return; } // the browser is already scrolling; leave it
+        ev.preventDefault();
+        t.taking = true;
+        beginDrag("touch", f.clientY, ev.timeStamp, null);
+        drag.current.started = true; // the pull counts from here, so the sheet does not jump
+        sheet.current.classList.add("is-dragging");
+      }
+    };
+    const end = (ev) => {
+      if (!t) return;
+      const was = t;
+      t = null;
+      if (was.taking && drag.current?.id === "touch") {
+        const c = ev.changedTouches[0];
+        if (ev.type === "touchend" && c) drag.current.samples.push({ t: ev.timeStamp, y: c.clientY });
+        finishDrag(ev.type === "touchcancel");
+      }
+    };
+    el.addEventListener("touchstart", down, { passive: true });
+    el.addEventListener("touchmove", move, { passive: false });
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
+    return () => {
+      el.removeEventListener("touchstart", down);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
+    };
+  }, [!!e]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!e) return null;
   const label = tile.name || entityName(e);
