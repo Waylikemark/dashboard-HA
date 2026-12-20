@@ -51,6 +51,13 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Dimmen in een tegel vanaf 2 rijen: de kaart zelf is de dimmer (`Tile/DimSurface.jsx`), opzij slepen. Nooit bij 1 rij, want dan dim je
   per ongeluk bij het vegen tussen tabbladen.
 - Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
+- Tabbalk (`components/TabBar/`): de lens (actieve tabblad) is vast te pakken en te slepen, zoals in iOS. De lens volgt je vinger, het
+  tabblad eronder kleurt mee, en bij loslaten glijdt hij naar het dichtstbijzijnde tabblad en wordt dat gekozen. Rekenwerk staat in
+  `TabBar/drag.js` (getest in `tests/tabbar-drag.test.js`). Alleen het actieve tabblad heeft `touch-action: none`; de andere tabbladen
+  blijven de balk gewoon scrollen als hij niet past.
+- Detailblad en lang indrukken: het blad opent terwijl je vinger nog op de tegel ligt. Daarom is alles in het blad niet selecteerbaar
+  (anders begint de browser met dezelfde aanraking tekst te selecteren) en sluit de achtergrond alleen als de aanraking daar ook begon
+  (anders sluit de klik bij het loslaten het blad meteen weer). Niet terugdraaien.
 - Back-up (`settings/backup.js`, Instellingen › Back-up): alle instellingen als tekst bewaren en terugzetten.
 - Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen.
 - Kleur alleen als iets aan is; actieve alarmen (rook, lekkage…) staan rood bovenaan Thuis.

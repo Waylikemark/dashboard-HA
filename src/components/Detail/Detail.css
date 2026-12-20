@@ -1,4 +1,6 @@
-.detail { position: absolute; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+/* The sheet opens while your finger is still down on the tile (hold). The sheet then ends up under your finger, and without
+   this the browser would carry on with that same press and start selecting the name or status text. Nothing here is meant to be selected. */
+.detail { position: absolute; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .detail-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4); animation: detail-backdrop 0.25s ease; }
 .detail-sheet {
   width: min(100%, 480px); max-height: 85%; overflow-y: auto;
