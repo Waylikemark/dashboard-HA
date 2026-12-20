@@ -2,6 +2,7 @@
 // All heights are in pixels; `height` is the height the sheet would have under your finger (it can be outside the range).
 
 const CLOSE_BELOW = 0.7; // pulled down to under 70% of the medium height = close
+const CLOSE_SINGLE = 0.82; // then pulled down to under 82% of the full height = close
 const LOOK_AHEAD = 0.18; // seconds: a quick flick counts as if you had dragged this much further
 
 // Under medium the sheet slides down (shift), above full it only stretches a little (like a rubber band).
@@ -19,8 +20,11 @@ export function progress(height, medium, full) {
 }
 
 // Where does the sheet go when you let go? velocity in px/s, positive = upward.
-export function settle({ height, velocity = 0, medium, full }) {
+export function settle({ height, velocity = 0, medium, full, requiresFull = false }) {
   const aim = height + velocity * LOOK_AHEAD;
+  // Content so tall that there is hardly a medium (the sheet opens full): the only thing left to do with a pull down is close, so that
+  // takes less than the 30% of a real medium.
+  if (requiresFull) return aim < full * CLOSE_SINGLE ? "close" : "full";
   if (aim < medium * CLOSE_BELOW) return "close";
   return Math.abs(aim - full) < Math.abs(aim - medium) ? "full" : "medium";
 }

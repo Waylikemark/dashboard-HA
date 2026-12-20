@@ -44,9 +44,11 @@ function placeOf(id) {
   return null;
 }
 
+const PULL_PX = 2; // pulling down on the content takes over after this much: small, see the touch handler
 const GRAB_PX = 6; // as far as you have to drag before it counts as dragging (a tap stays a tap)
-// Dragging the sheet may never start on something with a gesture of its own (sliders, wheel, buttons).
-const OWN_GESTURE = 'button, a, input, select, textarea, label, [role="slider"], [role="radio"], [role="switch"], .detail-control, .round-buttons, .detail-options, .segmented, .scrub';
+// Dragging the sheet may never start on something with a gesture of its own (sliders, wheel, dial, buttons, graph). Only the control
+// itself counts, not the empty space around it: next to a slider you pull the sheet, on the slider you set the value.
+const OWN_GESTURE = 'button, a, input, select, textarea, label, [role="slider"], [role="radio"], [role="switch"], [role="application"], .dial, .scrub';
 const PAD = 36; // padding above and below the controls in the scrolling part
 
 function Sheet({ tile, close }) {
@@ -66,6 +68,7 @@ function Sheet({ tile, close }) {
   const size = useRef({ medium: 0, full: 0 });
   const drag = useRef(null);
   const justDragged = useRef(false);
+  const pressedInSheet = useRef(false);
   const modeRef = useRef("medium");
   const [mode, setModeState] = useState("medium"); // "medium": the controls; "full": almost the whole screen, with more info
   const setMode = (m) => {
@@ -154,8 +157,8 @@ function Sheet({ tile, close }) {
     if (!d.started) return;
     justDragged.current = true; // the click that follows letting go is not a tap on the grip
     setTimeout(() => (justDragged.current = false), 100);
-    const { medium, full } = size.current;
-    const go = cancelled ? modeRef.current : settle({ height: d.height, velocity: velocityOf(d.samples), medium, full });
+    const { medium, full, requiresFull } = size.current;
+    const go = cancelled ? modeRef.current : settle({ height: d.height, velocity: velocityOf(d.samples), medium, full, requiresFull });
     if (go === "close") dismiss();
     else settleTo(go);
   };
@@ -198,7 +201,7 @@ function Sheet({ tile, close }) {
     const find = (ev) => t && [...ev.touches].find((x) => x.identifier === t.id);
     const down = (ev) => {
       if (modeRef.current !== "full" || drag.current || ev.touches.length !== 1 || ev.target.closest?.(OWN_GESTURE)) return;
-      t = { id: ev.touches[0].identifier, y: ev.touches[0].clientY, atTop: el.scrollTop <= 0, taking: false };
+      t = { id: ev.touches[0].identifier, x: ev.touches[0].clientX, y: ev.touches[0].clientY, atTop: el.scrollTop <= 1, taking: false };
     };
     const move = (ev) => {
       const f = find(ev);
@@ -208,10 +211,13 @@ function Sheet({ tile, close }) {
         followDrag(f.clientY, ev.timeStamp);
         return;
       }
-      if (el.scrollTop > 0) { t.atTop = false; return; }
-      if (!t.atTop) { t.atTop = true; t.y = f.clientY; return; } // just arrived at the top: pulling counts from here
-      if (f.clientY - t.y > GRAB_PX) {
-        if (!ev.cancelable) { t = null; return; } // the browser is already scrolling; leave it
+      if (el.scrollTop > 1) { t.atTop = false; return; }
+      if (!t.atTop) { t.atTop = true; t.x = f.clientX; t.y = f.clientY; return; } // just arrived at the top: pulling counts from here
+      // At the top and pulling down: take over right away. The first moves are the only ones iOS lets us cancel; a few pixels
+      // later it has started to scroll (and bounce) the content, and then it is too late.
+      const dy = f.clientY - t.y;
+      if (dy >= PULL_PX && dy >= Math.abs(f.clientX - t.x)) {
+        if (!ev.cancelable) { t = null; return; }
         ev.preventDefault();
         t.taking = true;
         beginDrag("touch", f.clientY, ev.timeStamp, () => {});
@@ -263,6 +269,18 @@ function Sheet({ tile, close }) {
       <Glass
         strong ref={sheet} className={`detail-sheet is-${mode}`} role="dialog" aria-modal="true" aria-label={label}
         onPointerDown={onPointerDown}
+        // The sheet opens under a finger that is still down (hold). Letting go then sends a click to whatever is under it: the grip,
+        // the close button, a control. Only a click that began inside the sheet counts (keyboard clicks have detail 0).
+        onPointerDownCapture={() => (pressedInSheet.current = true)}
+        onPointerCancelCapture={() => (pressedInSheet.current = false)}
+        onClickCapture={(ev) => {
+          const real = ev.detail === 0 || pressedInSheet.current;
+          pressedInSheet.current = false;
+          if (!real) {
+            ev.stopPropagation();
+            ev.preventDefault();
+          }
+        }}
       >
         <div className="detail-grab" ref={grab}>
           <button
