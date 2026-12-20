@@ -64,8 +64,12 @@ Werkt het? Start op GitHub de bouw opnieuw (Actions › Test and build › Run w
 "Dashboard automatisch bijwerken" net is uitgevoerd. Bij de webhook op GitHub staat onder *Recent Deliveries* welk antwoord
 er terugkwam. Alleen een 200 bewijst niets: HA antwoordt ook zo op een webhook die hij niet kent.
 
-**Achter Cloudflare** kan Bot Fight Mode het seintje tegenhouden (403 bij *Recent Deliveries*). Laat dan het netwerk van GitHub
-toe: Security › WAF › Tools › IP Access Rules, waarde `AS36459`, actie *Allow*.
+**Achter Cloudflare** kan Bot Fight Mode het seintje tegenhouden (403 bij *Recent Deliveries*). Een *custom rule* helpt daar niet
+tegen, *IP access rules* wel. Laat deze drie toe (*Allow*), alleen voor je eigen domein: `AS36459`, `9.234.106.0/24` en
+`9.234.98.0/24`. Ze staan onder Security › Security rules › Create rule › IP access rules. Die keuze verschijnt pas als je al zo'n
+regel hebt; maak de eerste anders via de [API](https://developers.cloudflare.com/api/resources/firewall/subresources/access_rules/methods/create/).
+Deze adressen slaan daarna ook je andere Cloudflare-regels over. GitHub kan ze wijzigen: de actuele lijst staat bij `hooks` op
+<https://api.github.com/meta>.
 
 Zet de webhookcode en het adres van je Home Assistant nooit in de repo zelf.
 
