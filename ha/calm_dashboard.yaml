@@ -1,0 +1,57 @@
+# The dashboard in Home Assistant: the page itself, and updating from GitHub.
+# Put this file in /config/packages/ (instructions: README.md in the repo).
+panel_custom:
+  - name: calm-dashboard
+    sidebar_title: Dashboard
+    sidebar_icon: mdi:view-dashboard
+    url_path: calm
+    module_url: /local/calm-dashboard.js
+    handle_safe_area: true
+
+shell_command:
+  calm_dashboard_update: python3 /config/calm-dashboard/update.py
+
+# Can also be started by hand, for example as a tile on the dashboard.
+script:
+  calm_dashboard_update:
+    alias: Dashboard bijwerken
+    icon: mdi:cloud-download
+    mode: single
+    sequence:
+      - action: shell_command.calm_dashboard_update
+        response_variable: result
+      - choose:
+          - conditions: "{{ result.returncode != 0 }}"
+            sequence:
+              - action: persistent_notification.create
+                data:
+                  notification_id: calm_dashboard_error
+                  title: Dashboard niet bijgewerkt
+                  message: "{{ result.stderr or 'Onbekende fout' }}"
+        default:
+          - action: persistent_notification.dismiss
+            data:
+              notification_id: calm_dashboard_error
+          - if: "{{ 'Bijgewerkt' in result.stdout }}"
+            then:
+              - action: persistent_notification.create
+                data:
+                  notification_id: calm_dashboard
+                  title: Dashboard bijgewerkt
+                  message: "{{ result.stdout }}. Open het dashboard opnieuw om de nieuwe versie te zien."
+
+# GitHub calls the webhook as soon as a new version has been built. The call itself carries no data: it only
+# says "come and look". HA also looks at startup, in case it was off when the call came.
+automation:
+  - id: calm_dashboard_update
+    alias: Dashboard automatisch bijwerken
+    triggers:
+      - trigger: webhook
+        webhook_id: !secret calm_dashboard_webhook
+        allowed_methods: [POST]
+        local_only: false
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: script.calm_dashboard_update
+    mode: single

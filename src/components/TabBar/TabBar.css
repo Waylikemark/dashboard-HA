@@ -1,0 +1,108 @@
+.tabbar-wrap {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: max(14px, var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  padding: 0 10px;
+  pointer-events: none;
+}
+
+.tabbar {
+  pointer-events: auto;
+  width: min(100%, var(--count) * 92px + 8px);
+  height: 62px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--sheet) 86%, transparent);
+}
+.tabbar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(58px, 1fr));
+  height: 100%;
+  padding: 0 7px; /* room for the lens and its shadow at both ends; otherwise they are cut off straight */
+  border-radius: inherit;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabbar-row::-webkit-scrollbar { display: none; }
+
+/* The "lens" that glides to the active tab. */
+.tabbar-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px; /* as far from the edge as above and below, so the lens follows the curve */
+  width: calc(max(58px, (100% - 14px) / var(--count)) + 6px); /* slightly wider than the cell, so a long name fits too */
+  border-radius: 27px;
+  background: var(--pressed);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+  transform: translateX(calc((100% - 6px) * var(--index)));
+  transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.tabbar-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  color: var(--label);
+  font-size: 9.5px;
+  font-weight: 600;
+  min-width: 0;
+  transition: color 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tabbar-item:active { transform: scale(0.92); }
+.tabbar-item.is-active { color: var(--blue); }
+.tabbar-item:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.tabbar-item span { max-width: 100%; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Liquid glass: clear glass that lets the content shine through, with light breaking along the edges. */
+.tabbar.is-liquid {
+  background: linear-gradient(180deg, var(--liquid-top), var(--liquid-bottom));
+  -webkit-backdrop-filter: blur(9px) saturate(200%) brightness(var(--liquid-clear));
+  backdrop-filter: blur(9px) saturate(200%) brightness(var(--liquid-clear));
+  box-shadow:
+    inset 0 0 0 0.5px var(--liquid-edge),
+    inset 1.5px 2px 2px -1.5px var(--liquid-sheen),
+    inset -1.5px -2px 2px -1.5px var(--liquid-sheen),
+    inset 0 -8px 14px -10px var(--liquid-sheen),
+    inset 0 0 18px var(--liquid-glow),
+    0 12px 34px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+.tabbar.is-liquid::before {
+  z-index: 0;
+  background:
+    radial-gradient(60% 120% at 18% -40%, var(--liquid-glow), transparent 70%),
+    radial-gradient(50% 110% at 85% 140%, var(--liquid-glow), transparent 70%);
+}
+/* The lens: a drop that stretches while gliding to another tab. */
+.tabbar.is-liquid .tabbar-indicator { background: none; box-shadow: none; }
+.tabbar.is-liquid .tabbar-indicator::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(180deg, var(--liquid-lens), var(--liquid-glow));
+  box-shadow:
+    inset 0 0 0 0.5px var(--liquid-edge), inset 1px 1.5px 1.5px -1px var(--liquid-sheen), inset -1px -1.5px 1.5px -1px var(--liquid-sheen),
+    0 3px 10px rgba(0, 0, 0, 0.12);
+  animation: drop-a 0.55s ease;
+}
+/* At both ends, do not overshoot or stretch outwards: there is no room. */
+.tabbar-indicator.is-first, .tabbar-indicator.is-last { transition-timing-function: cubic-bezier(0.3, 0.9, 0.4, 1); }
+.tabbar.is-liquid .is-first::before { transform-origin: left; }
+.tabbar.is-liquid .is-last::before { transform-origin: right; }
+.tabbar.is-liquid .tabbar-indicator.is-odd::before { animation-name: drop-b; }
+@keyframes drop-a { 35% { transform: scale(1.16, 0.9); } 70% { transform: scale(0.97, 1.04); } }
+@keyframes drop-b { 35% { transform: scale(1.16, 0.9); } 70% { transform: scale(0.97, 1.04); } }
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar.is-liquid { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

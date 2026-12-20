@@ -1,0 +1,15 @@
+/* Same size and shape as the large dimmer (.tall). */
+.tall-switch {
+  width: 132px; height: var(--tall); padding: 9px; border: 0; border-radius: 44px; background: var(--tall-track);
+  cursor: pointer; touch-action: none; transition: background-color 0.35s ease;
+}
+.tall-switch.is-on { background: var(--light, var(--color, var(--green))); }
+.tall-switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.tall-switch-track { position: relative; display: block; height: 100%; }
+.tall-switch-block {
+  position: absolute; inset: 0 0 auto; height: 50%; display: grid; place-items: center; border-radius: 36px;
+  background: var(--tall-block); color: var(--label-2); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  transform: translateY(calc(var(--position) * 100%)); transition: transform 0.4s cubic-bezier(0.3, 1.2, 0.5, 1), background-color 0.35s ease;
+}
+.tall-switch.is-on .tall-switch-block { background: #fff; color: #1c1c1e; }
+.tall-switch.is-dragging .tall-switch-block { transition: none; }

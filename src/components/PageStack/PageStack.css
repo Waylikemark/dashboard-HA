@@ -1,0 +1,73 @@
+.page-stack { position: absolute; inset: 0; overflow: hidden; }
+
+/* Every page has its own background, so it slides over the previous one like a sheet. */
+.page-stack-item {
+  position: absolute;
+  inset: 0;
+  background: var(--wallpaper);
+  will-change: transform;
+}
+.page-stack-item.is-hidden { visibility: hidden; }
+
+/* Dark haze over the page that slides underneath. */
+.page-stack-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Forward: the new page comes from the right, the old one moves 30% to the left. */
+.page-stack-item.is-entering {
+  z-index: 2;
+  animation: stack-in 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25);
+}
+.page-stack-item.is-covered { z-index: 1; animation: stack-cover 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.page-stack-item.is-covered::after { animation: stack-dim 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+
+/* Back: the top page slides out to the right, the previous one returns from the left. */
+.page-stack-item.is-leaving {
+  z-index: 2;
+  pointer-events: none;
+  animation: stack-out 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25);
+}
+.page-stack-item.is-revealed { z-index: 1; animation: stack-reveal 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.page-stack-item.is-revealed::after { animation: stack-undim 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+
+@keyframes stack-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes stack-out { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes stack-cover { from { transform: none; } to { transform: translateX(-30%); } }
+@keyframes stack-reveal { from { transform: translateX(-30%); } to { transform: none; } }
+@keyframes stack-dim { from { opacity: 0; } to { opacity: 0.25; } }
+@keyframes stack-undim { from { opacity: 0.25; } to { opacity: 0; } }
+
+/* Swiping back: the page follows your finger (position is set from PageStack.jsx). */
+.page-stack-item.is-dragging { z-index: 2; box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25); }
+.page-stack-item.is-peeking { z-index: 1; }
+.page-stack-item.is-peeking::after {
+  opacity: var(--dim, 0.25);
+  transition: opacity var(--dim-duration, 0ms) cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Narrow strip along the left edge for swiping back. Starts below the top bar,
+   so the back button in the top left stays tappable. */
+.page-stack-edge {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  top: calc(var(--safe-top) + 64px);
+  bottom: 0;
+  width: max(20px, var(--safe-left));
+  touch-action: none;
+  cursor: grab;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-stack-item { animation: none !important; }
+  .page-stack-item::after { animation: none !important; }
+}

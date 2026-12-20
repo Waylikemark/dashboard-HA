@@ -1,0 +1,246 @@
+import "../panel.jsx";
+import { hsColor } from "../hass/selectors.js";
+import * as demo from "./demoHome.js";
+
+// Your own home can go in local/mockHome.js (not in git, same exports as demoHome.js). ?demo skips it.
+const own = Object.values(import.meta.glob("../../local/mockHome.js", { eager: true }))[0];
+const { areas, initialStates, devices, entities, layout, leakSensor, users, SCENES } = own && !new URLSearchParams(location.search).has("demo") ? own : demo;
+
+// Add ?guest to the address to see what a non-administrator sees.
+const USER = new URLSearchParams(location.search).has("guest")
+  ? { name: users[1], is_admin: false }
+  : { name: users[0], is_admin: true };
+
+// Test mode: imitates Home Assistant, so you can design without a real installation.
+let states = initialStates;
+
+const el = document.createElement("calm-dashboard");
+document.body.appendChild(el);
+
+function change(id, changes) {
+  const cur = states[id];
+  if (!cur || cur.state === "unavailable") return;
+  const { state = cur.state, ...attrs } = changes;
+  const now = new Date().toISOString();
+  states = { ...states, [id]: { ...cur, state, last_updated: now, last_changed: state === cur.state ? cur.last_changed : now, attributes: { ...cur.attributes, ...attrs } } };
+}
+
+// A real home does not respond instantly: lamps dim gradually, a cloud thermostat takes
+// seconds and a cover moves. We imitate that here, so jumpy controls also show up
+// in test mode. ?fast in the address makes everything instant again.
+const SLOW = new URLSearchParams(location.search).has("fast") ? 0 : 1;
+// Just like the real thing: commands for one device arrive in order (a later one never before an earlier one).
+const order = {};
+let currentId = null;
+function later(ms, fn) {
+  if (!SLOW) return fn(), update();
+  const id = currentId;
+  const moment = Math.max(Date.now() + ms * SLOW, (order[id] ?? 0) + 1);
+  order[id] = moment;
+  setTimeout(() => (fn(), update()), moment - Date.now());
+}
+const moving = {}; // cover id -> interval
+
+function boiler(id) {
+  later(7000, () => {
+    const { state, attributes: a } = states[id];
+    change(id, { hvac_action: state === "off" ? "off" : a.temperature > a.current_temperature ? "heating" : "idle" });
+  });
+}
+
+// ?alarm in the address: the aquarium is leaking.
+const ALARM = new URLSearchParams(location.search).has("alarm");
+
+// ?error in the address: Home Assistant rejects every command.
+const FAIL = new URLSearchParams(location.search).has("error");
+
+function callService(domain, service, data = {}) {
+  if (FAIL) return new Promise((_, reject) => setTimeout(() => reject(new Error("simulated error")), 600));
+  const ids = [].concat(data.entity_id ?? []);
+  for (const id of ids) {
+    const cur = states[id];
+    if (!cur) continue;
+    const on = cur.state === "on";
+    currentId = id;
+    switch (`${domain}.${service}`) {
+      case "light.turn_on": {
+        const extra = {};
+        if (data.brightness_pct != null) extra.brightness = Math.round(data.brightness_pct * 2.55);
+        if (data.color_temp_kelvin != null) extra.color_temp_kelvin = data.color_temp_kelvin;
+        if (data.hs_color) Object.assign(extra, { hs_color: data.hs_color, rgb_color: hsColor(data.hs_color).match(/\d+/g).map(Number), color_mode: "hs", color_temp_kelvin: null });
+        else if (extra.color_temp_kelvin != null) Object.assign(extra, { hs_color: null, rgb_color: null, color_mode: "color_temp" });
+        else if (!on && cur.attributes.supported_color_modes?.includes("hs") && !cur.attributes.color_mode) Object.assign(extra, { color_mode: "color_temp", color_temp_kelvin: 2700, brightness: extra.brightness ?? 180 });
+        if (!on && extra.brightness == null && cur.attributes.supported_color_modes?.[0] !== "onoff") extra.brightness = cur.attributes.brightness ?? 180;
+        if (data.effect) extra.effect = data.effect;
+        // First an intermediate state (like a lamp with a transition), then the final state.
+        const from = on ? cur.attributes.brightness ?? 255 : 0;
+        if (extra.brightness != null)
+          later(350, () => change(id, { state: "on", brightness: Math.round((from + extra.brightness) / 2) }));
+        // Lamps calculate in mireds: the kelvin value comes back slightly different from what was sent.
+        if (extra.color_temp_kelvin != null) extra.color_temp_kelvin = Math.round(1e6 / Math.round(1e6 / extra.color_temp_kelvin));
+        later(900, () => change(id, { state: "on", ...extra }));
+        break;
+      }
+      // The setting and what the boiler does arrive separately: the thermostat first confirms
+      // the setting, and only seconds later the boiler really starts (hvac_action).
+      case "climate.set_temperature":
+        later(2000, () => change(id, { temperature: data.temperature }));
+        boiler(id);
+        break;
+      case "climate.set_hvac_mode":
+        later(1500, () => change(id, { state: data.hvac_mode }));
+        boiler(id);
+        break;
+      case "cover.set_cover_position":
+      case "cover.open_cover":
+      case "cover.close_cover": {
+        const target = service === "open_cover" ? 100 : service === "close_cover" ? 0 : data.position;
+        clearInterval(moving[id]);
+        if (!SLOW) {
+          change(id, { state: target > 0 ? "open" : "closed", current_position: target });
+          break;
+        }
+        // The cover moves 5% every 300 ms.
+        later(300, () => {
+          moving[id] = setInterval(() => {
+            const now = states[id].attributes.current_position ?? 0;
+            const step = Math.sign(target - now) * Math.min(5, Math.abs(target - now));
+            const pos = now + step;
+            const done = pos === target;
+            if (done) clearInterval(moving[id]);
+            change(id, { state: done ? (target > 0 ? "open" : "closed") : target > now ? "opening" : "closing", current_position: pos });
+            update();
+          }, 300);
+        });
+        break;
+      }
+      case "cover.stop_cover": {
+        clearInterval(moving[id]);
+        const p = cur.attributes.current_position;
+        change(id, { state: p > 0 ? "open" : "closed" });
+        update();
+        break;
+      }
+      case "select.select_option":
+      case "input_select.select_option":
+        later(900, () => change(id, { state: data.option }));
+        break;
+      case "vacuum.start":
+      case "vacuum.pause":
+      case "vacuum.return_to_base":
+        later(1500, () => change(id, { state: { start: "cleaning", pause: "paused", return_to_base: "returning" }[service] }));
+        break;
+      case "button.press":
+      case "input_button.press":
+        later(500, () => change(id, { state: new Date().toISOString() }));
+        break;
+      case "script.turn_on":
+        later(200, () => change(id, { state: "on" }));
+        later(2500, () => change(id, { state: "off" }));
+        break;
+      case "media_player.volume_set":
+        later(500, () => change(id, { volume_level: data.volume_level }));
+        break;
+      case "media_player.media_play_pause":
+        later(600, () => change(id, { state: cur.state === "playing" ? "paused" : "playing" }));
+        break;
+      case "scene.turn_on":
+        later(500, () => {
+          for (const [target, w] of Object.entries(SCENES[id] ?? {})) change(target, w);
+          change(id, { state: new Date().toISOString() });
+        });
+        break;
+      default:
+        later(500, () => {
+          if (service === "toggle") change(id, { state: on ? "off" : "on" });
+          else if (service === "turn_on") change(id, { state: "on" });
+          else if (service === "turn_off") change(id, { state: "off" });
+        });
+    }
+  }
+  return new Promise((r) => setTimeout(r, 80 * SLOW));
+}
+
+// Imitation of Home Assistant's shared storage ("frontend system data"), kept in this browser.
+// ?old in the address pretends Home Assistant is older than 2025.12 (then this storage does not exist).
+const OLD = new URLSearchParams(location.search).has("old");
+const STORAGE_KEY = "calm-mock-system-data";
+const INITIAL_STORAGE = { calm_dashboard: layout };
+const systemStore = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? INITIAL_STORAGE;
+  } catch {
+    return INITIAL_STORAGE;
+  }
+})();
+const subscribers = new Map(); // key -> Set(callback)
+const tooOld = () => Promise.reject({ code: "unknown_command", message: "Unknown command." });
+
+const connection = {
+  subscribeMessage(callback, msg) {
+    if (OLD) return tooOld();
+    if (msg.type !== "frontend/subscribe_system_data") return Promise.reject(new Error("not simulated"));
+    if (!subscribers.has(msg.key)) subscribers.set(msg.key, new Set());
+    subscribers.get(msg.key).add(callback);
+    setTimeout(() => callback({ value: systemStore[msg.key] ?? null }), 200);
+    return Promise.resolve(async () => subscribers.get(msg.key).delete(callback));
+  },
+};
+
+function setSystemData({ key, value }) {
+  if (OLD) return tooOld();
+  if (!USER.is_admin) return Promise.reject({ code: "unauthorized", message: "Unauthorized" });
+  systemStore[key] = value;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(systemStore));
+  } catch {
+    /* no storage: this session only */
+  }
+  subscribers.get(key)?.forEach((cb) => cb({ value }));
+  if (key === "core") setTimeout(update, 60);
+  return new Promise((r) => setTimeout(() => r(null), 120));
+}
+
+// Home Assistant user data (here only "core", for the default page); this session only.
+const userStore = {};
+function setUserData({ key, value }) {
+  userStore[key] = value;
+  setTimeout(update, 60);
+  return new Promise((r) => setTimeout(() => r(null), 120));
+}
+
+function callWS(msg) {
+  if (msg.type === "frontend/set_system_data") return setSystemData(msg);
+  if (msg.type === "frontend/set_user_data") return setUserData(msg);
+  if (msg.type === "frontend/get_system_data") return OLD ? tooOld() : Promise.resolve({ value: systemStore[msg.key] ?? null });
+  if (msg.type !== "history/history_during_period") return Promise.reject(new Error("not simulated"));
+  // Fake history: a wavy line around the current value (24 hours, every fifteen minutes).
+  const res = {};
+  for (const id of msg.entity_ids) {
+    const now = parseFloat(states[id]?.state);
+    if (isNaN(now)) continue;
+    let seed = [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const noise = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - 0.5);
+    res[id] = Array.from({ length: 97 }, (_, i) => ({
+      s: String(i === 96 ? now : now + Math.sin((i / 96) * Math.PI * 2 + seed) * now * 0.05 + noise() * now * 0.006),
+    }));
+  }
+  return new Promise((r) => setTimeout(() => r(res), 150));
+}
+
+// As in Home Assistant: the address determines the route (prefix "" instead of "/calm").
+function update() {
+  el.narrow = window.innerWidth < 870;
+  el.route = { prefix: "", path: location.pathname === "/" ? "" : location.pathname };
+  el.panel = { url_path: "calm" };
+  el.hass = {
+    states: ALARM ? { ...states, [leakSensor]: { ...states[leakSensor], state: "on" } } : states, areas, devices, entities, user: USER, callService, callWS, connection,
+    userData: userStore.core ?? {}, systemData: systemStore.core ?? {},
+  };
+}
+
+update();
+window.addEventListener("resize", update);
+window.addEventListener("popstate", update);
+window.addEventListener("location-changed", update);
+el.addEventListener("hass-toggle-menu", () => console.info("[test mode] the sidebar would open now"));

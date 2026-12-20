@@ -1,0 +1,18 @@
+.size-picker { position: relative; width: 100%; max-width: 520px; margin: 0 auto 12px; transition: height 0.25s ease; }
+.size-picker-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 64px; gap: 10px; }
+.size-picker-grid span { border-radius: 18px; border: 1.5px dashed var(--label-3); opacity: 0.55; }
+.size-picker-tile { position: relative; pointer-events: none; }
+.size-picker-tile .tile { background-color: var(--sheet); }
+.size-picker-tile .tile.is-on { background-color: var(--tile-on-bg); }
+.size-picker.is-dragging .size-picker-tile { opacity: 0.92; }
+.size-picker-handle {
+  position: absolute; z-index: 2; width: 48px; height: 48px; margin: -30px 0 0 -30px; padding: 0; border: 0; background: none;
+  cursor: nwse-resize; touch-action: none;
+}
+/* A corner like the one on iPhone widgets. */
+.size-picker-handle::before {
+  content: ""; position: absolute; right: 14px; bottom: 14px; width: 24px; height: 24px; border: solid var(--blue); border-width: 0 5px 5px 0;
+  border-radius: 0 0 22px 0; transition: transform 0.2s ease;
+}
+.size-picker.is-dragging .size-picker-handle::before { transform: scale(1.15); }
+.size-picker-handle:focus-visible { outline: 2px solid var(--blue); border-radius: 12px; }

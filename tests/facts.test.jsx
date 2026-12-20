@@ -1,0 +1,162 @@
+// Hard rule: the dashboard only shows states that Home Assistant has really reported.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { settle, withRequested, expectState } from "../src/hass/requested.js";
+import { selectOption, playPause, moveCover, toggle, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume } from "../src/hass/actions.js";
+import { contentText } from "../src/hass/content.js";
+import { hsColor, kelvin, currentColor, statusText, thermostatNow, momentText } from "../src/hass/selectors.js";
+import { HassProvider } from "../src/hass/HassContext.jsx";
+import Tile from "../src/components/Tile/Tile.jsx";
+import { bundleNow } from "../src/components/Bundle/Bundle.jsx";
+
+const make = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
+const house = (...list) => ({
+  states: Object.fromEntries(list.map((e) => [e.entity_id, e])),
+  callService: vi.fn(() => Promise.resolve()),
+});
+const thermostat = (state, hvac_action, more = {}) =>
+  make("climate.t", state, { temperature: 19.5, current_temperature: 20.4, min_temp: 7, max_temp: 30, target_temp_step: 0.5, hvac_modes: ["off", "heat"], hvac_action, ...more });
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  vi.advanceTimersByTime(200000); // let outstanding commands expire
+  vi.useRealTimers();
+});
+
+describe("the displayed state is always the real one", () => {
+  const cases = [
+    ["lamp on", make("light.a", "off"), (h, e) => toggle(h, e), { on: true }],
+    ["brightness", make("light.a", "on", { brightness: 51 }), (h, e) => setBrightness(h, e, 80), { brightness: 80 }],
+    ["color", make("light.k", "on", { color_mode: "hs", hs_color: [0, 100] }), (h, e) => setColor(h, e, [220, 80]), { color: [220, 80] }],
+    ["cover", make("cover.a", "closed", { current_position: 0 }), (h, e) => setPosition(h, e, 100), { position: 100 }],
+    ["mode", thermostat("off", "off"), (h, e) => setMode(h, e, "heat"), { mode: "heat" }],
+    ["target temperature", thermostat("heat", "idle"), (h, e) => setTargetTemp(h, e, 22), { temperature: 22 }],
+    ["cover with button", make("cover.b", "closed", { current_position: 0 }), (h, e) => moveCover(h, e, "open"), { position: 100 }],
+    ["cover without position", make("cover.c", "closed"), (h, e) => moveCover(h, e, "open"), { mode: "open" }],
+    ["pick list", make("select.a", "Stil", { options: ["Stil", "Sterk"] }), (h, e) => selectOption(h, e, "Sterk"), { mode: "Sterk" }],
+    ["music", make("media_player.a", "paused"), (h, e) => playPause(h, e), { playing: true }],
+    ["volume", make("media_player.b", "playing", { volume_level: 0.2 }), (h, e) => setVolume(h, e, 50), { volume: 50 }],
+  ];
+  it.each(cases)("%s", (_, e, run, requested) => {
+    const h = house(e);
+    run(h, e);
+    const { _requested, ...shown } = withRequested(h).states[e.entity_id];
+    expect(shown).toEqual(e);
+    expect(_requested).toEqual(requested);
+  });
+
+  it("drops the marker as soon as the device reports the state", () => {
+    expectState("light.a", "on", true);
+    const on = house(make("light.a", "on"));
+    settle(on.states);
+    expect(withRequested(on).states["light.a"]._requested).toBeUndefined();
+  });
+
+  it("drops the marker when Home Assistant returns an error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const e = make("light.a", "off");
+    const h = { ...house(e), callService: () => Promise.reject(new Error("no")) };
+    expect(await toggle(h, e)).toBe(false);
+    expect(withRequested(h).states["light.a"]).toEqual(e);
+    expect(await execute(h, make("scene.a", ""))).toBe(false);
+  });
+
+  it("drops the marker after the waiting time", () => {
+    const h = house(make("light.a", "off"));
+    expectState("light.a", "on", true);
+    vi.advanceTimersByTime(7000);
+    expect(withRequested(h).states["light.a"]._requested).toBeUndefined();
+  });
+});
+
+describe("thermostat", () => {
+  it("is only orange while it is really heating", () => {
+    expect(thermostatNow(thermostat("heat", "idle"))).toMatchObject({ color: "gray", text: "In rust", heating: false });
+    expect(thermostatNow(thermostat("heat", "heating"))).toMatchObject({ color: "orange", text: "Verwarmt", heating: true });
+    expect(thermostatNow(thermostat("cool", "cooling")).color).toBe("blue");
+  });
+  it("claims nothing when hvac_action is missing", () => {
+    expect(thermostatNow(thermostat("heat", undefined))).toEqual({ color: "gray", text: "Stand: verwarmen", heating: false });
+  });
+  it("the card stays neutral after you raise the temperature", () => {
+    const e = thermostat("heat", "idle");
+    const h = house(e);
+    setTargetTemp(h, e, 22);
+    const html = renderToStaticMarkup(
+      <HassProvider value={{ hass: h }}><Tile tile={{ id: "t", entity: e.entity_id }} /></HassProvider>
+    );
+    expect(html).toContain("22,0°");
+    expect(html).toContain("is-pending");
+    expect(html).toContain("In rust");
+    expect(html).not.toMatch(/orange|is-active/);
+  });
+  it("quick taps become one command", async () => {
+    const e = thermostat("heat", "idle");
+    const h = house(e);
+    for (const t of [20, 20.5, 21]) setTargetTemp(h, e, t);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(h.callService).toHaveBeenCalledTimes(1);
+    expect(h.callService).toHaveBeenCalledWith("climate", "set_temperature", { entity_id: "climate.t", temperature: 21 });
+  });
+});
+
+describe("status text", () => {
+  const text = (id, state, a) => statusText({}, make(id, state, a));
+  it("unavailable is never 'off' or 'closed'", () => {
+    for (const id of ["light.a", "switch.a", "cover.a", "climate.a", "sensor.a", "binary_sensor.a"])
+      expect(text(id, "unavailable", { device_class: "timestamp" })).toBe("Niet bereikbaar");
+  });
+  it("a cover without a position shows no percentage", () => {
+    expect(text("cover.a", "open")).toBe("Open");
+    expect(text("cover.a", "open", { current_position: 40 })).toBe("Open · 40%");
+    expect(text("cover.a", "closing", { current_position: 40 })).toBe("Gaat dicht · 40%");
+  });
+  it("moments", () => {
+    const now = new Date(2026, 11, 20, 14, 0);
+    const at = (u, m, d = 20) => momentText(new Date(2026, 11, d, u, m).toISOString(), now);
+    expect(at(15, 25)).toBe("over 1 u 25 min");
+    expect(at(14, 42)).toBe("over 42 min");
+    expect(at(16, 0)).toBe("over 2 u");
+    expect(at(13, 5)).toBe("om 13:05");
+    expect(text("sensor.a", "unknown", { device_class: "timestamp" })).toBe("Geen tijd bekend");
+  });
+});
+
+describe("a bundle only summarizes facts", () => {
+  const now = (...states) => {
+    const list = states.map((s, i) => make(`cover.r${i}`, s));
+    return bundleNow(house(...list), list.map((e) => ({ id: e.entity_id, entity: e.entity_id }))).text;
+  };
+  it.each([
+    [["open", "open"], "Alles open"],
+    [["closed", "closed"], "Alles dicht"],
+    [["open", "closed", "closed"], "1 van 3 open"],
+    [["open", "unavailable"], "Alles open · 1 niet bereikbaar"],
+    [["unavailable"], "Niet bereikbaar"],
+  ])("%s", (states, text) => expect(now(...states)).toBe(text));
+});
+
+describe("color of a lamp", () => {
+  it("is only a fact once the lamp reports it", () => {
+    expect(currentColor(make("light.a", "off", { hs_color: [0, 100] }))).toBeNull();
+    expect(currentColor(make("light.a", "on", { hs_color: [28, 60], color_mode: "color_temp" }))).toBeNull();
+    expect(kelvin(make("light.a", "off", {}))).toBeNull();
+    const e = make("light.a", "on", { color_mode: "hs", hs_color: [219.4, 81] });
+    expectState("light.a", "color", [220, 80]);
+    settle(house(e).states);
+    expect(withRequested(house(e)).states["light.a"]._requested).toBeUndefined();
+  });
+  it("converts colors correctly", () => {
+    expect([[0, 100], [120, 100], [240, 100], [0, 0]].map(hsColor)).toEqual(["rgb(255, 0, 0)", "rgb(0, 255, 0)", "rgb(0, 0, 255)", "rgb(255, 255, 255)"]);
+  });
+});
+
+describe("custom text", () => {
+  const e = { ...make("climate.a", "heat", { current_temperature: 20.4 }), last_changed: "2026-12-20T12:00:00Z" };
+  const now = new Date("2026-12-20T14:05:00Z");
+  it("leaves out what is not reported, and never hides that something is unavailable", () => {
+    expect(contentText({}, e, ["attr:current_temperature", "changed", "attr:humidity"], "x", now)).toBe("20,4° · 2 u geleden");
+    expect(contentText({}, e, [], "x", now)).toBeNull();
+    expect(contentText({}, { ...e, state: "unavailable" }, [], "Niet bereikbaar", now)).toBe("Niet bereikbaar");
+  });
+});

@@ -1,0 +1,82 @@
+# Dashboard voor Home Assistant
+
+Een rustig dashboard in iOS-stijl als eigen pagina in Home Assistant (`panel_custom`, React + Vite).
+
+- Een tabblad per kamer, met tegels voor lampen, rolluiken, thermostaat, muziek, stofzuiger, sensoren en scripts.
+- Alles stel je in op het scherm zelf: tabbladen, tegels, namen, iconen, formaat en kleuren. Geen YAML.
+- Het toont alleen standen die Home Assistant echt heeft gemeld.
+- Instellingen staan in Home Assistant en gelden op al je apparaten.
+
+Nodig: Home Assistant 2025.12 of nieuwer. De teksten op het scherm zijn Nederlands.
+
+## Bekijken zonder Home Assistant
+
+```bash
+npm install
+npm run dev
+```
+
+Je ziet dan een verzonnen huis. Wat je instelt, blijft in je browser.
+
+## Installeren
+
+Het dashboard komt naast je bestaande dashboards te staan.
+
+1. **Bestanden in Home Assistant** (met File editor, Studio Code Server of Samba):
+   - `ha/update.py` naar `/config/calm-dashboard/update.py`
+   - `ha/calm_dashboard.yaml` naar `/config/packages/calm_dashboard.yaml`
+   - een lege map `/config/www`, als die er nog niet is
+2. **Webhookcode.** Verzin een lange, willekeurige code (bijvoorbeeld met `openssl rand -hex 32`) en zet in `/config/secrets.yaml`:
+
+   ```yaml
+   calm_dashboard_webhook: DE_CODE
+   ```
+
+3. **In `configuration.yaml`**, onder het blok `homeassistant:` (maak het als het er niet is):
+
+   ```yaml
+   homeassistant:
+     packages: !include_dir_named packages
+   ```
+
+4. Controleer de configuratie en herstart Home Assistant. Na het opstarten haalt hij het dashboard op en staat
+   **Dashboard** in de zijbalk.
+5. Open het dashboard en voeg via het tandwiel rechtsboven je tabbladen en tegels toe. Dat kan alleen als beheerder.
+
+## Bijwerken
+
+Home Assistant haalt de nieuwste versie op bij het opstarten, en als je het script **Dashboard bijwerken** start.
+Gaat er iets mis, dan krijg je een melding met de reden en blijft de oude versie werken.
+
+### Meteen bijwerken na een push (voor je eigen repo of fork)
+
+Elke push naar `main` wordt door GitHub getest en gebouwd (`.github/workflows/build.yml`). Het resultaat staat in de tak `ha`.
+Daarna kan GitHub je Home Assistant een seintje geven:
+
+1. Gebruik je een fork? Zet dan je eigen repo bij `REPO` in `ha/update.py`.
+2. Maak op GitHub onder Settings › Secrets and variables › Actions een *repository secret* met de naam `HA_WEBHOOK_URL`
+   en als waarde `https://JOUW-HA-ADRES/api/webhook/DE_CODE` (het adres waarmee je HA buitenshuis opent).
+
+Werkt het seintje? Start op GitHub de bouw opnieuw (Actions › Test and build › Run workflow) en kijk in HA bij de
+automatisering "Dashboard automatisch bijwerken" of hij net is uitgevoerd. Een groen vinkje op GitHub bewijst dat niet:
+HA antwoordt ook "ok" op een webhook die hij niet kent.
+
+Zet de webhookcode en het adres van je Home Assistant nooit in de repo zelf.
+
+Terug naar een eerdere versie: draai de wijziging terug in git (`git revert`) en push.
+
+Met de hand kan ook: `npm run build`, kopieer `dist/` naar `/config/www/` en zet `calm-dashboard-version.txt` er als laatste neer.
+
+## Back-up van je indeling
+
+Instellingen › Back-up toont je hele indeling als tekst. Bewaar die tekst, of plak hem daar terug om alles te herstellen.
+
+## Je eigen huis in de testmodus
+
+Zet een bestand `local/mockHome.js` neer met dezelfde exports als `src/dev/demoHome.js`. De map `local/` staat in `.gitignore`
+en komt dus niet op GitHub. Met `?demo` achter het adres zie je weer het verzonnen huis.
+
+## Herkomst
+
+Gebaseerd op [mijn-ha-dashboard](https://github.com/1Sjoerd/mijn-ha-dashboard) van Sjoerd (commit `d136f39`),
+gebruikt met zijn toestemming. Iconen: [Phosphor Icons](https://phosphoricons.com) (MIT).

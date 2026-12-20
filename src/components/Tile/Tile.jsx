@@ -1,0 +1,189 @@
+import { useEffect, useRef, useState } from "react";
+import { Check, Flame, MusicNotes, Snowflake, X } from "@phosphor-icons/react";
+import Bundle from "../Bundle/Bundle.jsx";
+import { useHass } from "../../hass/HassContext.jsx";
+import { useNow } from "../../hass/useNow.js";
+import { contentText } from "../../hass/content.js";
+import { entityIcon } from "../../icons/index.js";
+import { sizeOf } from "./size.js";
+import { controlLayout } from "./controls.js";
+import { useTileActions } from "./tapActions.js";
+import Control from "./Control.jsx";
+import DimSurface from "./DimSurface.jsx";
+import { domainOf, formatNumber, brightnessPct, isOn, isAlarm, isUnavailable, lampStyle, entityName, kindOf, statusText, thermostatNow } from "../../hass/selectors.js";
+import { playPause, moveCover, sendVacuum, toggle, execute } from "../../hass/actions.js";
+
+const COLOR = { switch: "green", fan: "teal", cover: "blue", vacuum: "teal", input_boolean: "green" };
+const colorStyle = (tile) => ({ "--color": `var(--${tile.color ?? COLOR[domainOf(tile.entity)] ?? "blue"})` });
+
+export const sizeClasses = ({ columns, rows }) =>
+  [rows > 1 && "is-tall", columns <= 4 && "is-narrow", columns <= 4 && rows === 1 && "is-small"].filter(Boolean).join(" ");
+
+// One tile on a tab. The entity decides what it looks like, size.js how large it is,
+// controls.js what is in it and tapActions.js what happens when you touch it.
+export default function Tile({ tile }) {
+  const { hass } = useHass();
+  const size = sizeOf(tile);
+  if (tile.members) return <Bundle tile={tile} size={size} />;
+  const e = hass.states[tile.entity];
+  if (!e) {
+    return (
+      <div className={`tile is-bare is-unavailable ${sizeClasses(size)}`}>
+        <span className="tile-in">
+          <TileText icon={entityIcon(tile.entity, null, tile.icon)} name={tile.name ?? tile.entity} status="Niet gevonden" />
+        </span>
+      </div>
+    );
+  }
+  const props = { e, tile, label: tile.name || entityName(e) };
+  if (domainOf(tile.entity) === "light") return <LampTile {...props} />;
+  switch (kindOf(tile.entity)) {
+    case "thermostat": return <ThermostatTile {...props} />;
+    case "media": return <MediaTile {...props} />;
+    case "action": return <ActionTile {...props} />;
+    case "cover": return <CoverTile {...props} />;
+    case "vacuum": return <VacuumTile {...props} />;
+    case "toggle": return <SwitchTile {...props} />;
+    default: return <Card {...props} className={isAlarm(e) ? "is-alarm" : ""} filled={isAlarm(e)} />;
+  }
+}
+
+export function TileText({ icon: Icon, name: n, status, filled = false, image }) {
+  return (
+    <>
+      {image ?? <span className="tile-icon"><Icon size={22} weight={filled ? "fill" : "regular"} /></span>}
+      <span className="tile-text">
+        <span className="tile-name">{n}</span>
+        {status && <span className="tile-status">{status}</span>}
+      </span>
+    </>
+  );
+}
+
+// The structure all tiles share: icon with name and text, controls beside it (one row) or below it (taller).
+// onToggle: what "toggle" does here. message: temporary text that always takes precedence.
+function Card({ e, tile, label, status, message, className = "", style, filled, on, pending, onToggle, image, icon, behind }) {
+  const { hass } = useHass();
+  const now = useNow();
+  const size = sizeOf(tile);
+  const unavailable = isUnavailable(e);
+  const { beside, below } = controlLayout(tile, e);
+  const text = message ?? contentText(hass, e, tile.content, status !== undefined ? status : statusText(hass, e, now), now);
+  const renderControl = (type, beside) => <Control key={type} type={type} e={e} label={label} columns={size.columns} beside={beside} />;
+  const actions = useTileActions(tile, e, onToggle);
+  const dimming = below.includes("brightness") && !unavailable; // then the card itself is the dimmer
+  const rest = below.filter((type) => type !== "brightness");
+  const head = (pct) => (
+    <button type="button" className={`tile-in tile-head ${pending ? "is-pending" : ""}`} aria-pressed={on} {...actions}>
+      <TileText icon={icon ?? entityIcon(e.entity_id, e, tile.icon, label)} name={label} status={pct != null ? `${pct}%` : text} filled={filled} image={image} />
+    </button>
+  );
+  return (
+    <div className={`tile ${className} ${unavailable ? "is-unavailable" : ""} ${rest.length ? "" : "is-bare"} ${dimming ? "is-dimmer" : ""} ${sizeClasses(size)}`} style={style ?? colorStyle(tile)}>
+      {behind}
+      {dimming ? <DimSurface e={e} label={label}>{head}</DimSurface> : head()}
+      {beside && renderControl(beside, true)}
+      {rest.length > 0 && <div className="tile-below">{rest.map((type) => renderControl(type, false))}</div>}
+    </div>
+  );
+}
+
+// Lamp: the whole card takes the color of the light and the fill is the brightness. Taller than one row it can be dragged (DimSurface).
+function LampTile(props) {
+  const { hass } = useHass();
+  const { e, tile } = props;
+  const on = isOn(e);
+  return (
+    <Card
+      {...props} filled on={on} className={`lamp ${on ? "is-lit" : ""}`} pending={e._requested?.on != null} onToggle={() => toggle(hass, e)}
+      style={{ ...lampStyle(e), "--level": brightnessPct(e) / 100 }}
+      behind={sizeOf(tile).rows === 1 && <span className="lamp-fill" aria-hidden />}
+    />
+  );
+}
+
+function SwitchTile(props) {
+  const { hass } = useHass();
+  const { e } = props;
+  const on = isOn(e);
+  return <Card {...props} filled={on} on={on} className={on ? "is-on" : ""} pending={Boolean(e._requested)} onToggle={() => toggle(hass, e)} />;
+}
+
+// Script, button or scene. The check mark only appears once Home Assistant has accepted the command.
+function ActionTile(props) {
+  const { hass } = useHass();
+  const { e, tile } = props;
+  const [phase, setPhase] = useState(null); // null | "confirm" | "busy" | "done" | "error"
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => void (mounted.current = false);
+  }, []);
+  useEffect(() => {
+    const ms = { confirm: 3000, done: 1800, error: 3000 }[phase];
+    if (!ms) return;
+    const t = setTimeout(() => setPhase(null), ms);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  const run = async () => {
+    if (phase === "busy") return;
+    if (tile.confirm && phase !== "confirm") return setPhase("confirm");
+    setPhase("busy");
+    const succeeded = await execute(hass, e);
+    if (!mounted.current) return;
+    if (succeeded) navigator.vibrate?.(15);
+    setPhase(succeeded ? "done" : "error");
+  };
+  const running = domainOf(e.entity_id) === "script" && isOn(e);
+  return (
+    <Card
+      {...props} filled className={phase ? `is-${phase}` : ""} pending={phase === "busy"} onToggle={run}
+      message={{ confirm: "Tik nogmaals", busy: "Versturen…", done: "Uitgevoerd", error: "Mislukt" }[phase]}
+      status={isUnavailable(e) ? "Niet bereikbaar" : running ? "Bezig" : null}
+      icon={phase === "done" ? Check : phase === "error" ? X : undefined}
+    />
+  );
+}
+
+function CoverTile(props) {
+  const { hass } = useHass();
+  const { e } = props;
+  const active = ["open", "opening", "closing"].includes(e.state);
+  return <Card {...props} filled={active} className={active ? "is-active" : ""} onToggle={() => moveCover(hass, e, e.state === "closed" || e.state === "closing" ? "open" : "close")} />;
+}
+
+function VacuumTile(props) {
+  const { hass } = useHass();
+  const { e } = props;
+  const active = ["cleaning", "returning"].includes(e.state);
+  return <Card {...props} filled={active} className={active ? "is-active" : ""} onToggle={() => sendVacuum(hass, e, e.state === "cleaning" ? "return_to_base" : "start")} />;
+}
+
+// Thermostat: only colored while it is really heating or cooling (hvac_action).
+function ThermostatTile(props) {
+  const a = props.e.attributes;
+  const now = thermostatNow(props.e);
+  return (
+    <Card
+      {...props} filled className={`thermostat ${now.color !== "gray" ? "is-active" : ""}`} style={{ "--color": `var(--${now.color})` }}
+      icon={now.color === "blue" ? Snowflake : Flame}
+      status={[a.current_temperature != null && `${formatNumber(a.current_temperature)}°`, now.text].filter(Boolean).join(" · ")}
+    />
+  );
+}
+
+// Media player: cover art, title and artist while something plays; otherwise just the name.
+function MediaTile(props) {
+  const { hass } = useHass();
+  const { e, label } = props;
+  const a = e.attributes;
+  const title = !isUnavailable(e) && a.media_title;
+  return (
+    <Card
+      {...props} label={title || label} onToggle={() => playPause(hass, e)}
+      status={title ? [a.media_artist, label].filter(Boolean).join(" · ") : undefined}
+      image={<span className="tile-art">{a.entity_picture && title ? <img src={a.entity_picture} alt="" /> : <MusicNotes size={22} weight="fill" />}</span>}
+    />
+  );
+}

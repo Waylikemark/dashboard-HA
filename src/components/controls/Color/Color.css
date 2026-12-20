@@ -1,0 +1,29 @@
+/* Includes .level: must win from LevelSlider.css, which is loaded later. */
+.level.tall.lamp-dimmer { --fill: var(--light); --on-fill: var(--on-light, #3a2600); }
+.slider-content { height: 100%; display: flex; align-items: center; gap: 8px; padding: 0 13px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider-content svg { flex: none; }
+
+.level.color-bar, .level.kelvin-slider { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07); }
+.level.color-bar {
+  background: linear-gradient(90deg, #ff5f5f, #ffb95f 11%, #f6ef62 18%, #6fdc6f 33%, #5fdede 50%, #6f86ff 66%, #d070ff 80%, #ff6fb8 91%, #ff5f5f);
+}
+
+.swatches { display: flex; flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 24px 6px; overflow: hidden; padding: 3px; }
+.swatches button {
+  flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--swatch); cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); transition: transform 0.2s ease;
+}
+.swatches button:active { transform: scale(0.88); }
+.swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--swatch-border, var(--sheet)), 0 0 0 4px var(--swatch); transform: scale(0.82); }
+
+.color-wheel {
+  position: relative; width: min(250px, 70vw); aspect-ratio: 1; border-radius: 50%; cursor: crosshair; touch-action: none;
+  background: radial-gradient(closest-side, #fff, transparent), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+.color-dot {
+  position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); pointer-events: none; transition: transform 0.2s ease;
+}
+.color-dot.is-large { transform: scale(1.35); }
+.color-dot.is-small { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-width: 2px; }

@@ -1,0 +1,23 @@
+.select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 60vw;
+  color: var(--label-2);
+}
+.select select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.select select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }

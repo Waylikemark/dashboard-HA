@@ -1,0 +1,16 @@
+/* .tile.bundle: must win from .tile, regardless of the order of the style files. */
+.tile.bundle { flex-direction: column; align-items: stretch; }
+.bundle-head { position: relative; flex: 1; display: flex; align-items: center; }
+.bundle.is-open .bundle-head { flex: none; min-height: 64px; }
+.bundle.is-tall .bundle-head { flex-direction: column; align-items: stretch; justify-content: space-between; }
+.bundle-caret { flex: none; margin-left: auto; color: var(--label-2); transition: transform 0.3s ease; }
+.bundle.is-open .bundle-caret { transform: rotate(180deg); }
+.bundle > .tiles { position: relative; padding: 2px 10px 10px; gap: 8px; animation: bundle-open 0.3s ease; }
+.bundle > .tiles .tile { background-color: var(--pressed); box-shadow: none; border-radius: 16px; }
+@keyframes bundle-open { from { opacity: 0; transform: translateY(-6px); } }
+.bundle.is-tall .tile-buttons { padding: 0 10px 10px; }
+.bundle.is-tall .tile-buttons button { flex: 1; width: auto; border-radius: 15px; }
+.bundle.is-narrow .bundle-head > .tile-in { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 10px; }
+.bundle.is-small .bundle-head > .tile-in { align-items: center; gap: 2px; padding: 5px 4px; text-align: center; }
+.bundle.is-narrow .bundle-caret { display: none; }
+.tile-buttons [role="switch"][aria-checked="true"] { background: var(--light, var(--color)); color: var(--on-light, #fff); }

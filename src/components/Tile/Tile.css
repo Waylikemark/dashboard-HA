@@ -1,0 +1,139 @@
+/* Tiles lie on an even background: no blur needed (saves a lot of rendering). */
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--tile);
+  box-shadow: var(--tile-border);
+  color: var(--label);
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 0.3s ease, transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tile:has(> .tile-head:active), .tile:has(> .dim-surface:not(.is-dragging) > .tile-head:active) { transform: scale(0.97); }
+.tile:has(> .tile-head:focus-visible), .tile:has(> .dim-surface > .tile-head:focus-visible), .tile button:not(.tile-head):focus-visible, .bundle-head .tile-head:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tile-head:focus-visible { outline: none; }
+.tile-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 11px 12px; }
+.tile-head { border: 0; background: none; text-align: left; cursor: pointer; border-radius: inherit; }
+
+.tile-icon {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--pressed); color: var(--label-2);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.tile-art { flex: none; width: 40px; height: 40px; border-radius: 11px; overflow: hidden; display: grid; place-items: center; background: var(--pressed); color: var(--label-2); }
+.tile-art img { width: 100%; height: 100%; object-fit: cover; }
+.tile-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tile-name { font-size: 15px; font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.tile-status { font-size: 13px; line-height: 1.25; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Color only when something is really on. */
+.tile.is-on { background: var(--tile-on-bg); color: var(--tile-on-label); }
+.tile.is-on .tile-icon { background: var(--color); color: #fff; }
+.tile.is-on .tile-status { color: rgba(0, 0, 0, 0.58); }
+.tile.is-active .tile-icon { background: var(--color); color: #fff; }
+.tile.is-alarm { background: var(--red); color: #fff; }
+.tile.is-alarm .tile-icon { background: #fff; color: var(--red); }
+.tile.is-alarm .tile-status { color: #fff; }
+.tile.is-done .tile-icon { background: var(--green); color: #fff; }
+.tile.is-error .tile-icon { background: var(--red); color: #fff; }
+.tile.is-confirm .tile-icon { background: var(--orange); color: #fff; }
+.tile.is-unavailable { opacity: 0.5; }
+
+/* Taller tiles: text on top, controls below. Without controls: icon on top, text below. */
+.tile.is-tall { flex-direction: column; align-items: stretch; }
+.tile.is-tall > .tile-in { flex: none; }
+.tile.is-tall.is-bare > .tile-in { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; }
+.tile.is-tall .tile-text { max-width: 100%; }
+.tile-in { align-self: stretch; }
+
+/* The controls below the text: one row each, all the same height and shape. */
+.tile-below { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0 10px 10px; }
+.tile .tile-below > * { flex: 0 1 54px; min-height: 36px; }
+.tile-below > .level { border-radius: 15px; }
+.tile-below > .segmented { border-radius: 15px; }
+.tile-below > .segmented button { height: 100%; }
+.tile-below > .segmented .segmented-indicator { border-radius: 12px; }
+.tile-below > .tile-buttons { padding: 0; }
+.tile-below > .tile-buttons button { flex: 1; width: auto; height: 100%; border-radius: 15px; }
+.tile-below > .tile-select { max-width: none; justify-content: space-between; padding: 0 14px; border-radius: 15px; background: var(--pressed); color: var(--label); }
+.tile-below > .tile-select select { flex: 1; height: 100%; text-align: left; text-align-last: left; }
+.tile-below > .thermostat-target { padding: 0 4px; display: grid; align-items: center; }
+.tile-below > .swatches { padding: 12px 3px; }
+.tile.is-narrow .tile-below > * { flex-basis: 40px; }
+.tile-slider { --fill: var(--color); --on-fill: #fff; }
+
+/* Narrow (¼ or ⅓): icon above the text. */
+.tile.is-narrow > .tile-in { flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px; }
+.tile.is-narrow .tile-text { width: 100%; }
+.tile.is-narrow .tile-icon, .tile.is-narrow .tile-art { width: 30px; height: 30px; }
+.tile.is-narrow .tile-icon svg { width: 18px; height: 18px; }
+.tile.is-narrow .tile-name { font-size: 13px; -webkit-line-clamp: 1; }
+.tile.is-narrow .tile-status { font-size: 12px; }
+.tile.is-narrow:not(.is-bare) > .tile-in { padding-bottom: 6px; gap: 3px; }
+.tile.is-small > .tile-in { align-items: center; justify-content: center; gap: 2px; padding: 5px 4px; text-align: center; }
+.tile.is-small .tile-icon, .tile.is-small .tile-art { width: 26px; height: 26px; }
+.tile.is-small .tile-icon svg { width: 16px; height: 16px; }
+.tile.is-small .tile-name { display: block; font-size: 11px; line-height: 1.15; white-space: nowrap; text-overflow: ellipsis; }
+.tile.is-small .tile-status { font-size: 10.5px; line-height: 1.15; }
+
+/* Lamp: the card itself gives light, in the color and strength of the lamp. */
+.lamp { overflow: hidden; transition: background-color 0.5s ease, box-shadow 0.5s ease; }
+.lamp .tile-head { position: relative; }
+.lamp .tile-head:active .tile-icon { transform: scale(0.9); }
+.lamp .tile-icon { transition: background-color 0.5s ease, color 0.3s ease, box-shadow 0.5s ease, transform 0.2s ease; }
+.lamp-fill {
+  position: absolute; inset: 0; opacity: 0; transform-origin: left; transform: scaleX(var(--level));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--light) var(--lamp-from), transparent), color-mix(in srgb, var(--light) var(--lamp-to), transparent));
+  transition: transform 0.5s cubic-bezier(0.3, 1, 0.5, 1), opacity 0.4s ease;
+}
+.lamp.is-lit {
+  background-image: linear-gradient(120deg, color-mix(in srgb, var(--light) var(--lamp-card), transparent), color-mix(in srgb, var(--light) 10%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 45%, transparent), 0 8px 24px -10px color-mix(in srgb, var(--light) 60%, transparent);
+}
+.lamp.is-lit .lamp-fill { opacity: 1; }
+.lamp.is-lit > .tile-head .tile-icon, .lamp.is-lit > .dim-surface .tile-icon, .bundle.lamp.is-lit > .bundle-head .tile-icon {
+  background: radial-gradient(circle at 50% 35%, #fff, var(--light) 75%); color: #4a3000; color: color-mix(in srgb, var(--light) 25%, #2a1c00);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--light) 75%, transparent);
+}
+.lamp.is-lit .tile-status { color: var(--label); opacity: 0.75; }
+
+/* The card as a dimmer. If it holds more controls, the top part is the dim surface. */
+.dim-surface { position: relative; flex: 1; min-height: 0; display: flex; border-radius: inherit; overflow: hidden; touch-action: pan-y; }
+.dim-surface > .tile-head { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; touch-action: pan-y; }
+.tile.is-narrow > .dim-surface > .tile-head { padding: 10px; }
+.dim-surface .lamp-fill { border-radius: 0; }
+.dim-surface.is-dragging .lamp-fill { transition: opacity 0.2s ease; opacity: 1; }
+.dim-surface-target { position: absolute; top: 30%; bottom: 30%; width: 3px; margin-left: -3px; border-radius: 2px; background: var(--label-2); pointer-events: none; }
+.dim-surface-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.tile:has(.dim-surface-input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tile.is-dimmer:not(.is-bare) > .dim-surface { background: var(--pressed); }
+.tile.is-dimmer > .tile-below { flex: none; padding-top: 10px; }
+.tile.is-dimmer > .tile-below > * { flex: none; height: 54px; }
+
+/* Thermostat */
+.thermostat.is-active { background-image: linear-gradient(120deg, color-mix(in srgb, var(--color) 30%, transparent), transparent 80%); }
+.thermostat-target { flex: none; padding-right: 12px; }
+
+.tile-buttons { flex: none; display: flex; gap: 6px; padding-right: 10px; }
+.tile-buttons button {
+  width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--pressed); color: var(--label); cursor: pointer;
+}
+.tile-buttons button:active { transform: scale(0.9); }
+.tile-buttons button:disabled { cursor: default; }
+
+.tile-select { flex: none; max-width: 55%; display: flex; align-items: center; gap: 4px; padding-right: 14px; color: var(--label-2); }
+.tile-select select {
+  appearance: none; -webkit-appearance: none; min-width: 0; max-width: 100%; height: 44px; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; font-size: 16px; text-align: right; text-align-last: right; text-overflow: ellipsis; cursor: pointer;
+}
+.tile-select option { color: #000; }

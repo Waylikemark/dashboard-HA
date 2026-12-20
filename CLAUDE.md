@@ -1,0 +1,102 @@
+# Dashboard voor Home Assistant (iOS-stijl, overzichtelijk)
+
+Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als beslissingen veranderen.
+
+## Werkafspraken
+- **Deze repo is openbaar.** Nooit erin: echte entiteiten, namen van bewoners, adressen, tokens, webhookcodes of e-mailadressen.
+  Wat privé is maar wel nodig, staat in `local/` of `CLAUDE.local.md` (beide in `.gitignore`). Tests gebruiken alleen het demohuis.
+- Antwoord altijd in het Nederlands. Docs (README, dit bestand, changelogs) en alles wat je op het scherm ziet of hoort
+  (UI-teksten, aria-labels, meldingen in HA) ook Nederlands.
+- **Code volledig in het Engels**: bestandsnamen, namen, commentaar, CSS-klassen, opgeslagen velden, routes, tests, logregels.
+- Wees eerlijk over wat je wel/niet kunt testen. Niets claimen als "opgelost" zonder dat het aantoonbaar is
+  (`npm test` of `npm run dev`).
+- Bestanden die in HA geladen worden krijgen een **versie in de bestandsnaam** (`npm run build` regelt dit; alleen de vaste lader
+  heeft geen versie): HA en browsers cachen `/local/` extreem hard. Nooit dezelfde naam hergebruiken.
+
+## Harde eisen
+- Moderne iOS-uitstraling (moet blijven).
+- Overzichtelijk, niet druk: weinig tegelijk op het scherm, duidelijke hiërarchie.
+- Alles aanpasbaar via een GUI (lamp erbij/weg, namen, iconen, volgorde) zonder YAML of opnieuw bouwen.
+- Zo compatibel mogelijk met HA, ook bij major updates: alleen stabiele, publieke interfaces
+  (`hass`-object, `hass.callService`, `panel_custom` / kaart-API). Geen afhankelijkheid van interne
+  HA-componenten die kunnen veranderen (en waar het niet anders kan: stil terugvallen, nooit crashen).
+- Werkt in de HA-app (iOS/Android) en desktopbrowser.
+
+## Beslissingen
+- React/Vite als `panel_custom`, met de code van [Sjoerd](https://github.com/1Sjoerd/mijn-ha-dashboard) als basis.
+- Geen carrousel met grote kamerkaarten, maar tabbladen: Thuis met algemene zaken en een tabblad per kamer, met een
+  iOS-tabbalk onderin. Knop voor de zijbalk links, instellingen rechts.
+- Een nieuwe installatie begint leeg. Een indeling van een echt huis hoort niet in de code.
+
+## Hoe het in elkaar zit
+- Model: tabbladen › groepen › tegels, in code `tabs › groups › tiles` (`src/settings/defaultLayout.js` = lege start, `layout.js` = wijzigen,
+  `store.js` = opslag in HA). Een tegel is een entiteit plus opties; het soort volgt uit het domein
+  (`kindOf` in `selectors.js`, weergave in `components/Tile/`).
+- Tegels werken zoals de tegelkaart van HA, maar dan eenvoudiger. Opties per tegel, allemaal optioneel:
+  - `columns` (3/4/6/8/9/12 van 12) en `rows` (1–6): `Tile/size.js`; slepen aan de hoek: `components/SizePicker/`.
+  - `controls`: wat erin zit ("features"), `Tile/controls.js` + `Control.jsx`. Niet ingesteld: elke extra rij toont het volgende.
+  - `content`: tekst onder de naam (`hass/content.js`). `color`: kleur als hij aan is.
+  - `actions` {tap, iconTap, hold, doubleTap}: `Tile/tapActions.js`. Algemene voorkeur voor lampen/schakelaars: `appearance.tap`.
+  Nieuwe bediening: geval in `Control.jsx`, naam en voorwaarde in `controls.js`.
+- Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
+- Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
+- Weergave (Instellingen › Weergave, geldt voor iedereen): licht/donker/automatisch, achtergrond (standaard een kleur
+  per tabblad, of effen), liquid glass aan/uit. Kleuren staan in `styles/tokens.css` (`data-mode="dark"`).
+- Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
+- Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam.
+- Standaard: tikken = schakelen/uitvoeren; lang indrukken of rechtsklikken = detailblad (`components/Detail/`).
+- Detailblad in de stijl van de Woning-app (bewuste keuze): één groot staand vlak (`.tall`, maten in `tokens.css`).
+  Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`. Geen iOS-schuifschakelaartje of greepjes in
+  tegels of detailblad; het kleine `Switch` is alleen voor instelschermen.
+- Dimmen in een tegel vanaf 2 rijen: de kaart zelf is de dimmer (`Tile/DimSurface.jsx`), opzij slepen. Nooit bij 1 rij, want dan dim je
+  per ongeluk bij het vegen tussen tabbladen.
+- Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
+- Back-up (`settings/backup.js`, Instellingen › Back-up): alle instellingen als tekst bewaren en terugzetten.
+- Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen.
+- Kleur alleen als iets aan is; actieve alarmen (rook, lekkage…) staan rood bovenaan Thuis.
+
+## Harde regel: alleen feiten
+Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel deed dat wel).
+- `entity.state` en `attributes` zijn altijd echt. Wat gevraagd maar niet bevestigd is, staat apart in
+  `entity._requested` (`src/hass/requested.js`) en geeft alleen een "onderweg"-signaal (`.is-pending`,
+  streepje op een schuif). Uitzondering: de waarde onder je vinger, en de ingestelde doeltemperatuur,
+  die zacht knippert tot hij bevestigd is.
+- Thermostaat: kleur en tekst via `thermostatNow()` in `selectors.js`, alleen op `hvac_action`.
+- Vinkje na scène/script/knop pas als HA de opdracht heeft aangenomen; bij een fout een kruisje.
+- Nieuwe bediening: voeg een geval toe aan `tests/facts.test.jsx`.
+- Onbereikbaar = "Niet bereikbaar", nooit "uit" of "dicht"; een rolluik zonder positie toont geen percentage.
+
+## Lessen / ontwerpbeslissingen om te behouden
+- **Thermostaat:** kleuren op basis van `hvac_action` (heating = oranje, cooling = blauw, idle = neutraal),
+  NIET op de modus (die staat vaak altijd op `heat`). De modus-knoppen hebben altijd hun eigen kleur
+  (heat = oranje, cool = blauw, off = grijs), los van de kaartkleur.
+- **Doeltemperatuur met −/+:** vaste kolombreedtes en cijfers van gelijke breedte, anders verspringen de knoppen
+  bij 19,5 vs 20. Wijzigingen debouncen (700 ms) en lokaal tonen tot de service-call klaar is.
+- **Knop/script:** zichtbare bevestiging zodra HA de opdracht heeft aangenomen (groene check, "Uitgevoerd", kort trillen). Knoppen/scripts
+  tonen geen zinloze status.
+- **Entiteit-bewuste opties:** toon alleen instellingen die voor die entiteit kunnen werken
+  (dimmer alleen bij dimbare lamp, knoppen bij cover/vacuum, tijdweergave bij timestamp-sensoren).
+  Bij wisselen van entiteit verouderde opties opruimen.
+- **Statusinhoud** zoals de standaard HA-tile: lijst van `state` / `last_changed` / `last_updated` /
+  attributen, per entiteit andere keuzes; verstandige defaults per domein (cover: status + positie,
+  licht: status + helderheid). Gebruik `hass.formatEntityState` / `formatEntityAttributeValue` /
+  `formatEntityAttributeName` met veilige terugval.
+- **Timestamp-sensoren** (bijv. eindtijd vaatwasser/droger): relatieve weergave ("over 1 u 25 min")
+  of resterend; verversen elke 30 s.
+
+## Stappen
+1. [x] Basis, tabbladen, tegels, instellingen via de GUI, gegroepeerde kaarten, lampkleur, weergave.
+2. [x] Back-up van de indeling als tekst.
+3. [ ] Proef in een echte Home Assistant (app, Safari, Edge).
+4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: grafiekje in een tegel, number/lock/fan-bediening, meerdere
+   voorwaarden, badges.
+
+## Uitrollen naar Home Assistant
+Push naar `main` → GitHub Actions test en bouwt → tak `ha` (alleen gebouwde bestanden) → webhook naar HA (secret
+`HA_WEBHOOK_URL`) → HA haalt op met `ha/update.py` (ook bij opstarten, of script "Dashboard bijwerken"). Bewust geen vast interval.
+Dus: **een push naar `main` staat binnen enkele minuten live.** Alleen pushen als de eigenaar erom vraagt.
+Logs van GitHub Actions zijn openbaar: laat er nooit het adres van HA in verschijnen.
+Wijzigt `ha/`, dan moeten die bestanden in HA opnieuw met de hand gekopieerd worden.
+
+Draaien: `npm run dev` (demohuis, of je eigen huis uit `local/mockHome.js`; `?demo` = altijd demohuis, `?error` = HA weigert alles,
+`?alarm`, `?fast`, `?guest`, `?old` = HA zonder opslag), `npm test`, `npm run build`.

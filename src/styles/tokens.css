@@ -1,0 +1,125 @@
+/* Design tokens: colors, glass, shapes. Light first, dark below.
+   Colors are the iOS system colors. */
+:host {
+  display: block;
+  height: 100%;
+  color-scheme: light;
+
+  /* Safe areas (notch, clock, home indicator). The HA app on the iPhone passes the right sizes via
+     --safe-area-inset-*; the browser's own value (env) is not always right in the app.
+     Left/right: Home Assistant itself says whether the sidebar already makes room for it. */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-content-inset-left, var(--safe-area-inset-left, env(safe-area-inset-left, 0px)));
+  --safe-right: var(--safe-area-content-inset-right, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+
+  --radius-xl: 30px;
+  --radius-l: 24px;
+  --radius-m: 18px;
+  --gap: 12px;
+
+  --blue: #007aff;
+  --yellow: #ffcc00;
+  --orange: #ff9500;
+  --green: #34c759;
+  --teal: #30b0c7;
+  --red: #ff3b30;
+  --gray: #8e8e93;
+  --purple: #af52de;
+  --pink: #ff2d55;
+  --indigo: #5856d6;
+
+  --label: rgba(0, 0, 0, 0.88);
+  --label-2: rgba(60, 60, 67, 0.62);
+  --label-3: rgba(60, 60, 67, 0.32);
+
+  /* Liquid glass */
+  --glass-bg: rgba(255, 255, 255, 0.42);
+  --glass-bg-strong: rgba(255, 255, 255, 0.68);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-sheen: rgba(255, 255, 255, 0.45);
+  --glass-shadow: 0 10px 30px rgba(20, 30, 60, 0.1), 0 1px 3px rgba(20, 30, 60, 0.06);
+  --glass-blur: 22px;
+  --liquid-top: rgba(255, 255, 255, 0.5);
+  --liquid-bottom: rgba(255, 255, 255, 0.26);
+  --liquid-clear: 1.06;
+  --liquid-edge: rgba(255, 255, 255, 0.75);
+  --liquid-sheen: #fff;
+  --liquid-glow: rgba(255, 255, 255, 0.4);
+  --liquid-lens: rgba(0, 0, 0, 0.08);
+  --pressed: rgba(0, 0, 0, 0.06);
+
+  --tall: clamp(210px, 38vh, 330px); /* height of the large controls in the detail sheet */
+  --tall-track: rgba(0, 0, 0, 0.1);
+  --tall-block: #fff;
+  --segment-thumb: #fff;
+  --tile-on-bg: #fff;
+  --tile-on-label: #000;
+
+  --wallpaper: linear-gradient(#fafafc, #f2f2f7 45%) #f2f2f7;
+  --base: #f2f2f7;
+  --lamp-card: 34%;
+  --lamp-from: 45%;
+  --lamp-to: 62%;
+  --tint-base: 13%;
+  --tint-top: 42%;
+  --tint-bottom: 30%;
+  --tile: rgba(255, 255, 255, 0.74);
+  --tile-border: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(20, 30, 60, 0.04);
+  --sheet: #f7f7fa;
+}
+
+/* Dark: App.jsx sets data-mode on the element (see the appearance settings). */
+:host([data-mode="dark"]) {
+  color-scheme: dark;
+  --blue: #0a84ff;
+  --yellow: #ffd60a;
+  --orange: #ff9f0a;
+  --green: #30d158;
+  --teal: #40c8e0;
+  --red: #ff453a;
+  --purple: #bf5af2;
+  --pink: #ff375f;
+  --indigo: #5e5ce6;
+
+  --label: rgba(255, 255, 255, 0.94);
+  --label-2: rgba(235, 235, 245, 0.62);
+  --label-3: rgba(235, 235, 245, 0.3);
+
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-strong: rgba(40, 40, 46, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.28);
+  --glass-sheen: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --liquid-top: rgba(40, 42, 50, 0.5);
+  --liquid-bottom: rgba(24, 25, 32, 0.4);
+  --liquid-clear: 0.8;
+  --liquid-edge: rgba(255, 255, 255, 0.2);
+  --liquid-sheen: rgba(255, 255, 255, 0.6);
+  --liquid-glow: rgba(255, 255, 255, 0.07);
+  --liquid-lens: rgba(255, 255, 255, 0.2);
+  --pressed: rgba(255, 255, 255, 0.1);
+
+  --tall-track: rgba(255, 255, 255, 0.14);
+  --tall-block: #636369;
+  --segment-thumb: #636369;
+  --tile-on-bg: rgba(255, 255, 255, 0.9);
+  --tile-on-label: #000;
+
+  --wallpaper: linear-gradient(#15161b, #050507 60%) #050507;
+  --base: #050507;
+  --lamp-card: 20%;
+  --lamp-from: 26%;
+  --lamp-to: 50%;
+  --tint-base: 9%;
+  --tint-top: 36%;
+  --tint-bottom: 24%;
+  --tile: rgba(255, 255, 255, 0.11);
+  --tile-border: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --sheet: #1c1c1f;
+}

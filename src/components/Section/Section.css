@@ -1,0 +1,16 @@
+.section { display: flex; flex-direction: column; gap: 12px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; }
+.section-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.section-note {
+  margin: -4px 0 0;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--label-2);
+}

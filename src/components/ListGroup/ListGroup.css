@@ -1,0 +1,41 @@
+.list-group { border-radius: var(--radius-l); overflow: hidden; }
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 16px;
+}
+button.list-row { cursor: pointer; }
+button.list-row:active { background: var(--pressed); }
+.list-row { position: relative; }
+/* Divider between rows, indented up to just after the icon (like iOS). */
+.list-row + .list-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 58px;
+  right: 0;
+  height: 0.5px;
+  background: var(--label-3);
+}
+
+.list-row-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.list-row-label { flex: 1; }
+.list-row-value { color: var(--label-2); }
+.list-row-chevron { color: var(--label-3); }
+.list-row:not(:has(.list-row-icon))::before { left: 16px !important; }

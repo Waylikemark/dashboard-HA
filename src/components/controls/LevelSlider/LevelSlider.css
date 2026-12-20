@@ -1,0 +1,83 @@
+.level {
+  --fill: rgba(255, 255, 255, 0.95);
+  --track: var(--pressed);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--track);
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y; /* drag horizontally, vertical still scrolls */
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.level-vertical { touch-action: none; }
+.level.is-dragging { transform: scale(1.02); }
+.level:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.level[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+.level-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill);
+  transform: translateX(calc((var(--pct) - 1) * 100%));
+}
+.level-vertical .level-fill { transform: translateY(calc((1 - var(--pct)) * (100% + 1px))); }
+.level.is-unknown .level-thumb { display: none; }
+.level:not(.is-dragging) .level-fill,
+.level:not(.is-dragging) .level-thumb { transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1), left 0.35s ease, bottom 0.35s ease; }
+
+.level-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--pct) * (100% - 28px) + 14px);
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+}
+.level-vertical .level-thumb { top: auto; left: 50%; bottom: calc(var(--pct) * (100% - 28px)); margin: 0 0 0 -14px; }
+
+/* Content in two layers: the second (dark) one is only visible above the fill. */
+.level-layer { position: absolute; inset: 0; pointer-events: none; color: var(--label); }
+.level-layer-on {
+  color: var(--on-fill, #1c1c1e);
+  clip-path: inset(0 calc((1 - var(--pct)) * 100%) 0 0);
+}
+.level-vertical .level-layer-on { clip-path: inset(calc((1 - var(--pct)) * 100%) 0 0 0); }
+.level:not(.is-dragging) .level-layer-on { transition: clip-path 0.35s cubic-bezier(0.3, 1.2, 0.5, 1); }
+
+/* Where the device has to go, as long as it is not there yet. */
+.level-marker {
+  position: absolute;
+  z-index: 1;
+  top: 22%;
+  bottom: 22%;
+  left: calc(var(--marker) * 100%);
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: rgba(142, 142, 147, 0.9);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  transition: left 0.6s linear, bottom 0.6s linear;
+}
+.level-vertical .level-marker {
+  top: auto;
+  left: 22%;
+  right: 22%;
+  bottom: calc(var(--marker) * 100%);
+  width: auto;
+  height: 3px;
+  margin: 0 0 -1.5px;
+}
+
+/* The large upright slider from the Home app: a surface that fills up. Sizes in tokens.css, shared with TallSwitch. */
+.level.tall { --track: var(--tall-track); --fill: #fff; --on-fill: #1c1c1e; width: 132px; height: var(--tall); border-radius: 44px; }
+.level.tall.is-dragging { transform: scale(1.03); }
+.level.tall .level-thumb { width: 108px; height: 40px; margin: 0 0 12px -54px; border-radius: 20px; background: none; border: 4px solid #fff; bottom: calc(var(--pct) * (100% - 64px)); }
+.tall .slider-content { flex-direction: column-reverse; justify-content: flex-start; padding: 26px 0; }

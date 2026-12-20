@@ -1,0 +1,47 @@
+.sortable .list-row { padding-right: 4px; }
+.sortable-row {
+  background: transparent;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The row you drag follows your finger directly and floats above the rest. */
+.sortable-row.is-dragging {
+  z-index: 2;
+  transition: none;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+}
+.sortable.is-sorting .list-row::before { opacity: 0; }
+
+.sortable-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.sortable-main { cursor: pointer; }
+
+.sortable-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: var(--label-3);
+  cursor: grab;
+  touch-action: none; /* otherwise the page scrolls along while dragging */
+}
+.sortable-handle:active { cursor: grabbing; color: var(--label-2); }
+.sortable-handle:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; border-radius: 10px; }

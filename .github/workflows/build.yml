@@ -1,0 +1,50 @@
+# On every push to main: test, build and put the built files on the "ha" branch.
+# Home Assistant then gets a webhook call and fetches them (see ha/). If a test fails, nothing changes at home.
+name: Test and build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: build
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HA_WEBHOOK_URL: ${{ secrets.HA_WEBHOOK_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Publish to the "ha" branch
+        run: |
+          cp -r dist "$RUNNER_TEMP/ha"
+          cd "$RUNNER_TEMP/ha"
+          git init -q -b ha
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Built from $GITHUB_SHA"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ha
+      - name: Notify Home Assistant
+        if: env.HA_WEBHOOK_URL != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # First wait until GitHub really serves the new version, otherwise HA still sees the old one.
+          new=$(cat dist/calm-dashboard-version.txt)
+          for i in $(seq 12); do
+            current=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/calm-dashboard-version.txt?ref=ha" || true)
+            [ "$current" = "$new" ] && break
+            sleep 5
+          done
+          # No curl errors in the log: it is public and they would show the address of Home Assistant.
+          curl --silent --fail --output /dev/null --max-time 20 --retry 4 --retry-all-errors --request POST "$HA_WEBHOOK_URL" || { echo "::error::Home Assistant not reachable (curl code $?)"; exit 1; }
