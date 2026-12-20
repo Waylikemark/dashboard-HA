@@ -154,11 +154,62 @@ describe("sheet progress and thermostat graph", () => {
   });
   it("makes lines, steps and heating stretches", () => {
     const s = climateSeries(parseClimate(raw, start), start, end);
-    expect(s.current.map((x) => x.v)).toEqual([19.1, 19.4, 19.4, 20.2]);
+    expect(s.current.map((x) => x.v)).toEqual([19.1, 19.4, 19.4, 20.2, 20.2]);
     expect(s.target).toEqual([{ t: start, v: 20 }, { t: start + 6000, v: 21 }]); // only the changes
     expect(s.heating).toEqual([{ from: start + 2000, to: start + 6000 }]);
     expect(s.cooling).toEqual([]);
     expect(s.reportsAction).toBe(true);
+  });
+  it("preserves measurement and target gaps as separate series", () => {
+    const points = parseClimate([
+      { s: "heat", lu: start / 1000, a: { current_temperature: 19, temperature: 20 } },
+      { s: "heat", lu: (start + 2000) / 1000, a: { current_temperature: null, temperature: null } },
+      { s: "heat", lu: (start + 4000) / 1000, a: { current_temperature: 21, temperature: 20 } },
+    ], start);
+    const s = climateSeries(points, start, end);
+    expect(s.current).toEqual([
+      { t: start, v: 19 },
+      { t: start + 2000, v: null },
+      { t: start + 4000, v: 21 },
+      { t: end, v: 21, projected: true },
+    ]);
+    expect(s.target).toEqual([{ t: start, v: 20 }, { t: start + 2000, v: null }, { t: start + 4000, v: 20 }]);
+  });
+  it("does not report heating or cooling while unavailable or unknown", () => {
+    const points = parseClimate([
+      { s: "heat", lu: start / 1000, a: { current_temperature: 19, temperature: 20, hvac_action: "heating" } },
+      { s: "unavailable", lu: (start + 2000) / 1000 },
+      { s: "unknown", lu: (start + 4000) / 1000, a: { current_temperature: 19, temperature: 20, hvac_action: "cooling" } },
+      { s: "heat", lu: (start + 6000) / 1000, a: { current_temperature: 19, temperature: 20, hvac_action: "idle" } },
+    ], start);
+    const s = climateSeries(points, start, end);
+    expect(s.heating).toEqual([{ from: start, to: start + 2000 }]);
+    expect(s.cooling).toEqual([]);
+    expect(s.reportsAction).toBe(true);
+    expect(s.current).toEqual([
+      { t: start, v: 19 },
+      { t: start + 2000, v: null },
+      { t: start + 4000, v: null },
+      { t: start + 6000, v: 19 },
+      { t: end, v: 19, projected: true },
+    ]);
+  });
+  it("extends a constant measured temperature to the period end", () => {
+    const points = parseClimate([{ s: "heat", lu: start / 1000, a: { current_temperature: 20, temperature: 21 } }], start);
+    expect(climateSeries(points, start, end).current).toEqual([
+      { t: start, v: 20 },
+      { t: end, v: 20, projected: true },
+    ]);
+  });
+  it("does not extend an unavailable or unknown temperature", () => {
+    const points = parseClimate([
+      { s: "heat", lu: start / 1000, a: { current_temperature: 20 } },
+      { s: "unavailable", lu: (start + 2000) / 1000 },
+    ], start);
+    expect(climateSeries(points, start, end).current).toEqual([
+      { t: start, v: 20 },
+      { t: start + 2000, v: null },
+    ]);
   });
   it("a thermostat that does not report what it does has no heating band", () => {
     const s = climateSeries(parseClimate([{ s: "heat", lu: start / 1000, a: { current_temperature: 20, temperature: 21 } }], start), start, end);
@@ -170,7 +221,7 @@ describe("sheet progress and thermostat graph", () => {
   });
   it("measurements without value are skipped", () => {
     const s = climateSeries(parseClimate([{ s: "off", lu: start / 1000, a: { current_temperature: null, temperature: "" } }], start), start, end);
-    expect(s.current).toEqual([]);
+    expect(s.current).toEqual([{ t: start, v: null }]);
     expect(s.target).toEqual([]);
   });
 });

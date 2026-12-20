@@ -214,18 +214,19 @@ function Sheet({ tile, close }) {
         if (!ev.cancelable) { t = null; return; } // the browser is already scrolling; leave it
         ev.preventDefault();
         t.taking = true;
-        beginDrag("touch", f.clientY, ev.timeStamp, null);
+        beginDrag("touch", f.clientY, ev.timeStamp, () => {});
         drag.current.started = true; // the pull counts from here, so the sheet does not jump
         sheet.current.classList.add("is-dragging");
       }
     };
     const end = (ev) => {
       if (!t) return;
+      const c = [...ev.changedTouches].find((x) => x.identifier === t.id);
+      if (!c) return;
       const was = t;
       t = null;
       if (was.taking && drag.current?.id === "touch") {
-        const c = ev.changedTouches[0];
-        if (ev.type === "touchend" && c) drag.current.samples.push({ t: ev.timeStamp, y: c.clientY });
+        if (ev.type === "touchend") drag.current.samples.push({ t: ev.timeStamp, y: c.clientY });
         finishDrag(ev.type === "touchcancel");
       }
     };

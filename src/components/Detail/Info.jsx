@@ -107,17 +107,35 @@ function Graph({ e, series, allSeries, start, end, now }) {
 // (or cooling) as a coloured band behind it. Only what the thermostat has reported; no band if it does not report what it is doing.
 function ClimateGraph({ points, start, end, now }) {
   const { current, target, heating, cooling, reportsAction } = climateSeries(points, start, end);
-  const all = [...current, ...target];
-  const s = stats(current);
+  const validCurrent = current.filter((p) => p.v != null && !p.projected);
+  const validTarget = target.filter((p) => p.v != null);
+  const all = [...validCurrent, ...validTarget];
+  const s = stats(validCurrent);
   if (!all.length) return <p className="detail-empty">Geen temperaturen in deze periode.</p>;
   const lo0 = Math.min(...all.map((p) => p.v)), hi0 = Math.max(...all.map((p) => p.v));
   const pad = (hi0 - lo0) * 0.12 || 1;
   const lo = lo0 - pad, hi = hi0 + pad;
   const x = (t) => (((Math.max(start, Math.min(end, t))) - start) / (end - start)) * 300;
   const y = (v) => 80 - ((v - lo) / (hi - lo)) * 80;
-  const line = downsample(current, 120).map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
-  // Steps: stay level until the next change.
-  const steps = target.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}${i + 1 < target.length ? ` H${x(target[i + 1].t).toFixed(1)}` : ` H300`}`).join(" ");
+  const segments = (series) => {
+    const out = [];
+    let segment = [];
+    for (const p of series) {
+      if (p.v == null) {
+        if (segment.length) out.push({ points: segment, end: p.t });
+        segment = [];
+      } else segment.push(p);
+    }
+    if (segment.length) out.push({ points: segment, end });
+    return out;
+  };
+  const lines = segments(current).map(({ points: run }) => downsample(run, 120).map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" "));
+  const steps = segments(target).map(({ points: run, end: segmentEnd }) => {
+    const startPoint = run[0];
+    let path = `M${x(startPoint.t).toFixed(1)},${y(startPoint.v).toFixed(1)}`;
+    for (const p of run.slice(1)) path += ` H${x(p.t).toFixed(1)} V${y(p.v).toFixed(1)}`;
+    return `${path} H${x(segmentEnd).toFixed(1)}`;
+  });
   const degrees = (n) => `${formatNumber(n, 1)}°`;
   const share = (list) => list.reduce((sum, r) => sum + (r.to - r.from), 0) / (end - start);
   const band = (list, className) => list.map((r) => <rect key={r.from} className={className} x={x(r.from)} width={Math.max(0.6, x(r.to) - x(r.from))} y="0" height="80" />);
@@ -127,16 +145,16 @@ function ClimateGraph({ points, start, end, now }) {
         <svg className="graph" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={s ? `Gemeten tussen ${degrees(s.min)} en ${degrees(s.max)}` : "Temperatuur"}>
           {band(heating, "graph-heating")}
           {band(cooling, "graph-cooling")}
-          {steps && <path d={steps} className="graph-target" vectorEffect="non-scaling-stroke" />}
-          {current.length > 0 && <polyline points={line} className="graph-line" vectorEffect="non-scaling-stroke" />}
+          {steps.map((path, i) => <path key={i} d={path} className="graph-target" vectorEffect="non-scaling-stroke" />)}
+          {lines.map((line, i) => <polyline key={i} points={line} className="graph-line" vectorEffect="non-scaling-stroke" />)}
         </svg>
         <span className="graph-y graph-y-top">{degrees(hi0)}</span>
         <span className="graph-y graph-y-bottom">{degrees(lo0)}</span>
       </div>
       <div className="timeline-axis"><span>{dayTime(start, now)}</span><span>nu</span></div>
       <ul className="legend">
-        {current.length > 0 && <li><i className="key-line" />Gemeten temperatuur</li>}
-        {target.length > 0 && <li><i className="key-steps" />Ingestelde temperatuur</li>}
+        {validCurrent.length > 0 && <li><i className="key-line" />Gemeten temperatuur</li>}
+        {validTarget.length > 0 && <li><i className="key-steps" />Ingestelde temperatuur</li>}
         {reportsAction && <li><i className="key-heating" />Verwarmen<b>{percent(share(heating))}</b></li>}
         {cooling.length > 0 && <li><i className="key-cooling" />Koelen<b>{percent(share(cooling))}</b></li>}
       </ul>

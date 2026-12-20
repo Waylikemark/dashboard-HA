@@ -112,25 +112,41 @@ export function parseClimate(raw, start) {
   let known = {};
   return list.map((p, i) => {
     if (p.a) known = p.a;
-    return { t: i === 0 && p.t < start ? start : p.t, state: p.state, current: num(known.current_temperature), target: num(known.temperature), action: known.hvac_action ?? null };
+    const unavailable = p.state === "unavailable" || p.state === "unknown";
+    return {
+      t: i === 0 && p.t < start ? start : p.t,
+      state: p.state,
+      current: unavailable ? null : num(known.current_temperature),
+      target: unavailable ? null : num(known.temperature),
+      action: unavailable ? null : known.hvac_action ?? null,
+    };
   });
 }
 
 // What the graph draws: two lines (the set temperature as steps) and the stretches of heating and cooling.
 export function climateSeries(points, start, end) {
   const inside = points.filter((p) => p.t <= end);
-  const current = inside.filter((p) => p.current != null).map((p) => ({ t: p.t, v: p.current }));
+  const unavailable = (p) => p.state === "unavailable" || p.state === "unknown";
+  const current = inside.map((p) => ({ t: p.t, v: unavailable(p) ? null : p.current }));
+  const last = inside.at(-1);
+  if (last && !unavailable(last) && last.current != null && last.t < end) {
+    current.push({ t: end, v: last.current, projected: true });
+  }
   const target = [];
   for (const p of inside) {
-    if (p.target == null) continue;
+    const value = unavailable(p) ? null : p.target;
     const last = target.at(-1);
-    if (last && last.v === p.target) continue; // only changes: the step line needs nothing else
-    target.push({ t: p.t, v: p.target });
+    if (value == null) {
+      if (last?.v != null) target.push({ t: p.t, v: null });
+      continue;
+    }
+    if (last && last.v === value) continue; // only changes: the step line needs nothing else
+    target.push({ t: p.t, v: value });
   }
   const stretches = (action) => {
     const out = [];
     inside.forEach((p, i) => {
-      if (p.action !== action) return;
+      if (unavailable(p) || p.action !== action) return;
       const from = Math.max(p.t, start), to = Math.min(inside[i + 1]?.t ?? end, end);
       if (to <= from) return;
       if (out.at(-1)?.to === from) out.at(-1).to = to;
@@ -138,7 +154,13 @@ export function climateSeries(points, start, end) {
     });
     return out;
   };
-  return { current, target, heating: stretches("heating"), cooling: stretches("cooling"), reportsAction: inside.some((p) => p.action != null) };
+  return {
+    current,
+    target,
+    heating: stretches("heating"),
+    cooling: stretches("cooling"),
+    reportsAction: inside.some((p) => !unavailable(p) && p.action != null),
+  };
 }
 
 // ---- Colour of a state ----
