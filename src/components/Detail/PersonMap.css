@@ -1,10 +1,13 @@
-/* Map in the detail sheet of a person. The place is always in the middle; everything is positioned from there. */
-.person-map { position: relative; width: 100%; height: 220px; overflow: hidden; border-radius: 22px; background: var(--tall-track); isolation: isolate; }
+/* Map in the detail sheet of a person. Everything is positioned from the middle. Dragging moves the map, not the sheet. */
+.person-map { position: relative; width: 100%; height: 220px; overflow: hidden; border-radius: 22px; background: var(--tall-track); isolation: isolate; touch-action: none; cursor: grab; }
+.person-map:active { cursor: grabbing; }
 .person-map-tiles { position: absolute; inset: 0; }
-.person-map-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; opacity: 0; transition: opacity 0.2s ease; }
+.person-map-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
 .person-map-tiles img.is-loaded { opacity: 1; }
-/* There is only a light map: turn it around for dark, keeping water blue and parks green. */
-:host([data-mode="dark"]) .person-map-tiles { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.88); }
+/* There is only a light map. Dark: turn it around, keeping water blue and parks green. Gray: no color, light or dark like the rest. */
+.person-map-tiles.is-dark, :host([data-mode="dark"]) .person-map-tiles.is-auto { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.88); }
+.person-map-tiles.is-gray { filter: grayscale(1) brightness(1.04) contrast(0.85); }
+:host([data-mode="dark"]) .person-map-tiles.is-gray { filter: grayscale(1) invert(1) brightness(0.95) contrast(0.8); }
 .person-map-circle, .person-map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box; }
 .person-map-circle { background: color-mix(in srgb, var(--blue) 18%, transparent); border: 1px solid color-mix(in srgb, var(--blue) 45%, transparent); }
 .person-map-pin { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border: 3px solid #fff; background: var(--blue); color: #fff; font-size: 18px; font-weight: 700; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
@@ -14,5 +17,9 @@
 .person-map-zoom button:active { background: var(--pressed); }
 .person-map-zoom button:disabled { opacity: 0.35; cursor: default; }
 .person-map-zoom button:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; border-radius: 14px; }
+.person-map-style { position: absolute; left: 10px; top: 10px; padding: 0 12px; border-radius: 14px; background: var(--sheet); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); font-size: 14px; }
+.person-map-style .select { min-height: 40px; color: var(--label); }
+.person-map-back { position: absolute; left: 10px; bottom: 10px; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 14px; background: var(--sheet); color: var(--blue); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); cursor: pointer; }
+.person-map-back:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .person-map-source { position: absolute; right: 8px; bottom: 6px; padding: 2px 7px; border-radius: 8px; background: var(--sheet); color: var(--label-2); font-size: 11px; text-decoration: none; }
 .person-map-empty { margin: 0; padding: 24px 0; text-align: center; color: var(--label-2); }

@@ -98,8 +98,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Persoon: kaart met de locatie bovenaan het detailblad (`Detail/PersonMap.jsx`, rekenwerk in `hass/location.js`), al te zien in de halve stand. Geen kaartbibliotheek: losse
   plaatjes (tegels) van OpenStreetMap die HA zelf ophaalt en doorgeeft (`/api/map_tiles/raster`, met een tijdelijke code uit `map_tiles/access_token`), dus de telefoon vraagt de locatie nooit bij een
   kaartdienst op. Aanwezig in HA 2026.9 en later (ouder niet nagekeken), geen gedocumenteerde interface: ontbreekt hij, dan staat er "Kaart niet beschikbaar". Locatie = laatst gemelde coördinaten,
-  anders de zone waarin de persoon is (`in_zones`), anders "Locatie niet bekend". Blauwe cirkel = onnauwkeurigheid van de gps. Zoomen met + en −; schuiven kan bewust niet, want slepen is voor het blad.
-  Donker = de lichte kaart omgekeerd met een CSS-filter. "© OpenStreetMap" is verplicht. Demo: getekende nepkaart, `?nomap` = HA zonder kaartdienst. Niet getest in een echte HA.
+  anders de zone waarin de persoon is (`in_zones`), anders "Locatie niet bekend". Blauwe cirkel = onnauwkeurigheid van de gps. Slepen over de kaart verschuift de kaart, niet het blad
+  (`.person-map` staat in `OWN_GESTURE`; het blad sleep je aan de titel of het streepje), knijpen of + en − zoomt. Zolang je niet sleept volgt de kaart de persoon; daarna brengt de knop linksonder je terug.
+  Kaartstijl (keuze linksboven, per apparaat bewaard in `calm-dashboard-map`): Automatisch, Licht, Donker, Rustig. HA geeft maar één kaart door (licht, geen satelliet); de andere zijn CSS-filters. "© OpenStreetMap" is verplicht. Demo: getekende nepkaart, `?nomap` = HA zonder kaartdienst. Niet getest in een echte HA.
 - Info in het detailblad (`Detail/Info.jsx`, gegevens in `Detail/history.js`) hangt van de entiteit af. `historyKind`: cijfers
   (eenheid of `state_class`) krijgen een grafiek met laagste/gemiddeld/hoogste, al het andere een kleurenbalk zoals de geschiedenis
   van HA met per stand het percentage van de tijd (zo toont een Uptime Kuma-sensor ook zijn beschikbaarheid). Scripts, scènes en

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_ZOOM, locationOf, metresPerPixel, project, startZoom, tilesAround } from "../src/hass/location.js";
+import { MAX_ZOOM, drag, locationOf, metresPerPixel, project, startZoom, tilesAround, unproject, zoomAround } from "../src/hass/location.js";
 
 const zone = (attributes) => ({ attributes });
 const person = (attributes) => ({ entity_id: "person.demo", state: "home", attributes });
@@ -26,6 +26,25 @@ describe("pieces of map", () => {
     expect(Math.floor(x / 256)).toBe(Math.floor(((4.8926 + 180) / 360) * n));
     expect(Math.floor(y / 256)).toBe(Math.floor(((1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2) * n));
     expect(project({ latitude: 0, longitude: 0 }, 0)).toEqual({ x: 128, y: expect.closeTo(128, 6) });
+  });
+  it("goes back from the map to the same place", () => {
+    const back = unproject(project(place, 15), 15);
+    expect(back.latitude).toBeCloseTo(place.latitude, 8);
+    expect(back.longitude).toBeCloseTo(place.longitude, 8);
+  });
+  it("follows the finger: the place moves exactly as far as you drag, also while enlarged", () => {
+    for (const scale of [1, 2, 0.5]) {
+      const c = project(drag(place, 15, scale, 40, -25), 15), p = project(place, 15);
+      expect((p.x - c.x) * scale).toBeCloseTo(40, 4);
+      expect((p.y - c.y) * scale).toBeCloseTo(-25, 4);
+    }
+  });
+  it("keeps the point between two fingers where it is", () => {
+    const at = (center, scale) => { const c = project(center, 15), p = project(place, 15); return { x: (p.x - c.x) * scale, y: (p.y - c.y) * scale }; };
+    const start = drag(place, 15, 1, 60, 30); // the person is now at 60, 30
+    const after = at(zoomAround(start, 15, 1, 2.5, 60, 30), 2.5);
+    expect(after.x).toBeCloseTo(60, 4);
+    expect(after.y).toBeCloseTo(30, 4);
   });
   it("covers the whole map, without gaps", () => {
     const t = tilesAround(place, 15, 480, 220);
