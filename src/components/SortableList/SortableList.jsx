@@ -4,7 +4,7 @@ import Glass from "../Glass/Glass.jsx";
 
 // iOS-style list that you reorder by dragging the handle on the right.
 // With the keyboard: focus the handle and press arrow up/down.
-// items: [{ id, label, ... }], renderRow(item) → content of the row, onReorder(ids) → new order.
+// items: [{ id, label, selectable?: false, ... }], renderRow(item) → content of the row, onReorder(ids) → new order.
 export default function SortableList({ items, renderRow, onReorder, onSelect }) {
   const list = useRef(null);
   const [drag, setDrag] = useState(null); // { index, dy, height }
@@ -53,7 +53,7 @@ export default function SortableList({ items, renderRow, onReorder, onSelect }) 
             className={`list-row sortable-row ${drag?.index === i ? "is-dragging" : ""}`}
             style={{ transform: `translateY(${shift(i)}px)` }}
           >
-            {onSelect ? (
+            {onSelect && item.selectable !== false ? (
               <button type="button" className="sortable-main" onClick={() => onSelect(item)}>
                 {renderRow(item)}
               </button>

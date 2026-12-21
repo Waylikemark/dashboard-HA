@@ -1,7 +1,8 @@
 // What a tab shows under its title: the subtitle (small items on one line) and the badges (a row of pills).
 // Both are stored per tab: tab.subtitle = [{ id, type: "date" | "weather" | "entity", entity?, name? }], tab.badges = [{ id, entity, name? }].
 // Until you change them, the first tab (the start screen) shows date, weather and the people of the house, like before; other tabs show nothing.
-import { entitiesIn } from "../hass/selectors.js";
+import { contentText } from "../hass/content.js";
+import { entitiesIn, statusText } from "../hass/selectors.js";
 
 export const isSubtitleItem = (x) =>
   Boolean(x) && typeof x.id === "string" && (x.type === "date" || x.type === "weather" || (x.type === "entity" && typeof x.entity === "string"));
@@ -20,3 +21,7 @@ export function badgesOf(hass, tab, index, values) {
     .filter((p) => !values.hiddenPeople.includes(p.entity_id))
     .map((p) => ({ id: p.entity_id, entity: p.entity_id }));
 }
+
+// The text of an item: what you chose (item.content, like on a tile: state, attributes, when it changed...), the state by default.
+// Unreachable is always said so; an entity that does not exist says that.
+export const itemText = (hass, e, item, now) => (e ? contentText(hass, e, item.content, statusText(hass, e, now), now) : "Niet gevonden");

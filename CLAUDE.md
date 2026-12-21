@@ -45,6 +45,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   `store.js` als begin), andere tabbladen niets. Alleen feiten: weer dat `unavailable` of `unknown` is, toont "Weer niet bereikbaar"
   (nooit weglaten of een oude temperatuur); alleen als HA geen enkele weer-entiteit heeft, staat er niets. Waarde niet bereikbaar =
   "Niet bereikbaar", onbekende entiteit = "Niet gevonden".
+  Elke entiteit in de ondertitel of badges heeft dezelfde opties als een tegel: naam, wat er staat (`content`: stand, laatst veranderd,
+  attributen... via `contentOptions` en `contentText`; `itemText` in `header.js`), icoon en verwijderen
+  (`pages/SettingsHeaderItemPage.jsx`, route `/settings/<tab>/header/<subtitle|badges>/<item>`). Tik op een rij in de lijst.
 - Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
 - Weergave (Instellingen › Weergave, geldt voor iedereen): licht/donker/automatisch, achtergrond (standaard een kleur
