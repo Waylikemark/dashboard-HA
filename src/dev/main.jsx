@@ -6,10 +6,13 @@ import * as demo from "./demoHome.js";
 const own = Object.values(import.meta.glob("../../local/mockHome.js", { eager: true }))[0];
 const { areas, initialStates, devices, entities, layout, leakSensor, users, SCENES } = own && !new URLSearchParams(location.search).has("demo") ? own : demo;
 
-// Add ?guest to the address to see what a non-administrator sees.
-const USER = new URLSearchParams(location.search).has("guest")
-  ? { name: users[1], is_admin: false }
-  : { name: users[0], is_admin: true };
+// Add ?guest to the address to see what a non-administrator sees, ?tablet for the account of the wall tablet.
+const QUERY = new URLSearchParams(location.search);
+const USER = QUERY.has("tablet")
+  ? { id: "demo-tablet", name: "Tablet", is_admin: false }
+  : QUERY.has("guest")
+    ? { id: "demo-guest", name: users[1], is_admin: false }
+    : { id: "demo-admin", name: users[0], is_admin: true };
 
 // Test mode: imitates Home Assistant, so you can design without a real installation.
 let states = initialStates;
@@ -226,7 +229,19 @@ function setUserData({ key, value }) {
   return new Promise((r) => setTimeout(() => r(null), 120));
 }
 
+// The accounts of the demo home; a wall tablet has its own. Only administrators may list them, as in Home Assistant.
+const authList = () =>
+  USER.is_admin
+    ? Promise.resolve([
+        { id: "demo-admin", name: users[0], is_active: true, system_generated: false },
+        { id: "demo-guest", name: users[1], is_active: true, system_generated: false },
+        { id: "demo-tablet", name: "Tablet", is_active: true, system_generated: false },
+        { id: "demo-supervisor", name: "Supervisor", is_active: true, system_generated: true },
+      ])
+    : Promise.reject({ code: "unauthorized", message: "Unauthorized" });
+
 function callWS(msg) {
+  if (msg.type === "config/auth/list") return authList();
   if (msg.type === "frontend/set_system_data") return setSystemData(msg);
   if (msg.type === "frontend/set_user_data") return setUserData(msg);
   if (msg.type === "frontend/get_system_data") return OLD ? tooOld() : Promise.resolve({ value: systemStore[msg.key] ?? null });

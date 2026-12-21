@@ -12,10 +12,11 @@ import { SettingsScreen } from "./parts.jsx";
 // Gear › appearance: light or dark, background and the tab bar.
 export default function SettingsAppearancePage() {
   const { hass } = useHass();
-  const { appearance } = useSettings().values;
+  const { values, all } = useSettings();
+  const { appearance } = values;
   const patch = (part) => save(hass, (w) => ({ ...w, appearance: { ...w.appearance, ...part } }));
   return (
-    <SettingsScreen title="Weergave" subtitle="Geldt voor iedereen in huis" backTo="/settings">
+    <SettingsScreen title="Weergave" subtitle={all.views.length > 1 ? `Weergave: ${values.name}` : "Geldt voor iedereen in huis"} backTo="/settings">
       <Section title="Licht of donker" note="Automatisch volgt Home Assistant, en die volgt normaal je toestel.">
         <Segmented
           label="Licht of donker" value={appearance.mode} onChange={(mode) => patch({ mode })}

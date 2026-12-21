@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowCounterClockwise, CaretRight, ClipboardText, Gear, House, Info, PaintBrush, Plus, UserCircle, Users } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Browsers, CaretRight, ClipboardText, Gear, House, Info, PaintBrush, Plus, UserCircle, Users } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
@@ -7,7 +7,7 @@ import Switch from "../components/controls/Switch/Switch.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { navigateTo, useNavigate } from "../hass/navigation.js";
 import { iconById } from "../icons/index.js";
-import { resetSettings, useSettings } from "../settings/store.js";
+import { resetSettings, setPreview, useSettings } from "../settings/store.js";
 import { addTab, tabsFrom, setTabOrder } from "../settings/layout.js";
 import { isDefaultPanel, setDefaultPanel } from "../settings/defaultPanel.js";
 import { DangerButton, SettingsScreen, RowIcon, settingsPath } from "./parts.jsx";
@@ -70,10 +70,16 @@ function DefaultPanel() {
 export default function SettingsPage() {
   const { hass } = useHass();
   const navigate = useNavigate();
-  const { values } = useSettings();
+  const { values, all, preview } = useSettings();
   const tabs = tabsFrom(values);
+  const several = all.views.length > 1;
   return (
-    <SettingsScreen title="Instellingen" subtitle="Geldt voor iedereen in huis" backTo="/">
+    <SettingsScreen title="Instellingen" subtitle={several ? `Weergave: ${values.name}` : "Geldt voor iedereen in huis"} backTo="/">
+      {preview && (
+        <Section note="Je bekijkt een andere weergave dan die van jezelf, om hem aan te passen.">
+          <ListGroup rows={[{ icon: Browsers, tone: "orange", label: "Terug naar mijn weergave", onClick: () => setPreview(null) }]} />
+        </Section>
+      )}
       <Section title="Tabbladen" note="Tik om de inhoud aan te passen. Sleep aan het greepje voor de volgorde. Het bovenste tabblad is het startscherm.">
         <SortableList
           items={tabs.map((t) => ({ ...t, label: t.name }))}
@@ -92,6 +98,7 @@ export default function SettingsPage() {
 
       <Section>
         <ListGroup rows={[
+          { icon: Browsers, tone: "teal", label: "Weergaven", value: several ? `${all.views.length} weergaves` : "Eén per scherm", onClick: () => navigate(settingsPath("views")) },
           { icon: PaintBrush, tone: "indigo", label: "Weergave", value: "Achtergrond, tabbalk", onClick: () => navigate(settingsPath("appearance")) },
           { icon: ClipboardText, tone: "gray", label: "Back-up", value: "Bewaren, terugzetten", onClick: () => navigate(settingsPath("backup")) },
         ]} />
@@ -109,7 +116,7 @@ export default function SettingsPage() {
         />
       </Section>
 
-      <Section note="Wijzigingen worden meteen in Home Assistant bewaard. Herstellen gooit je eigen indeling weg; je begint dan met één leeg tabblad.">
+      <Section note="Wijzigingen worden meteen in Home Assistant bewaard. Herstellen gooit de indeling van deze weergave weg; je begint dan met één leeg tabblad. Andere weergaves blijven.">
         <DangerButton icon={ArrowCounterClockwise} label="Startindeling herstellen" confirmLabel="Tik nogmaals om alles te herstellen" onClick={() => resetSettings(hass)} />
       </Section>
     </SettingsScreen>
