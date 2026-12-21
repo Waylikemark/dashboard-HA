@@ -37,6 +37,10 @@ const LIST = [
   e("cover.demo_zonwering", "open", { friendly_name: "Luifel", device_class: "awning", current_position: 60, ...COVER }, W),
   e("input_boolean.demo_rolluik_auto", "on", { friendly_name: "Rolluiken automatisch" }, W),
   e("media_player.demo_woonkamer", "playing", { friendly_name: "Woonkamer", media_title: "Strawberry Swing", media_artist: "Coldplay", volume_level: 0.35, supported_features: 4 | 32 | 1 | 16384 }, W),
+  // Streaming box (Apple TV): media player, remote and keyboard sensor share one device.
+  e("media_player.demo_apple_tv", "paused", { friendly_name: "Apple TV", media_title: "Severance", media_artist: "Apple TV+", source: "TV", source_list: ["TV", "Netflix", "YouTube", "Disney+", "Videoland", "Muziek"], supported_features: 1 | 16 | 32 | 128 | 256 | 2048 | 16384 }, { ...W, device_id: "demo_apple_tv" }),
+  e("remote.demo_apple_tv", "on", { friendly_name: "Apple TV" }, { ...W, device_id: "demo_apple_tv" }),
+  e("binary_sensor.demo_apple_tv_keyboard_focused", "off", { friendly_name: "Apple TV toetsenbord" }, { ...W, device_id: "demo_apple_tv" }),
   // Aquarium
   e("sensor.demo_aquarium_pomp_temperature", "25.1", { friendly_name: "Aquarium temperatuur", ...TEMP }),
   e("switch.demo_aquarium_pomp", "on", { friendly_name: "Aquarium pomp" }, W),

@@ -10,6 +10,7 @@ import {
 import { Awning, Curtain, Gate, WindowPane } from "./covers.jsx";
 import { Streamer } from "./media.jsx";
 import { coverKindOf } from "../hass/covers.js";
+import { STREAMER_NAME } from "../hass/appletv.js";
 import { PendantLamp, LedStrip, Bulb, CeilingLamp, RingLamp, Spot, TableLamp, FloorLamp, Skyline, lampIcon } from "./lamps.jsx";
 
 // Icons to choose from for a tab or tile. The id is stored: do not change it.
@@ -47,7 +48,6 @@ const DEVICE_CLASS = {
 };
 
 // A media player that is a streaming box (Apple TV and similar), recognised by its name.
-const STREAMER_NAME = /apple[\s_-]*tv|appletv|(^|[^a-z])atv([^a-z]|$)/i;
 
 // Icon for an entity: your own choice, otherwise based on the type of device.
 // Lamps get an icon that matches their name (floor lamp, table lamp, LED strip…).

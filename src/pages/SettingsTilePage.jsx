@@ -14,6 +14,7 @@ import Segmented from "../components/controls/Segmented/Segmented.jsx";
 import Switch from "../components/controls/Switch/Switch.jsx";
 import { COVER_KINDS, coverKindOf } from "../hass/covers.js";
 import Select from "../components/controls/Select/Select.jsx";
+import { NO_REMOTE, remoteOf } from "../hass/appletv.js";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
 import { domainOf, entityName } from "../hass/selectors.js";
@@ -183,12 +184,33 @@ function LookPanel({ hass, tile, e, update, set }) {
           />
         </Section>
       )}
+      {e && domainOf(tile.entity) === "media_player" && <RemoteChoice hass={hass} tile={tile} e={e} set={set} />}
       <Section title="Icoon">
         <IconPicker
           selected={tile.icon} automatic={entityIcon(tile.entity ?? tile.members[0]?.entity ?? "", e, undefined, tileName(hass, tile), tile.coverType)} onChange={(id) => set("icon", id)}
         />
       </Section>
     </>
+  );
+}
+
+// Media player: which remote entity belongs to it (apps, remote and typing in the detail sheet need it).
+function RemoteChoice({ hass, tile, e, set }) {
+  const found = remoteOf(hass, e, { ...tile, remote: undefined });
+  const remotes = Object.values(hass.states).filter((s) => s.entity_id.startsWith("remote."));
+  if (!found && !remotes.length && !tile.remote) return null;
+  return (
+    <Section title="Afstandsbediening" note="Voor een Apple TV of ander streamingkastje: de remote-entiteit van hetzelfde apparaat. Zonder remote zie je in het detailblad geen knoppen.">
+      <Select
+        label="Afstandsbediening" value={tile.remote ?? null}
+        options={[
+          { value: null, label: found ? `Automatisch (${found.entity_id})` : "Automatisch (niets gevonden)" },
+          { value: NO_REMOTE, label: "Geen" },
+          ...remotes.map((r) => ({ value: r.entity_id, label: `${entityName(r)} (${r.entity_id})` })),
+        ]}
+        onChange={(v) => set("remote", v ?? undefined)}
+      />
+    </Section>
   );
 }
 

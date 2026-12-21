@@ -56,6 +56,7 @@ const FAIL = new URLSearchParams(location.search).has("error");
 
 function callService(domain, service, data = {}) {
   if (FAIL) return new Promise((_, reject) => setTimeout(() => reject(new Error("simulated error")), 600));
+  if (domain === "apple_tv") console.info("[test mode] typed:", data.text); // no entity_id: Home Assistant finds the device by config entry
   const ids = [].concat(data.entity_id ?? []);
   for (const id of ids) {
     const cur = states[id];
@@ -141,6 +142,22 @@ function callService(domain, service, data = {}) {
       case "media_player.volume_set":
         later(500, () => change(id, { volume_level: data.volume_level }));
         break;
+      case "media_player.turn_off":
+        // like Home Assistant: when it is off, the media attributes are gone
+        later(700, () => change(id, { state: "off", media_title: undefined, media_artist: undefined, source: undefined, source_list: undefined }));
+        break;
+      case "media_player.turn_on":
+        later(900, () => change(id, { state: "idle", source: "TV", source_list: ["TV", "Netflix", "YouTube", "Disney+", "Videoland", "Muziek"] }));
+        break;
+      case "media_player.select_source":
+        later(600, () => {
+          change(id, { source: data.source });
+          change("binary_sensor.demo_apple_tv_keyboard_focused", { state: data.source === "YouTube" ? "on" : "off" }); // YouTube opens its search keyboard
+        });
+        break;
+      case "remote.send_command":
+        console.info("[test mode] remote command:", data.command);
+        break;
       case "media_player.media_play_pause":
         later(600, () => change(id, { state: cur.state === "playing" ? "paused" : "playing" }));
         break;
@@ -214,6 +231,7 @@ function callWS(msg) {
   if (msg.type === "frontend/set_user_data") return setUserData(msg);
   if (msg.type === "frontend/get_system_data") return OLD ? tooOld() : Promise.resolve({ value: systemStore[msg.key] ?? null });
   if (msg.type === "logbook/get_events") return logbook(msg);
+  if (msg.type === "config/entity_registry/get") return Promise.resolve({ entity_id: msg.entity_id, config_entry_id: "demo_entry" });
   if (msg.type !== "history/history_during_period") return Promise.reject(new Error("not simulated"));
   // Fake history, in the compact form of Home Assistant ({ s: state, lu: seconds since 1970 }).
   const start = new Date(msg.start_time).getTime(), end = new Date(msg.end_time).getTime();

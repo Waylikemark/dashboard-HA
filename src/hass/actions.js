@@ -102,6 +102,28 @@ export function playPause(hass, e) {
 export const nextTrack = (hass, e) => call(hass, "media_player", "media_next_track", { entity_id: e.entity_id });
 export const previousTrack = (hass, e) => call(hass, "media_player", "media_previous_track", { entity_id: e.entity_id });
 
+// Streaming box (Apple TV): choose an app, and the buttons of the remote entity.
+export function selectSource(hass, e, source) {
+  const id = e.entity_id;
+  expectState(id, "source", source);
+  return call(hass, "media_player", "select_source", { entity_id: id, source }, () => forget(id, "source"));
+}
+// One remote button. options: { hold, repeat } (hold = seconds).
+export function sendRemote(hass, remoteId, command, { hold, repeat } = {}) {
+  const data = { entity_id: remoteId, command };
+  if (hold) data.hold_secs = hold;
+  if (repeat > 1) data.num_repeats = repeat;
+  return call(hass, "remote", "send_command", data);
+}
+// On/off of a media player. For an Apple TV this really switches the box on or to sleep. Pending until the state is no longer (or is again) "off".
+export function setPower(hass, e, on) {
+  const id = e.entity_id;
+  expectState(id, "power", on);
+  return call(hass, "media_player", on ? "turn_on" : "turn_off", { entity_id: id }, () => forget(id, "power"));
+}
+// Text in the on-screen keyboard (only works while the keyboard is in view on the Apple TV).
+export const typeText = (hass, configEntryId, text) => call(hass, "apple_tv", "set_keyboard_text", { config_entry_id: configEntryId, text });
+
 export function setVolume(hass, e, pct) {
   const id = e.entity_id;
   const p = Math.round(pct);

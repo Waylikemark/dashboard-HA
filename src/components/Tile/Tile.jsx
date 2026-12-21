@@ -9,8 +9,9 @@ import { sizeOf } from "./size.js";
 import { controlLayout } from "./controls.js";
 import { useTileActions } from "./tapActions.js";
 import Control from "./Control.jsx";
-import { domainOf, formatNumber, brightnessPct, isOn, isAlarm, isUnavailable, lampStyle, entityName, kindOf, statusText, thermostatNow } from "../../hass/selectors.js";
-import { playPause, moveCover, sendVacuum, toggle, execute } from "../../hass/actions.js";
+import { domainOf, formatNumber, brightnessPct, isOn, isAlarm, isUnavailable, lampStyle, entityName, kindOf, statusText, thermostatNow, mediaCan } from "../../hass/selectors.js";
+import { isStreamer } from "../../hass/appletv.js";
+import { setPower, playPause, moveCover, sendVacuum, toggle, execute } from "../../hass/actions.js";
 
 const COLOR = { switch: "green", fan: "teal", cover: "blue", vacuum: "teal", input_boolean: "green" };
 const colorStyle = (tile) => ({ "--color": `var(--${tile.color ?? COLOR[domainOf(tile.entity)] ?? "blue"})` });
@@ -173,11 +174,12 @@ function MediaTile(props) {
   const { e, label } = props;
   const a = e.attributes;
   const title = !isUnavailable(e) && a.media_title;
+  const streamer = isStreamer(hass, e); // its text is "Aan · …" (selectors.js), the name stays the name
   const Fallback = entityIcon(e.entity_id, e, props.tile?.icon, label); // the chosen icon; music notes by default
   return (
     <Card
-      {...props} label={title || label} onToggle={() => playPause(hass, e)}
-      status={title ? [a.media_artist, label].filter(Boolean).join(" · ") : undefined}
+      {...props} label={title && !streamer ? title : label} onToggle={() => (e.state === "off" && mediaCan(e).power ? setPower(hass, e, true) : playPause(hass, e))}
+      status={title && !streamer ? [a.media_artist, label].filter(Boolean).join(" · ") : undefined}
       image={<span className="tile-art">{a.entity_picture && title ? <img src={a.entity_picture} alt="" /> : <Fallback size={22} weight="fill" />}</span>}
     />
   );
