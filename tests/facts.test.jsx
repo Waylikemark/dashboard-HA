@@ -90,6 +90,24 @@ describe("thermostat", () => {
     expect(html).toContain("In rust");
     expect(html).not.toMatch(/orange|is-active/);
   });
+  it("hides inline controls for an unavailable light", () => {
+    const e = make("light.a", "unavailable", {
+      supported_color_modes: ["brightness", "color_temp", "hs"],
+      color_mode: "hs",
+      brightness: 128,
+      hs_color: [1, 100],
+      effect_list: ["effect"],
+    });
+    const h = house(e);
+    const html = renderToStaticMarkup(
+      <HassProvider value={{ hass: h }}><Tile tile={{ id: "t", entity: e.entity_id, columns: 12, inline: true }} /></HassProvider>
+    );
+    expect(html).not.toContain("brightness-bar");
+    expect(html).not.toContain("kelvin-slider");
+    expect(html).not.toContain('class="swatches"');
+    expect(html).not.toContain("color-bar");
+    expect(html).not.toContain('class="tile-select"');
+  });
   it("quick taps become one command", async () => {
     const e = thermostat("heat", "idle");
     const h = house(e);

@@ -121,6 +121,10 @@ describe("controls in a tile", () => {
     expect(visibleControls(back, colorLamp)).toEqual(["brightness"]);
     expect(back.rows).toBe(2);
   });
+  it("reselecting below leaves existing controls unchanged", () => {
+    const below = { ...lamp, rows: 3, controls: ["brightness", "colorTemp"] };
+    expect(setInline(below, colorLamp, false)).toBe(below);
+  });
   it("cover buttons sit beside the text at full width, and can be removed", () => {
     const t = { id: "a", entity: "cover.demo_zonwering" };
     expect(visibleControls(t, cover)).toEqual(["buttons"]);

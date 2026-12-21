@@ -41,7 +41,7 @@ export default function SettingsTilePage({ tabId, groupId, tileId }) {
     <SettingsScreen title={tile && tileName(hass, tile)} subtitle={tile?.members ? "Gegroepeerde kaart" : tile?.entity} backTo={settingsPath(tabId, groupId)} exists={Boolean(tile)}>
       {tile && (
         <>
-          <SizePicker tile={tile} onChange={(size) => update((x) => ({ ...x, ...size }))} />
+          <SizePicker tile={tile} onChange={(size) => update(({ inline: _i, ...x }) => ({ ...x, ...size }))} />
           <Segmented label="Onderdeel" value={part} options={parts} onChange={setPart} />
           {part === "size" && <SizePanel {...props} />}
           {part === "look" && <LookPanel {...props} />}

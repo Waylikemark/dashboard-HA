@@ -64,6 +64,7 @@ export function chooseControls(tile, e, list) {
 
 // Inline or below: inline = one control beside the text (full width, one row); below = under the text, the tile gets a row for it.
 export function setInline(tile, e, inline) {
+  if (!inline && tile.inline !== true) return tile;
   const { inline: _inline, ...rest } = tile;
   const list = visibleControls(tile, e).length ? visibleControls(tile, e) : possibleControls(e);
   const first = list.find((b) => INLINE_LAMP.includes(b));

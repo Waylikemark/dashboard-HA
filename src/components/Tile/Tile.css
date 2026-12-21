@@ -109,8 +109,8 @@
 
 /* A control beside the text (one row, full width): a bar or the swatches get the right half. */
 .tile.has-beside > .level, .tile.has-beside > .swatches { flex: 0 0 min(48%, 260px); width: min(48%, 260px); height: 44px; margin-right: 10px; border-radius: 15px; }
-.tile.has-beside > .swatches { flex-wrap: nowrap; gap: 0; align-items: center; justify-content: space-between; padding: 0 4px; overflow: hidden; }
-.tile.has-beside > .swatches button { flex: 0 1 24px; min-width: 0; width: auto; height: auto; aspect-ratio: 1; }
+.tile.has-beside > .swatches { flex-wrap: nowrap; gap: 8px; align-items: center; justify-content: flex-start; padding: 0 4px; overflow-x: auto; overflow-y: hidden; }
+.tile.has-beside > .swatches button { flex: 0 0 30px; min-width: 30px; width: 30px; height: 30px; }
 .tile.has-beside > .tile-select { flex: 0 0 min(48%, 260px); }
 
 /* Thermostat */

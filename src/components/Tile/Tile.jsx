@@ -68,7 +68,7 @@ function Card({ e, tile, label, status, message, className = "", style, filled, 
   const unavailable = isUnavailable(e);
   const { beside, below } = controlLayout(tile, e);
   const text = message ?? contentText(hass, e, tile.content, status !== undefined ? status : statusText(hass, e, now), now);
-  const renderControl = (type, beside) => <Control key={type} type={type} e={e} label={label} columns={size.columns} beside={beside} />;
+  const renderControl = (type, beside) => unavailable && beside && domainOf(e.entity_id) === "light" ? null : <Control key={type} type={type} e={e} label={label} columns={size.columns} beside={beside} />;
   const actions = useTileActions(tile, e, onToggle);
   return (
     <div className={`tile ${className} ${unavailable ? "is-unavailable" : ""} ${below.length ? "" : "is-bare"} ${beside ? "has-beside" : ""} ${sizeClasses(size)}`} style={style ?? colorStyle(tile)}>
