@@ -67,7 +67,7 @@ describe("streaming box: the remote", () => {
   const html = (r) => renderToStaticMarkup(<HassProvider value={{ hass: house(sameDevice) }}><RemotePad e={player} remote={r} /></HassProvider>);
   it("shows pad, wake and sleep, and no typing field without an administrator", () => {
     const out = html(remote);
-    for (const label of ["Omhoog", "Omlaag", "Links", "Rechts", "Selecteren", "Terug", "Beginscherm", "Wakker maken", "Slaapstand"]) expect(out).toContain(label);
+    for (const label of ["Omhoog", "Omlaag", "Links", "Rechts", "Selecteren", "Terug", "Beginscherm", "Aan", "Slaapstand"]) expect(out).toContain(label);
     expect(out).not.toContain("remote-type");
   });
   it("an unreachable remote disables everything and says so", () => {

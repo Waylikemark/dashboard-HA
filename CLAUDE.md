@@ -125,7 +125,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   (alleen `:focus-visible` met het toetsenbord). In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
 - Streamingkastje (Apple TV, `hass/appletv.js`, `Detail/RemotePad.jsx`, `MediaControls` in `Detail.jsx`): bij een mediaspeler toont het detailblad
   alleen wat HA aanbiedt. Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source` (`selectSource`, onderweg-signaal
-  `source`); en als er een `remote.*`-entiteit is: Wakker maken / Slaapstand (`remote.send_command` `wakeup`/`suspend`: de aan/uit van de mediaspeler
+  `source`); en als er een `remote.*`-entiteit is: Aan / Slaapstand (`remote.send_command` `wakeup`/`suspend`: de aan/uit van de mediaspeler
   zelf verandert in HA alleen de status, dus die gebruiken we niet), een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`), Beginscherm (`home`)
   en Afspelen/pauzeren. De remote is een commando-entiteit: er staat nooit een stand van de Apple TV zelf, een geweigerd commando kleurt de knop
   kort rood, een onbereikbare remote zet de knoppen uit met "Niet bereikbaar". Remote zoeken: eerst `tile.remote`, anders de `remote.*` van

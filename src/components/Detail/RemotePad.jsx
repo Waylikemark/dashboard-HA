@@ -38,7 +38,7 @@ export default function RemotePad({ e, remote }) {
     <div className="remote">
       <div className="detail-buttons">
         <button type="button" disabled={unavailable} className={failed === "wakeup" ? "is-failed" : ""} onClick={() => run("wakeup", wakeUp(hass, remote.entity_id))}>
-          <Sun size={20} weight="bold" /> Wakker maken
+          <Sun size={20} weight="bold" /> Aan
         </button>
         <button type="button" disabled={unavailable} className={failed === "suspend" ? "is-failed" : ""} onClick={() => run("suspend", sleepNow(hass, remote.entity_id))}>
           <Moon size={20} weight="bold" /> Slaapstand
