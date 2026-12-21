@@ -67,7 +67,10 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   die weergave; in Instellingen staat dan bovenaan "Terug naar <eigen weergave>", dat ook meteen naar het dashboard gaat. Zelf een weergave kiezen in
   "Wie ziet welke weergave" beëindigt het voorbeeld ook, en het kader noemt beide weergaves bij naam. Nieuwe weergave = kopie van de getoonde; verwijderen kan zolang er één overblijft;
   "Startindeling herstellen" maakt alleen de getoonde weergave leeg. Voor het eerste scherm wordt de laatst bekende weergave op het apparaat onthouden
-  (`calm-dashboard-settings`, tot het account bekend is). Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
+  (`calm-dashboard-settings`, tot het account bekend is). Startpagina van HA (`pages/DefaultPanelSection.jsx`, op dezelfde pagina onder "Weergave per account"): is iets anders dan de weergave. Het zegt alleen of HA met dit dashboard of met Home opent
+  (HA-sleutel `core.default_panel`: "Alleen voor mij" = gebruikersdata van jezelf, "Voor alle accounts" = systeemdata, alleen beheerders). HA laat een beheerder dit
+  niet voor één ander account instellen (ook niet te omzeilen zonder interne componenten): dat account kiest zelf in Profiel. Daarom staat "Home" bewust niet als
+  keuze in "Weergave per account". Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
   Niet getest: een echte HA met een tablet-account (de demo bootst het na: `?tablet` is het account zonder beheerrechten); het account moet in `hass.user.id` staan.
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
 - Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),

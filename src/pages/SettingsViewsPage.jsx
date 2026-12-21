@@ -8,6 +8,7 @@ import { useHass } from "../hass/HassContext.jsx";
 import { useNavigate } from "../hass/navigation.js";
 import { setPreview, useSettings } from "../settings/store.js";
 import { addView, assignView, assignedTo, loadUsers } from "../settings/views.js";
+import DefaultPanelSection from "./DefaultPanelSection.jsx";
 import { RowIcon, SettingsScreen, settingsPath } from "./parts.jsx";
 
 // Who sees which view: one row per Home Assistant account (a wall tablet usually has its own).
@@ -25,11 +26,11 @@ function Assignments() {
   const options = all.views.map((v) => ({ value: v.id, label: v.name }));
   return (
     <Section
-      title="Wie ziet welke weergave"
+      title="Weergave per account"
       note={
         users === null
           ? "De accounts van Home Assistant ophalen lukt niet. Dat mogen alleen beheerders."
-          : "Dit zijn de accounts in Home Assistant, ook een account van een muurtablet. Wie niets kiest, ziet de eerste weergave."
+          : "Welke indeling een account in dit dashboard ziet, ook een account van een muurtablet. Wie niets kreeg, ziet de eerste weergave. Waar Home Assistant mee opent, staat hieronder bij de startpagina."
       }
     >
       {users?.length > 0 && (
@@ -54,7 +55,7 @@ export default function SettingsViewsPage() {
   const { all, viewId, preview, values } = useSettings();
   const own = all.views.find((v) => v.id === assignedTo(all, hass.user?.id));
   return (
-    <SettingsScreen title="Weergaven" subtitle="Een eigen indeling per scherm" backTo="/settings">
+    <SettingsScreen title="Weergaven" subtitle="Indelingen en startpagina" backTo="/settings">
       {preview && own && own.id !== viewId && (
         <Section note={`Je bekijkt nu ${values.name}, om hem aan te passen. Jouw eigen weergave is ${own.name}: die zie je weer na opnieuw openen, of met deze knop.`}>
           <ListGroup rows={[{ icon: Eye, tone: "orange", label: `Terug naar ${own.name}`, value: "Jouw weergave", onClick: () => { setPreview(null); navigate("/"); } }]} />
@@ -72,6 +73,7 @@ export default function SettingsViewsPage() {
         />
       </Section>
       <Assignments />
+      <DefaultPanelSection />
     </SettingsScreen>
   );
 }
