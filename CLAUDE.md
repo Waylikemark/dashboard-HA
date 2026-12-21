@@ -105,7 +105,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   niet te reproduceren (daar is het glas na een wissel pixel-gelijk aan een vers geladen tabblad), dus de werking op iOS is niet in de tests
   aangetoond. Nieuw glas dat op de achtergrond ligt: gebruik `--glass-nudge` in de blur, zoals `Glass.css`.
 - Back-up (`settings/backup.js`, Instellingen › Back-up): alle instellingen als tekst bewaren en terugzetten.
-- Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen.
+- Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen. Instelschermen (`Page.css`) scrollen nooit zijwaarts (`overflow-x: hidden`): de formaatgreep van een tegel op volle breedte steekt 18 px buiten de tegel en maakte de pagina 2 px te breed.
 - Kleur alleen als iets aan is; actieve alarmen (rook, lekkage…) staan rood bovenaan Thuis.
 
 ## Harde regel: alleen feiten
