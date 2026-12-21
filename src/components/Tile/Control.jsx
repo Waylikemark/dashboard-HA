@@ -1,7 +1,8 @@
-import { ArrowDown, ArrowUp, ArrowsHorizontal, ArrowsInLineHorizontal, ArrowsOutLineHorizontal, ArrowsVertical, CaretUpDown, House, Pause, Play, Power, Flame, Snowflake, SkipForward, SpeakerHigh, Stop, Sun } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, ArrowsHorizontal, ArrowsInLineHorizontal, ArrowsOutLineHorizontal, ArrowsVertical, House, Pause, Play, Power, Flame, Snowflake, SkipForward, SpeakerHigh, Stop, Sun } from "@phosphor-icons/react";
 import LevelSlider from "../controls/LevelSlider/LevelSlider.jsx";
 import KelvinSlider from "../controls/KelvinSlider/KelvinSlider.jsx";
 import Segmented from "../controls/Segmented/Segmented.jsx";
+import Select from "../controls/Select/Select.jsx";
 import Stepper from "../controls/Stepper/Stepper.jsx";
 import { BrightnessBar, ColorBar, Swatches } from "../controls/Color/Color.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
@@ -107,13 +108,10 @@ export const coverButtons = (can, run, kind) => [
   can.close && ["Dicht", coverArrows(kind).close, () => run("close")],
 ];
 
-// Pick list: opens the system picker on a phone. empty: text when the value is not in the list.
+// Pick list: the menu of the dashboard (controls/Select). empty: text when the value is not in the list.
 const Choice = ({ label, value, empty, options, show = (o) => o, unavailable, pending, onChange }) => (
-  <label className={`tile-select ${pending ? "is-pending" : ""}`}>
-    <select aria-label={label} value={options.includes(value) ? value : ""} disabled={unavailable} onChange={(ev) => ev.target.value && onChange(ev.target.value)}>
-      {!options.includes(value) && <option value="">{empty}</option>}
-      {options.map((o) => <option key={o} value={o}>{show(o)}</option>)}
-    </select>
-    <CaretUpDown size={14} weight="bold" aria-hidden />
-  </label>
+  <Select
+    className={`tile-select ${pending ? "is-pending" : ""}`} label={label} value={options.includes(value) ? value : null} placeholder={empty} disabled={unavailable}
+    options={options.map((o) => ({ value: o, label: show(o) }))} onChange={(v) => v && onChange(v)}
+  />
 );

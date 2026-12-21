@@ -65,7 +65,7 @@
 .tile-below > .tile-buttons { padding: 0; }
 .tile-below > .tile-buttons button { flex: 1; width: auto; height: 100%; border-radius: 15px; }
 .tile-below > .tile-select { max-width: none; justify-content: space-between; padding: 0 14px; border-radius: 15px; background: var(--pressed); color: var(--label); }
-.tile-below > .tile-select select { flex: 1; height: 100%; text-align: left; text-align-last: left; }
+.tile-below > .tile-select .select-value { flex: 1; text-align: left; }
 .tile-below > .thermostat-target { padding: 0 4px; display: grid; align-items: center; }
 .tile-below > .swatches { padding: 12px 3px; }
 .tile.is-narrow .tile-below > * { flex-basis: 40px; }
@@ -113,7 +113,7 @@
 .tile.has-beside > .level, .tile.has-beside > .swatches { flex: 0 0 min(48%, 260px); width: min(48%, 260px); height: 44px; margin-right: 10px; border-radius: 15px; }
 .tile.has-beside > .swatches { flex-wrap: nowrap; gap: 8px; align-items: center; justify-content: flex-start; padding: 0 4px; overflow-x: auto; overflow-y: hidden; }
 .tile.has-beside > .swatches button { flex: 0 0 30px; min-width: 30px; width: 30px; height: 30px; }
-.tile.has-beside > .tile-select { flex: 0 0 min(48%, 260px); }
+.tile.has-beside > .tile-select { flex: 0 0 min(48%, 260px); justify-content: flex-end; }
 
 /* Thermostat */
 .thermostat.is-active { background-image: linear-gradient(120deg, color-mix(in srgb, var(--color) 30%, transparent), transparent 80%); }
@@ -127,9 +127,5 @@
 .tile-buttons button:active { transform: scale(0.9); }
 .tile-buttons button:disabled { cursor: default; }
 
-.tile-select { flex: none; max-width: 55%; display: flex; align-items: center; gap: 4px; padding-right: 14px; color: var(--label-2); }
-.tile-select select {
-  appearance: none; -webkit-appearance: none; min-width: 0; max-width: 100%; height: 44px; padding: 0; border: 0; background: none;
-  color: inherit; font: inherit; font-size: 16px; text-align: right; text-align-last: right; text-overflow: ellipsis; cursor: pointer;
-}
-.tile-select option { color: #000; }
+.tile-select { flex: none; max-width: 55%; height: 44px; margin-right: 14px; padding: 0; font-size: 16px; color: var(--label-2); }
+.tile-below > .tile-select { margin-right: 0; }
