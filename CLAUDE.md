@@ -197,6 +197,14 @@ Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel
 1. [x] Basis, tabbladen, tegels, instellingen via de GUI, gegroepeerde kaarten, lampkleur, weergave.
 2. [x] Back-up van de indeling als tekst.
 3. [ ] Proef in een echte Home Assistant (app, Safari, Edge).
+   - [ ] **"Wie ziet wat" (PR #28) nog goed testen door de eigenaar; kan nog wijzigen.** Tot nu toe alleen in de demo (Chromium) en met `npm test` gecontroleerd. Na te lopen in een echte HA, met een account zonder beheerrechten:
+     1. Weergave van dit dashboard gekozen: HA opent met dit dashboard, in die weergave.
+     2. HA-dashboard gekozen: bij de eerste keer openen gaat het account er vanzelf heen, daarna opent HA er rechtstreeks mee.
+     3. Dit dashboard daarna via de zijbalk openen: het blijft staan en stuurt niet opnieuw door.
+     4. Terug naar een weergave: werkt nadat het account dit dashboard één keer zelf heeft geopend. Is dat te onhandig (muurtablet, kiosk zonder zijbalk)?
+     5. Zelf iets kiezen in Profiel: die keuze blijft staan.
+     6. De keuzelijst toont de juiste HA-dashboards met de juiste namen; die voor beheerders staan niet bij gewone accounts.
+     7. Hetzelfde in de HA-app (iOS en Android) en Safari, ook als de app nog op de achtergrond open stond.
 4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: grafiekje in een tegel (de grafiek bestaat nu wel in het detailblad), number/lock/fan-bediening, meerdere
    voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
 
