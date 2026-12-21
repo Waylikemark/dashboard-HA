@@ -5,6 +5,8 @@ import TabsPage from "./pages/TabsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import SettingsAppearancePage from "./pages/SettingsAppearancePage.jsx";
 import SettingsBackupPage from "./pages/SettingsBackupPage.jsx";
+import SettingsViewsPage from "./pages/SettingsViewsPage.jsx";
+import SettingsViewPage from "./pages/SettingsViewPage.jsx";
 import SettingsTabPage from "./pages/SettingsTabPage.jsx";
 import SettingsHeaderPage from "./pages/SettingsHeaderPage.jsx";
 import SettingsHeaderItemPage from "./pages/SettingsHeaderItemPage.jsx";
@@ -25,6 +27,8 @@ import { resetEdges, setEdges } from "./hass/edges.js";
 //   /settings                               the gear
 //   /settings/appearance                    light/dark, background, tab bar
 //   /settings/backup                        keep or restore the layout
+//   /settings/views                         views (a layout per screen) and who sees which
+//   /settings/views/<id>                    one view: name, look at it, copy, remove
 //   /settings/<tab>                         tab: name, icon, groups
 //   /settings/<tab>/header                  subtitle and badges of the tab
 //   /settings/<tab>/header/subtitle         pick entities for the subtitle (or /badges)
@@ -39,6 +43,7 @@ function choosePage([first, tab, group, tile, sub]) {
   const ids = { tabId: tab, groupId: group, tileId: tile };
   if (tab === "appearance") return <SettingsAppearancePage />;
   if (tab === "backup") return <SettingsBackupPage />;
+  if (tab === "views") return group ? <SettingsViewPage viewId={group} /> : <SettingsViewsPage />;
   if (group === "header" && sub) return <SettingsHeaderItemPage tabId={tab} kind={tile} itemId={sub} />;
   if (group === "header") return tile ? <PickHeader tabId={tab} kind={tile} /> : <SettingsHeaderPage tabId={tab} />;
   if (sub === "members") return <PickMembers {...ids} />;

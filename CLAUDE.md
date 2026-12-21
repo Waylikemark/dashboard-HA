@@ -30,7 +30,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 
 ## Hoe het in elkaar zit
 - Model: tabbladen › groepen › tegels, in code `tabs › groups › tiles` (`src/settings/defaultLayout.js` = lege start, `layout.js` = wijzigen,
-  `store.js` = opslag in HA). Een tegel is een entiteit plus opties; het soort volgt uit het domein
+  `store.js` = opslag in HA, per weergave: zie Weergaven). Een tegel is een entiteit plus opties; het soort volgt uit het domein
   (`kindOf` in `selectors.js`, weergave in `components/Tile/`).
 - Tegels werken zoals de tegelkaart van HA, maar dan eenvoudiger. Opties per tegel, allemaal optioneel:
   - `columns` (3/4/6/8/9/12 van 12) en `rows` (1–6): `Tile/size.js`; slepen aan de hoek: `components/SizePicker/`.
@@ -53,8 +53,20 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   dezelfde componenten als op de pagina zelf (`Badge` en `SubtitleItem` in `TabHeader`).
 - Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
-- Weergave (Instellingen › Weergave, geldt voor iedereen): licht/donker/automatisch, achtergrond (standaard een kleur
+- Weergave (Instellingen › Weergave, geldt voor de weergave die je bekijkt, zie hieronder): licht/donker/automatisch, achtergrond (standaard een kleur
   per tabblad, of effen), liquid glass aan/uit. Kleuren staan in `styles/tokens.css` (`data-mode="dark"`).
+- Weergaven (`settings/views.js`, Instellingen › Weergaven, `pages/SettingsViewsPage.jsx` en `SettingsViewPage.jsx`): meerdere indelingen naast elkaar, bijvoorbeeld
+  een voor de telefoon en een voor een muurtablet. Elke weergave heeft eigen tabbladen, tegels en uiterlijk (licht/donker, achtergrond, glas); alles in
+  de HA-opslag staat nu als `{ views: [{ id, name, tabs, weather, hiddenPeople, appearance }], assign: { <HA-gebruiker-id>: <weergave-id> } }`
+  (`sanitizeAll` in `store.js`). Oude opslag (één indeling in de root) wordt vanzelf de eerste weergave "Standaard". Wie niets toegewezen kreeg, ziet de
+  eerste. Een beheerder koppelt per HA-account een weergave (rij met keuzelijst; de accounts komen uit `config/auth/list`, alleen beheerders; lukt dat niet,
+  dan staat er een melding). Zo kiest een tablet met een eigen account zijn weergave zonder dat er iets op de tablet ingesteld hoeft te worden, ook niet
+  als dat account geen beheerder is. `useSettings().values` is altijd de weergave die getoond wordt (`pickViewId`), dus de rest van de app merkt er niets
+  van; `save()` wijzigt alleen die weergave, `saveAll()` alles. Een beheerder kan een andere weergave bekijken om hem aan te passen (`setPreview`, alleen
+  in het geheugen: na opnieuw openen zie je weer je eigen weergave). Nieuwe weergave = kopie van de getoonde; verwijderen kan zolang er één overblijft;
+  "Startindeling herstellen" maakt alleen de getoonde weergave leeg. Voor het eerste scherm wordt de laatst bekende weergave op het apparaat onthouden
+  (`calm-dashboard-settings`, tot het account bekend is). Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
+  Niet getest: een echte HA met een tablet-account (de demo bootst het na: `?tablet` is het account zonder beheerrechten); het account moet in `hass.user.id` staan.
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
 - Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),
   Munsterkerk, Kathedraal, Cuypershuis, Stadhuis. Alleen via de iconenkeuze te kiezen, nooit automatisch op naam. Combinaties van drie of
@@ -190,4 +202,4 @@ Het seintje komt bewust niet uit een Actions-stap: die servers worden door Cloud
 Wijzigt `ha/`, dan moeten die bestanden in HA opnieuw met de hand gekopieerd worden.
 
 Draaien: `npm run dev` (demohuis, of je eigen huis uit `local/mockHome.js`; `?demo` = altijd demohuis, `?error` = HA weigert alles,
-`?alarm`, `?fast`, `?guest`, `?old` = HA zonder opslag), `npm test`, `npm run build`.
+`?alarm`, `?fast`, `?guest`, `?tablet`, `?old` = HA zonder opslag), `npm test`, `npm run build`.

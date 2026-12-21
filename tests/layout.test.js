@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { save, resetSettings, settings, sanitize } from "../src/settings/store.js";
+import { save, resetSettings, settings, allSettings, sanitize } from "../src/settings/store.js";
 import { DEFAULT_TABS } from "../src/settings/defaultLayout.js";
 import { DEMO_TABS } from "../src/dev/demoLayout.js";
 import { exportSettings, importSettings } from "../src/settings/backup.js";
@@ -32,7 +32,7 @@ describe("changing the layout", () => {
     expect(I.currentTabs()).toBe(DEFAULT_TABS);
     I.updateTab(hass, "home", (t) => ({ ...t, name: "Begin" }));
     expect(tab("home").name).toBe("Begin");
-    expect(stored.tabs).toHaveLength(1);
+    expect(stored.views[0].tabs).toHaveLength(1);
     expect(DEFAULT_TABS[0].name).toBe("Thuis");
   });
   it("adds, moves and removes a tab, group and tile", () => {
@@ -153,11 +153,11 @@ describe("touch", () => {
 describe("backup", () => {
   it("restores exactly what was exported", async () => {
     await save(hass, (w) => ({ ...w, hiddenPeople: ["person.demo_sam"], appearance: { ...w.appearance, background: "ocean" } }));
-    const text = exportSettings(settings());
-    const before = structuredClone(settings());
+    const text = exportSettings();
+    const before = structuredClone(allSettings());
     await resetSettings(hass);
     expect(await importSettings(hass, text)).toBe(true);
-    expect(settings()).toEqual(before);
+    expect(allSettings()).toEqual(before);
     expect(stored).toEqual(before);
   });
   it("rejects anything that is not a layout and changes nothing", async () => {

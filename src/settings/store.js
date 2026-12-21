@@ -42,6 +42,36 @@ export function sanitize(o) {
   };
 }
 
+// The settings hold several views (layouts): the first one is the default, everyone else follows
+// "assign" (HA user id -> view id). Storage from before views existed (one layout in the root)
+// becomes the first view, so nothing is lost.
+export const DEFAULT_VIEW_ID = "standard";
+export const DEFAULT_VIEW_NAME = "Standaard";
+
+export function sanitizeAll(o) {
+  const seen = new Set();
+  const views = (Array.isArray(o?.views) ? o.views : [])
+    .filter((v) => hasId(v) && !seen.has(v.id) && seen.add(v.id))
+    .map((v) => ({ ...sanitize(v), id: v.id, name: String(v.name ?? "").trim() || "Weergave" }));
+  if (!views.length) {
+    views.push({ ...sanitize(Array.isArray(o?.views) ? {} : o), id: DEFAULT_VIEW_ID, name: DEFAULT_VIEW_NAME });
+  }
+  const given = o?.assign && typeof o.assign === "object" && !Array.isArray(o.assign) ? o.assign : {};
+  const assign = Object.fromEntries(
+    Object.entries(given).filter(([user, id]) => typeof id === "string" && views.some((v) => v.id === id) && user)
+  );
+  return { views, assign };
+}
+
+// Which view is shown: a preview (this session only) first, then the one assigned to this user,
+// otherwise the first. "hint" is the last known choice on this device, used until we know the user.
+export function pickViewId(all, { userId = null, preview = null, hint = null } = {}) {
+  const exists = (id) => all.views.some((v) => v.id === id);
+  if (preview && exists(preview)) return preview;
+  const mine = userId ? all.assign[userId] : hint;
+  return mine && exists(mine) ? mine : all.views[0].id;
+}
+
 // Also keep the last known settings on the device, so the dashboard looks right
 // immediately on opening instead of briefly showing the defaults.
 const CACHE = "calm-dashboard-settings";
@@ -53,30 +83,44 @@ function readCache() {
     return null;
   }
 }
-function writeCache(values) {
+function writeCache(all, viewId) {
   try {
-    localStorage.setItem(CACHE, JSON.stringify(values));
+    localStorage.setItem(CACHE, JSON.stringify({ ...all, viewId }));
   } catch {
     /* no storage available: then opening just takes a moment longer */
   }
 }
 
+// state.all: every view and who sees which. state.values: the view that is shown (same shape as
+// before views existed, plus id and name), so the rest of the app just reads "the settings".
 // status: "loading" | "ready" | "too-old" (HA older than 2025.12) | "error"
 // known: there are settings to show (from Home Assistant or from the device).
+function derive(s) {
+  const viewId = pickViewId(s.all, s);
+  return { ...s, viewId, values: s.all.views.find((v) => v.id === viewId) };
+}
 const cache = readCache();
-let state = { values: sanitize(cache), status: "loading", error: null, known: cache !== null };
+let state = derive({
+  all: sanitizeAll(cache), userId: null, preview: null, hint: typeof cache?.viewId === "string" ? cache.viewId : null,
+  status: "loading", error: null, known: cache !== null,
+});
 const listeners = new Set();
 function patch(part) {
-  state = { ...state, ...part };
+  state = derive({ ...state, ...part });
   listeners.forEach((f) => f());
 }
 const subscribe = (f) => (listeners.add(f), () => listeners.delete(f));
 
-// For plain functions (selectors): the current settings.
+// For plain functions (selectors): the settings of the view that is shown.
 export const settings = () => state.values;
+// All views and the assignments (for the views screens and the back-up).
+export const allSettings = () => state.all;
 
 // For components: renders again as soon as the settings change.
 export const useSettings = () => useSyncExternalStore(subscribe, () => state, () => state);
+
+// Look at another view for now (to edit it); a new session shows your own view again. null = back to your own.
+export const setPreview = (id) => patch({ preview: id });
 
 const isTooOld = (err) => err?.code === "unknown_command";
 
@@ -84,15 +128,19 @@ const isTooOld = (err) => err?.code === "unknown_command";
 // so a change on your phone is visible on the tablet right away.
 export function useSettingsSync(hass) {
   const connection = hass?.connection;
+  const userId = hass?.user?.id ?? null;
+  useEffect(() => {
+    if (userId !== state.userId) patch({ userId });
+  }, [userId]);
   useEffect(() => {
     if (!connection) return;
     let stop;
     let cancelled = false;
     connection
       .subscribeMessage((ev) => {
-        const values = sanitize(ev?.value);
-        writeCache(values);
-        patch({ values, status: "ready", error: null, known: true });
+        const all = sanitizeAll(ev?.value);
+        patch({ all, status: "ready", error: null, known: true });
+        writeCache(all, state.viewId);
       }, {
         type: "frontend/subscribe_system_data",
         key: STORAGE_KEY,
@@ -114,20 +162,30 @@ export function useSettingsSync(hass) {
   }, [connection]);
 }
 
-// Changes one or more settings and stores them in Home Assistant.
-// update: function that receives the current values and returns the new ones.
-export async function save(hass, update) {
-  const previous = state.values;
-  const next = sanitize(update(structuredClone(previous)));
-  patch({ values: next }); // show right away, do not wait for Home Assistant
+// Changes everything at once (views, assignments) and stores it in Home Assistant.
+// update: function that receives all settings and returns the new ones.
+export async function saveAll(hass, update) {
+  const previous = state.all;
+  const next = sanitizeAll(update(structuredClone(previous)));
+  patch({ all: next }); // show right away, do not wait for Home Assistant
   try {
     await hass.callWS({ type: "frontend/set_system_data", key: STORAGE_KEY, value: next });
     patch({ status: "ready", error: null });
   } catch (err) {
     console.error("Saving settings failed", err);
-    patch({ values: previous, status: isTooOld(err) ? "too-old" : "error", error: err?.message ?? String(err) });
+    patch({ all: previous, status: isTooOld(err) ? "too-old" : "error", error: err?.message ?? String(err) });
   }
 }
 
-// Back to the defaults (clears the storage in Home Assistant).
+// Changes one or more settings of the view that is shown.
+// update: function that receives the current values and returns the new ones.
+export function save(hass, update) {
+  const id = state.viewId;
+  return saveAll(hass, (all) => ({
+    ...all,
+    views: all.views.map((v) => (v.id === id ? { ...sanitize(update(v)), id: v.id, name: v.name } : v)),
+  }));
+}
+
+// Back to the defaults: the view that is shown starts empty again (the other views stay).
 export const resetSettings = (hass) => save(hass, () => ({}));
