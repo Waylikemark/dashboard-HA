@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, CaretUpDown } from "@phosphor-icons/react";
 
@@ -8,7 +8,7 @@ const same = (a, b) => (a ?? null) === (b ?? null);
 
 // Pick list with a menu of our own (like the menu in iOS and Home Assistant): a button with the current choice, a glass menu with a check
 // mark at the chosen one. Same on every device, and no browser focus ring after a click: only keyboard users see the focus.
-// options: [{ value, label }]. value null = the option without a value. placeholder: what the button says when the value is not in the list.
+// options: [{ value, label, group }]. group: optional heading above the first option of that group. value null = the option without a value. placeholder: what the button says when the value is not in the list.
 export default function Select({ value, options, onChange, label, disabled, placeholder, className = "" }) {
   const [open, setOpen] = useState(false);
   const [host, setHost] = useState(null); // the app: the menu sits in there, so it has the same styles and is never cut off by a tile
@@ -119,13 +119,16 @@ export default function Select({ value, options, onChange, label, disabled, plac
             onPointerDown={(ev) => ev.stopPropagation()}
             onClick={(ev) => ev.stopPropagation()}
           >
-            {options.map((o) => {
+            {options.map((o, i) => {
               const selected = same(o.value, value);
               return (
-                <button key={o.value ?? ""} type="button" role="option" aria-selected={selected} tabIndex={selected ? 0 : -1} className="select-option" onClick={() => choose(o)}>
+                <Fragment key={o.value ?? ""}>
+                {o.group && o.group !== options[i - 1]?.group && <div className="select-group" role="presentation">{o.group}</div>}
+                <button type="button" role="option" aria-selected={selected} tabIndex={selected ? 0 : -1} className="select-option" onClick={() => choose(o)}>
                   <span>{o.label}</span>
                   {selected && <Check size={18} weight="bold" aria-hidden />}
                 </button>
+                </Fragment>
               );
             })}
           </div>,

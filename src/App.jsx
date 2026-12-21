@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 import { IconContext } from "@phosphor-icons/react";
-import { useGoBack, useRoute } from "./hass/navigation.js";
+import { navigateTo, useGoBack, useRoute } from "./hass/navigation.js";
 import TabsPage from "./pages/TabsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import SettingsAppearancePage from "./pages/SettingsAppearancePage.jsx";
@@ -17,6 +17,7 @@ import PageStack from "./components/PageStack/PageStack.jsx";
 import { DetailProvider } from "./components/Detail/Detail.jsx";
 import { useHass } from "./hass/HassContext.jsx";
 import { useSettings, useSettingsSync } from "./settings/store.js";
+import { useStartPage } from "./settings/defaultPanel.js";
 import css from "./styles/index.js";
 import { useColorMode } from "./hass/useColorMode.js";
 import { resetEdges, setEdges } from "./hass/edges.js";
@@ -56,12 +57,14 @@ function choosePage([first, tab, group, tile, sub]) {
 }
 
 export default function App() {
-  const { hass, element } = useHass();
+  const { hass, element, panel } = useHass();
   const { segments } = useRoute();
   const goBack = useGoBack();
   useSettingsSync(hass);
   const { known, values } = useSettings();
   const inSettings = segments[0] === "settings";
+  // An administrator who is still in the settings stays there; the choice counts from the next time.
+  useStartPage(hass, panel?.url_path ?? "calm", (path) => !inSettings && navigateTo(`/${path}`, { replace: true }));
 
   // Light or dark, also for the edges of Home Assistant around it (see hass/edges.js).
   const mode = useColorMode(values.appearance.mode);

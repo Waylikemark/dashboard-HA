@@ -109,13 +109,13 @@ describe("accounts for the assignment", () => {
   it("lists real accounts only, and gives null when Home Assistant refuses", async () => {
     const users = await loadUsers({
       callWS: async () => [
-        { id: "1", name: "A", is_active: true },
+        { id: "1", name: "A", is_active: true, group_ids: ["system-admin"] },
         { id: "2", username: "tablet", is_active: true, system_generated: false },
         { id: "3", name: "Supervisor", system_generated: true },
         { id: "4", name: "Uit", is_active: false },
       ],
     });
-    expect(users).toEqual([{ id: "1", name: "A" }, { id: "2", name: "tablet" }]);
+    expect(users).toEqual([{ id: "1", name: "A", admin: true }, { id: "2", name: "tablet", admin: false }]);
     expect(await loadUsers({ callWS: async () => Promise.reject({ code: "unauthorized" }) })).toBeNull();
   });
 });

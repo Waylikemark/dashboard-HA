@@ -3,6 +3,7 @@
 import { allSettings, saveAll, setPreview } from "./store.js";
 import { newId } from "./layout.js";
 
+const list = (v) => (Array.isArray(v) ? v : []);
 export const viewsOf = () => allSettings().views;
 export const viewOf = (id) => viewsOf().find((v) => v.id === id);
 
@@ -43,9 +44,14 @@ export const assignView = (hass, userId, viewId) => {
   if (userId === hass.user?.id) setPreview(null);
   return saveAll(hass, (all) => {
     const { [userId]: _removed, ...rest } = all.assign;
-    return { ...all, assign: viewId === all.views[0].id ? rest : { ...rest, [userId]: viewId } };
+    const { [userId]: _native, ...start } = all.start;
+    return { ...all, start, assign: viewId === all.views[0].id ? rest : { ...rest, [userId]: viewId } };
   });
 };
+
+// This account opens with a dashboard of Home Assistant (path) instead of this one. The view it has here stays.
+export const assignNative = (hass, userId, path) =>
+  saveAll(hass, (all) => ({ ...all, start: { ...all.start, [userId]: path } }));
 
 // The people (accounts) of Home Assistant, for the assignment. Only administrators may ask; anything else gives null.
 export async function loadUsers(hass) {
@@ -53,7 +59,7 @@ export async function loadUsers(hass) {
     const users = await hass.callWS({ type: "config/auth/list" });
     return users
       .filter((u) => u && typeof u.id === "string" && !u.system_generated && u.is_active !== false)
-      .map((u) => ({ id: u.id, name: u.name || u.username || u.id }));
+      .map((u) => ({ id: u.id, name: u.name || u.username || u.id, admin: u.is_owner === true || list(u.group_ids).includes("system-admin") }));
   } catch {
     return null;
   }

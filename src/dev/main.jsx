@@ -221,10 +221,22 @@ function setSystemData({ key, value }) {
   return new Promise((r) => setTimeout(() => r(null), 120));
 }
 
-// Home Assistant user data (here only "core", for the default page); this session only.
-const userStore = {};
+// Home Assistant user data, per account, kept in this browser.
+const USER_KEY = `calm-mock-user-data-${USER.id}`;
+const userStore = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+})();
 function setUserData({ key, value }) {
   userStore[key] = value;
+  try {
+    localStorage.setItem(USER_KEY, JSON.stringify(userStore));
+  } catch {
+    /* no storage: this session only */
+  }
   setTimeout(update, 60);
   return new Promise((r) => setTimeout(() => r(null), 120));
 }
@@ -233,7 +245,7 @@ function setUserData({ key, value }) {
 const authList = () =>
   USER.is_admin
     ? Promise.resolve([
-        { id: "demo-admin", name: users[0], is_active: true, system_generated: false },
+        { id: "demo-admin", name: users[0], is_active: true, group_ids: ["system-admin"], system_generated: false },
         { id: "demo-guest", name: users[1], is_active: true, system_generated: false },
         { id: "demo-tablet", name: "Tablet", is_active: true, system_generated: false },
         { id: "demo-supervisor", name: "Supervisor", is_active: true, system_generated: true },
@@ -244,6 +256,7 @@ function callWS(msg) {
   if (msg.type === "config/auth/list") return authList();
   if (msg.type === "frontend/set_system_data") return setSystemData(msg);
   if (msg.type === "frontend/set_user_data") return setUserData(msg);
+  if (msg.type === "frontend/get_user_data") return Promise.resolve({ value: userStore[msg.key] ?? null });
   if (msg.type === "frontend/get_system_data") return OLD ? tooOld() : Promise.resolve({ value: systemStore[msg.key] ?? null });
   if (msg.type === "logbook/get_events") return logbook(msg);
   if (msg.type === "config/entity_registry/get") return Promise.resolve({ entity_id: msg.entity_id, config_entry_id: "demo_entry" });
@@ -302,13 +315,24 @@ function logbook(msg) {
   return new Promise((r) => setTimeout(() => r(rows), 150));
 }
 
+// The pages of Home Assistant; an account that is not an administrator does not get the ones for administrators.
+const allPanels = [
+  { url_path: "home", component_name: "home", title: "Overzicht", config: null },
+  { url_path: "energy", component_name: "energy", title: "Energie", config: null },
+  { url_path: "dashboard-demo", component_name: "lovelace", title: "Oud dashboard", config: { mode: "storage" } },
+  { url_path: "dashboard-admin", component_name: "lovelace", title: "Beheer", config: { mode: "storage" }, require_admin: true },
+  { url_path: "history", component_name: "history", title: "Geschiedenis", config: null },
+  { url_path: "calm", component_name: "custom", title: "Dashboard", config: {} },
+];
+const panels = Object.fromEntries(allPanels.filter((p) => USER.is_admin || !p.require_admin).map((p) => [p.url_path, p]));
+
 // As in Home Assistant: the address determines the route (prefix "" instead of "/calm").
 function update() {
   el.narrow = window.innerWidth < 870;
   el.route = { prefix: "", path: location.pathname === "/" ? "" : location.pathname };
   el.panel = { url_path: "calm" };
   el.hass = {
-    states: ALARM ? { ...states, [leakSensor]: { ...states[leakSensor], state: "on" } } : states, areas, devices, entities, user: USER, callService, callWS, connection,
+    states: ALARM ? { ...states, [leakSensor]: { ...states[leakSensor], state: "on" } } : states, areas, devices, entities, user: USER, callService, callWS, connection, panels,
     userData: userStore.core ?? {}, systemData: systemStore.core ?? {},
   };
 }

@@ -2,7 +2,7 @@
 import { allSettings, sanitize, sanitizeAll, save, saveAll } from "./store.js";
 
 // All views and who sees which. (Text from before views existed still works for restoring: see importSettings.)
-export const exportSettings = (all = allSettings()) => JSON.stringify({ views: all.views, assign: all.assign }, null, 2);
+export const exportSettings = (all = allSettings()) => JSON.stringify({ views: all.views, assign: all.assign, start: all.start }, null, 2);
 
 // false: this text does not contain a layout, so nothing has changed.
 // Text with views replaces everything; an old text (one layout) replaces the view that is shown.
