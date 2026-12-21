@@ -82,18 +82,21 @@
 .level.tall .level-thumb { width: 108px; height: 40px; margin: 0 0 12px -54px; border-radius: 20px; background: none; border: 4px solid #fff; bottom: calc(var(--pct) * (100% - 64px)); }
 .tall .slider-content { flex-direction: column-reverse; justify-content: flex-start; padding: 26px 0; }
 
-/* Awning: the fill is striped awning cloth with a scalloped edge, the "valance". Stripe width = scallop width, so they line up. */
+/* Inverted: the fill hangs from the top (an awning you pull down). */
+.level-vertical.is-inverted .level-fill { transform: translateY(calc((var(--pct) - 1) * (100% + 1px))); }
+
+/* Awning: the fill is striped awning cloth with a scalloped edge at the bottom, the "valance". Stripe width = scallop width, so they line up. */
 .level.tall.awning .level-fill { background: repeating-linear-gradient(90deg, #fff 0 22px, var(--blue) 22px 44px); }
 .level.tall.awning .level-fill::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: -10px;
+  bottom: -10px;
   height: 11px;
   background: repeating-linear-gradient(90deg, #fff 0 22px, var(--blue) 22px 44px);
-  -webkit-mask: radial-gradient(circle 11px at 11px 11px, #000 98%, transparent) 0 0 / 22px 11px repeat-x;
-  mask: radial-gradient(circle 11px at 11px 11px, #000 98%, transparent) 0 0 / 22px 11px repeat-x;
+  -webkit-mask: radial-gradient(circle 11px at 11px 0, #000 98%, transparent) 0 0 / 22px 11px repeat-x;
+  mask: radial-gradient(circle 11px at 11px 0, #000 98%, transparent) 0 0 / 22px 11px repeat-x;
   opacity: min(1, calc(var(--pct) * 25)); /* nothing sticks out at 0% */
 }
 .awning-badge {
@@ -102,7 +105,9 @@
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
+  background: #fff; /* opaque: the content is drawn twice (see LevelSlider), a see-through badge would show a seam */
   color: var(--blue);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
 }
+.level-vertical.is-inverted .level-marker { bottom: auto; top: calc(var(--marker) * 100%); margin: -1.5px 0 0; }
+.tall.awning .slider-content { flex-direction: column; }

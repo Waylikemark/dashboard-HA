@@ -386,7 +386,7 @@ function DetailControls({ e, label, icon, color, coverType }) {
         {can.position && e.attributes.current_position != null && (
           <div className="detail-control">
             <LevelSlider
-              className={`tall ${coverKind === "awning" ? "awning" : ""}`} orientation="vertical" label="Positie" value={e.attributes.current_position} requested={e._requested?.position}
+              className={`tall ${coverKind === "awning" ? "awning" : ""}`} orientation="vertical" inverted={coverKind === "awning"} label="Positie" value={e.attributes.current_position} requested={e._requested?.position}
               onChange={(p) => setPosition(hass, e, p)} content={coverKind === "awning" ? awningBadge : withIcon(ArrowsVertical)}
             />
           </div>
