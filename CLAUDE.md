@@ -118,6 +118,11 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   tijdens een kleurwissel (elk frame een kwart pixel blur-verschil, `[data-glass-refresh]` in `Glass.css`). In Chromium was dit probleem
   niet te reproduceren (daar is het glas na een wissel pixel-gelijk aan een vers geladen tabblad), dus de werking op iOS is niet in de tests
   aangetoond. Nieuw glas dat op de achtergrond ligt: gebruik `--glass-nudge` in de blur, zoals `Glass.css`.
+- Keuzelijsten (`components/controls/Select/`, ook `Choice` in `Tile/Control.jsx` en het effect in het detailblad): geen systeemkeuzelijst
+  (`<select>`), maar een eigen knop met menu, op elk apparaat hetzelfde: glas, vinkje bij de keuze, onder de knop (of erboven als daar
+  meer ruimte is), hoogstens het halve scherm hoog en daarin scrollen; de gekozen optie staat in beeld. Pijltjes, Home/End, Enter en Escape werken;
+  buiten tikken of scrollen sluit. Het menu hangt in `.app` (portal), zodat geen tegel of blad het afknipt. Geen blauwe rand na een klik
+  (alleen `:focus-visible` met het toetsenbord). In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
 - Back-up (`settings/backup.js`, Instellingen › Back-up): alle instellingen als tekst bewaren en terugzetten.
 - Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen. Instelschermen (`Page.css`) scrollen nooit zijwaarts (`overflow-x: hidden`): de formaatgreep van een tegel op volle breedte steekt 18 px buiten de tegel en maakte de pagina 2 px te breed.
 - Kleur alleen als iets aan is; actieve alarmen (rook, lekkage…) staan rood bovenaan Thuis.
