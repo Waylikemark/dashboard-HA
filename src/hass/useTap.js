@@ -13,7 +13,7 @@ function clearSelection() {
 
 // Short tap, hold and double tap on one element. A right click counts as a hold.
 // If your finger moves (scrolling, swiping), nothing happens.
-// icon: another action for a tap on the icon. doubleTap: only then does a single tap wait for a moment.
+// icon: another action for a tap on the icon (or on the cover art of a media player). doubleTap: only then does a single tap wait for a moment.
 export function useTap(onTap, onHold, { icon, doubleTap } = {}) {
   const s = useRef({});
   const stop = () => clearTimeout(s.current.timer);
@@ -49,7 +49,7 @@ export function useTap(onTap, onHold, { icon, doubleTap } = {}) {
     onClick: (ev) => {
       stop();
       if (s.current.held) return void (s.current.held = false);
-      const action = (icon && ev?.target?.closest?.(".tile-icon") && icon) || onTap;
+      const action = (icon && ev?.target?.closest?.(".tile-icon, .tile-art") && icon) || onTap;
       if (!doubleTap) return action?.();
       if (s.current.wait) {
         clearTimeout(s.current.wait);

@@ -6,7 +6,7 @@ import SortableList from "../components/SortableList/SortableList.jsx";
 import SizePicker from "../components/SizePicker/SizePicker.jsx";
 import { kindOfTile } from "../components/Tile/size.js";
 import { CONTROLS, canInline, chooseControls, possibleControls, setInline, visibleControls } from "../components/Tile/controls.js";
-import { GESTURES, TOGGLE_TEXT, actionsOf } from "../components/Tile/tapActions.js";
+import { GESTURES, TOGGLE_TEXT, actionsOf, powerDefault } from "../components/Tile/tapActions.js";
 import { COLOR_NAMES, TAB_COLORS } from "../components/Background/Background.jsx";
 import TextField from "../components/controls/TextField/TextField.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
@@ -17,7 +17,7 @@ import Select from "../components/controls/Select/Select.jsx";
 import { NO_REMOTE, remoteOf } from "../hass/appletv.js";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
-import { domainOf, entityName } from "../hass/selectors.js";
+import { domainOf, entityName, mediaCan } from "../hass/selectors.js";
 import { contentOptions } from "../hass/content.js";
 import { entityIcon } from "../icons/index.js";
 import { splitBundle, withOption, tileName, inOrder, tabsFrom, moveTile, removeTile, updateTile } from "../settings/layout.js";
@@ -216,23 +216,26 @@ function RemoteChoice({ hass, tile, e, set }) {
 
 // What happens on tap, icon tap, hold and double tap.
 function TouchPanel({ tile, e, tabs, values, update, set }) {
+  const { hass } = useHass();
   const kind = kindOfTile(tile);
   const actionName = (action) =>
-    ({ toggle: TOGGLE_TEXT[kind], detail: "Bediening openen", ha: "Home Assistant-venster", none: "Niets" })[action] ?? `Naar ${tabs.find((t) => `tab:${t.id}` === action)?.name ?? "tabblad"}`;
-  const choices = [TOGGLE_TEXT[kind] && "toggle", "detail", "ha", ...tabs.map((t) => `tab:${t.id}`), "none"].filter(Boolean);
+    ({ toggle: TOGGLE_TEXT[kind], power: "Aan of uit", detail: "Bediening openen", ha: "Home Assistant-venster", none: "Niets" })[action] ?? `Naar ${tabs.find((t) => `tab:${t.id}` === action)?.name ?? "tabblad"}`;
+  const canPower = kind === "media" && e && mediaCan(e).power; // a media player that can be switched on and off
+  const defaults = powerDefault(hass, e);
+  const choices = [TOGGLE_TEXT[kind] && "toggle", canPower && "power", "detail", "ha", ...tabs.map((t) => `tab:${t.id}`), "none"].filter(Boolean);
   const setAction = (gesture, action) =>
     update(({ actions, ...x }) => {
       const next = withOption(actions ?? {}, gesture, action ?? undefined);
       return Object.keys(next).length ? { ...x, actions: next } : x;
     });
-  const now = actionsOf(tile);
+  const now = actionsOf(tile, defaults);
   return (
     <div className="touch-panel">
       <Section title="Aanraken" note="Bediening openen: het blad met alles wat dit apparaat kan, zoals helderheid en kleur.">
         <ListGroup
           rows={GESTURES.map(([gesture, label]) => {
             const { [gesture]: _removed, ...rest } = tile.actions ?? {};
-            const fallback = actionsOf({ ...tile, actions: rest })[gesture];
+            const fallback = actionsOf({ ...tile, actions: rest }, defaults)[gesture];
             return {
               label,
               value: (
