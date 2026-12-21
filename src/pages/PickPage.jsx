@@ -7,7 +7,8 @@ import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack } from "../hass/navigation.js";
 import { entityName, isVisible } from "../hass/selectors.js";
 import { entityIcon } from "../icons/index.js";
-import { tabsFrom, removeTile, addTile, updateTile, setMember } from "../settings/layout.js";
+import { badgesOf, subtitleOf } from "../settings/header.js";
+import { tabsFrom, removeTile, addTile, updateTile, setMember, setBadges, setSubtitle, newId } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { SettingsScreen, RowIcon, settingsPath } from "./parts.jsx";
 
@@ -98,6 +99,30 @@ export function PickMembers({ tabId, groupId, tileId }) {
   return (
     <SettingsScreen title="Apparaten kiezen" subtitle={tile?.name} backTo={settingsPath(tabId, groupId, tileId)} exists={Boolean(tile?.members)}>
       <EntityList selected={tile?.members?.map((l) => l.entity) ?? []} onPick={(e, on) => setMember(hass, tabId, groupId, tileId, e.entity_id, !on)} />
+    </SettingsScreen>
+  );
+}
+
+// Tick which entities are in the subtitle or the badges of a tab.
+export function PickHeader({ tabId, kind }) {
+  const { hass } = useHass();
+  const { values } = useSettings();
+  const tabs = tabsFrom(values);
+  const tab = tabs.find((t) => t.id === tabId);
+  const badges = kind === "badges";
+  const current = tab ? (badges ? badgesOf(hass, tab, tabs.indexOf(tab), values) : subtitleOf(tab, tabs.indexOf(tab), values)) : [];
+  const chosen = current.filter((x) => badges || x.type === "entity");
+  const save = badges ? setBadges : setSubtitle;
+  return (
+    <SettingsScreen title={badges ? "Badges kiezen" : "Entiteiten kiezen"} subtitle={tab?.name} backTo={settingsPath(tabId, "header")} exists={Boolean(tab)}>
+      {tab && (
+        <EntityList
+          selected={chosen.map((x) => x.entity)}
+          onPick={(e, on) =>
+            save(hass, tabId, on ? current.filter((x) => !(x.entity === e.entity_id && (badges || x.type === "entity"))) : [...current, badges ? { id: newId(), entity: e.entity_id } : { id: newId(), type: "entity", entity: e.entity_id }])
+          }
+        />
+      )}
     </SettingsScreen>
   );
 }

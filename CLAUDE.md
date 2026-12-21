@@ -38,6 +38,13 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   - `content`: tekst onder de naam (`hass/content.js`). `color`: kleur als hij aan is.
   - `actions` {tap, iconTap, hold, doubleTap}: `Tile/tapActions.js`. Lampen/schakelaars: tikken = schakelen; omdraaien kan alleen per tegel (geen algemene instelling meer).
   Nieuwe bediening: geval in `Control.jsx`, naam en voorwaarde in `controls.js`.
+- Onder de titel van elk tabblad staan een ondertitel (één regel: datum, weer, waarde van een entiteit) en badges (pillen: wie er thuis is, of
+  de waarde van een entiteit; tikken opent het detailblad). Per tabblad instelbaar (Instellingen › tabblad › Ondertitel en badges):
+  `tab.subtitle` en `tab.badges`, logica in `settings/header.js`, weergave in `components/TabHeader/`. Niet gekozen (`undefined`) is iets
+  anders dan leeg (`[]`): het eerste tabblad toont dan datum, weer en personen (met de oude instellingen `weather` en `hiddenPeople` uit
+  `store.js` als begin), andere tabbladen niets. Alleen feiten: weer dat `unavailable` of `unknown` is, toont "Weer niet bereikbaar"
+  (nooit weglaten of een oude temperatuur); alleen als HA geen enkele weer-entiteit heeft, staat er niets. Waarde niet bereikbaar =
+  "Niet bereikbaar", onbekende entiteit = "Niet gevonden".
 - Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
 - Weergave (Instellingen › Weergave, geldt voor iedereen): licht/donker/automatisch, achtergrond (standaard een kleur
@@ -143,7 +150,7 @@ Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel
 2. [x] Back-up van de indeling als tekst.
 3. [ ] Proef in een echte Home Assistant (app, Safari, Edge).
 4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: grafiekje in een tegel (de grafiek bestaat nu wel in het detailblad), number/lock/fan-bediening, meerdere
-   voorwaarden, badges.
+   voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
 
 ## Uitrollen naar Home Assistant
 Push naar `main` → GitHub Actions test en bouwt → tak `ha` (alleen gebouwde bestanden) → GitHub-webhook naar HA

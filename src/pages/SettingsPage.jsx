@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
-import { ArrowCounterClockwise, CaretRight, ClipboardText, CloudSun, Gear, House, Info, PaintBrush, Plus, User, UserCircle, Users } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CaretRight, ClipboardText, Gear, House, Info, PaintBrush, Plus, UserCircle, Users } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
 import Switch from "../components/controls/Switch/Switch.jsx";
-import Select from "../components/controls/Select/Select.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { navigateTo, useNavigate } from "../hass/navigation.js";
-import { entitiesIn, entityName } from "../hass/selectors.js";
 import { iconById } from "../icons/index.js";
-import { save, resetSettings, useSettings } from "../settings/store.js";
+import { resetSettings, useSettings } from "../settings/store.js";
 import { addTab, tabsFrom, setTabOrder } from "../settings/layout.js";
 import { isDefaultPanel, setDefaultPanel } from "../settings/defaultPanel.js";
 import { DangerButton, SettingsScreen, RowIcon, settingsPath } from "./parts.jsx";
@@ -74,7 +72,6 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const { values } = useSettings();
   const tabs = tabsFrom(values);
-  const people = entitiesIn(hass, "person");
   return (
     <SettingsScreen title="Instellingen" subtitle="Geldt voor iedereen in huis" backTo="/">
       <Section title="Tabbladen" note="Tik om de inhoud aan te passen. Sleep aan het greepje voor de volgorde. Het bovenste tabblad is het startscherm.">
@@ -98,35 +95,6 @@ export default function SettingsPage() {
           { icon: PaintBrush, tone: "indigo", label: "Weergave", value: "Achtergrond, tabbalk", onClick: () => navigate(settingsPath("appearance")) },
           { icon: ClipboardText, tone: "gray", label: "Back-up", value: "Bewaren, terugzetten", onClick: () => navigate(settingsPath("backup")) },
         ]} />
-      </Section>
-
-      <Section title="Begroeting" note="Wat er bovenaan het startscherm staat.">
-        <ListGroup
-          rows={[
-            {
-              icon: CloudSun, tone: "blue", label: "Weer",
-              value: (
-                <Select label="Weer" value={values.weather} onChange={(v) => save(hass, (w) => ({ ...w, weather: v }))}
-                  options={[{ value: null, label: "Automatisch" }, ...entitiesIn(hass, "weather").map((e) => ({ value: e.entity_id, label: entityName(e) }))]} />
-              ),
-            },
-            ...people.map((p) => ({
-              icon: User, tone: "orange", label: entityName(p),
-              value: (
-                <Switch
-                  checked={!values.hiddenPeople.includes(p.entity_id)}
-                  label={`${entityName(p)} tonen`}
-                  onChange={(on) =>
-                    save(hass, (w) => ({
-                      ...w,
-                      hiddenPeople: on ? w.hiddenPeople.filter((x) => x !== p.entity_id) : [...w.hiddenPeople, p.entity_id],
-                    }))
-                  }
-                />
-              ),
-            })),
-          ]}
-        />
       </Section>
 
       <DefaultPanel />

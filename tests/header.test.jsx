@@ -1,0 +1,77 @@
+// Subtitle and badges under the title of a tab: defaults, cleaning up stored values, and the hard rule (only facts).
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { badgesOf, subtitleOf } from "../src/settings/header.js";
+import { sanitize } from "../src/settings/store.js";
+import { HassProvider } from "../src/hass/HassContext.jsx";
+import { Badges, Subtitle } from "../src/components/TabHeader/TabHeader.jsx";
+
+const make = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
+const house = (...list) => ({ states: Object.fromEntries(list.map((e) => [e.entity_id, e])), callService: () => Promise.resolve() });
+const values = { weather: null, hiddenPeople: [] };
+const html = (hass, node) => renderToStaticMarkup(<HassProvider value={{ hass }}>{node}</HassProvider>);
+
+describe("defaults until you choose", () => {
+  const hass = house(make("person.a", "home"), make("person.b", "not_home"));
+  it("the start screen shows date, weather and the people", () => {
+    expect(subtitleOf({}, 0, values).map((x) => x.type)).toEqual(["date", "weather"]);
+    expect(badgesOf(hass, {}, 0, values).map((x) => x.entity)).toEqual(["person.a", "person.b"]);
+  });
+  it("keeps the chosen weather entity and the hidden people of before", () => {
+    expect(subtitleOf({}, 0, { ...values, weather: "weather.x" })[1].entity).toBe("weather.x");
+    expect(badgesOf(hass, {}, 0, { ...values, hiddenPeople: ["person.b"] }).map((x) => x.entity)).toEqual(["person.a"]);
+  });
+  it("other tabs start empty", () => {
+    expect(subtitleOf({}, 1, values)).toEqual([]);
+    expect(badgesOf(hass, {}, 1, values)).toEqual([]);
+  });
+  it("an empty choice stays empty (the start screen without any subtitle)", () => {
+    expect(subtitleOf({ subtitle: [] }, 0, values)).toEqual([]);
+    expect(badgesOf(hass, { badges: [] }, 0, values)).toEqual([]);
+  });
+});
+
+describe("stored values are cleaned up", () => {
+  it("drops items that are broken, keeps the rest", () => {
+    const tab = sanitize({
+      tabs: [{ id: "t", name: "T", groups: [], subtitle: [{ id: "a", type: "date" }, { id: "b", type: "entity" }, { type: "weather" }, { id: "c", type: "nope" }, { id: "d", type: "entity", entity: "sensor.x" }], badges: [{ id: "e", entity: "sensor.y" }, { id: "f" }, null] }],
+    }).tabs[0];
+    expect(tab.subtitle.map((x) => x.id)).toEqual(["a", "d"]);
+    expect(tab.badges.map((x) => x.id)).toEqual(["e"]);
+  });
+  it("not chosen is not the same as empty", () => {
+    const tab = sanitize({ tabs: [{ id: "t", name: "T", groups: [] }, { id: "u", name: "U", groups: [], subtitle: [], badges: [] }] }).tabs;
+    expect(tab[0].subtitle).toBeUndefined();
+    expect(tab[1].subtitle).toEqual([]);
+  });
+});
+
+describe("only facts", () => {
+  const tab = { subtitle: [{ id: "w", type: "weather" }, { id: "s", type: "entity", entity: "sensor.t" }, { id: "m", type: "entity", entity: "sensor.weg" }] };
+  it("an unreachable weather entity says so instead of disappearing or showing numbers", () => {
+    const out = html(house(make("weather.h", "unavailable", { temperature: 12 }), make("sensor.t", "unavailable")), <Subtitle tab={tab} index={1} />);
+    expect(out).toContain("Weer niet bereikbaar");
+    expect(out).not.toContain("12°");
+  });
+  it("unknown weather also says so", () => {
+    expect(html(house(make("weather.h", "unknown")), <Subtitle tab={tab} index={1} />)).toContain("Weer niet bereikbaar");
+  });
+  it("weather without a temperature shows no dash degrees", () => {
+    const out = html(house(make("weather.h", "sunny")), <Subtitle tab={{ subtitle: [{ id: "w", type: "weather" }] }} index={1} />);
+    expect(out).toContain("Zonnig");
+    expect(out).not.toContain("–°");
+  });
+  it("no weather entity in Home Assistant: nothing, no made-up weather", () => {
+    expect(html(house(), <Subtitle tab={{ subtitle: [{ id: "w", type: "weather" }] }} index={1} />)).not.toContain("Weer");
+  });
+  it("an unreachable sensor shows Niet bereikbaar, a missing one Niet gevonden", () => {
+    const out = html(house(make("sensor.t", "unavailable")), <Subtitle tab={tab} index={1} />);
+    expect(out).toContain("Niet bereikbaar");
+    expect(out).toContain("Niet gevonden");
+  });
+  it("a badge of an unreachable device says so and cannot be opened when it does not exist", () => {
+    const out = html(house(make("sensor.t", "unavailable")), <Badges tab={{ badges: [{ id: "a", entity: "sensor.t" }, { id: "b", entity: "sensor.weg" }] }} index={1} />);
+    expect(out).toContain("Niet bereikbaar");
+    expect(out).toMatch(/disabled=""[^>]*>.*Niet gevonden/s);
+  });
+});
