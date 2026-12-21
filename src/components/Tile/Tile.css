@@ -69,6 +69,8 @@
 .tile-below > .thermostat-target { padding: 0 4px; display: grid; align-items: center; }
 .tile-below > .swatches { padding: 12px 3px; }
 .tile.is-narrow .tile-below > * { flex-basis: 40px; }
+/* In a tile the bar takes the whole gesture: with pan-y iOS can still take over the touch for scrolling after a few px (the drag then stops at ~3%). */
+.tile .level { touch-action: none; }
 .tile-slider { --fill: var(--color); --on-fill: #fff; }
 .tile .level.brightness-bar { --fill: var(--light, var(--color)); --on-fill: var(--on-light, #3a2600); }
 
