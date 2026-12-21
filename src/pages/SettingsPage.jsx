@@ -95,7 +95,7 @@ export default function SettingsPage() {
 
       <Section>
         <ListGroup rows={[
-          { icon: PaintBrush, tone: "indigo", label: "Weergave", value: "Achtergrond, tikken", onClick: () => navigate(settingsPath("appearance")) },
+          { icon: PaintBrush, tone: "indigo", label: "Weergave", value: "Achtergrond, tabbalk", onClick: () => navigate(settingsPath("appearance")) },
           { icon: ClipboardText, tone: "gray", label: "Back-up", value: "Bewaren, terugzetten", onClick: () => navigate(settingsPath("backup")) },
         ]} />
       </Section>
