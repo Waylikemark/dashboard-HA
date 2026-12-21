@@ -1,6 +1,6 @@
 // Views: separate layouts (tabs, tiles, appearance) in the same storage. Everyone sees the first view,
 // unless an administrator assigned them another one (for example the wall tablet's own Home Assistant user).
-import { allSettings, saveAll } from "./store.js";
+import { allSettings, saveAll, setPreview } from "./store.js";
 import { newId } from "./layout.js";
 
 export const viewsOf = () => allSettings().views;
@@ -38,11 +38,14 @@ export const removeView = (hass, id) =>
   saveAll(hass, (all) => (all.views.length > 1 ? { ...all, views: all.views.filter((v) => v.id !== id) } : all));
 
 // viewId = the first view: nothing to assign, that is what everyone sees without a choice.
-export const assignView = (hass, userId, viewId) =>
-  saveAll(hass, (all) => {
+// Choosing a view for yourself ends a preview: you now see what you chose.
+export const assignView = (hass, userId, viewId) => {
+  if (userId === hass.user?.id) setPreview(null);
+  return saveAll(hass, (all) => {
     const { [userId]: _removed, ...rest } = all.assign;
     return { ...all, assign: viewId === all.views[0].id ? rest : { ...rest, [userId]: viewId } };
   });
+};
 
 // The people (accounts) of Home Assistant, for the assignment. Only administrators may ask; anything else gives null.
 export async function loadUsers(hass) {

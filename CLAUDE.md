@@ -63,7 +63,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   dan staat er een melding). Zo kiest een tablet met een eigen account zijn weergave zonder dat er iets op de tablet ingesteld hoeft te worden, ook niet
   als dat account geen beheerder is. `useSettings().values` is altijd de weergave die getoond wordt (`pickViewId`), dus de rest van de app merkt er niets
   van; `save()` wijzigt alleen die weergave, `saveAll()` alles. Een beheerder kan een andere weergave bekijken om hem aan te passen (`setPreview`, alleen
-  in het geheugen: na opnieuw openen zie je weer je eigen weergave). Nieuwe weergave = kopie van de getoonde; verwijderen kan zolang er één overblijft;
+  in het geheugen: na opnieuw openen zie je weer je eigen weergave; zelf een weergave kiezen in "Wie ziet welke weergave" beëindigt het voorbeeld, en het kader bovenaan noemt beide weergaves bij naam). Nieuwe weergave = kopie van de getoonde; verwijderen kan zolang er één overblijft;
   "Startindeling herstellen" maakt alleen de getoonde weergave leeg. Voor het eerste scherm wordt de laatst bekende weergave op het apparaat onthouden
   (`calm-dashboard-settings`, tot het account bekend is). Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
   Niet getest: een echte HA met een tablet-account (de demo bootst het na: `?tablet` is het account zonder beheerrechten); het account moet in `hass.user.id` staan.

@@ -9,6 +9,7 @@ import { navigateTo, useNavigate } from "../hass/navigation.js";
 import { iconById } from "../icons/index.js";
 import { resetSettings, setPreview, useSettings } from "../settings/store.js";
 import { addTab, tabsFrom, setTabOrder } from "../settings/layout.js";
+import { assignedTo } from "../settings/views.js";
 import { isDefaultPanel, setDefaultPanel } from "../settings/defaultPanel.js";
 import { DangerButton, SettingsScreen, RowIcon, settingsPath } from "./parts.jsx";
 
@@ -73,11 +74,12 @@ export default function SettingsPage() {
   const { values, all, preview } = useSettings();
   const tabs = tabsFrom(values);
   const several = all.views.length > 1;
+  const own = all.views.find((v) => v.id === assignedTo(all, hass.user?.id));
   return (
     <SettingsScreen title="Instellingen" subtitle={several ? `Weergave: ${values.name}` : "Geldt voor iedereen in huis"} backTo="/">
-      {preview && (
-        <Section note="Je bekijkt een andere weergave dan die van jezelf, om hem aan te passen.">
-          <ListGroup rows={[{ icon: Browsers, tone: "orange", label: "Terug naar mijn weergave", onClick: () => setPreview(null) }]} />
+      {preview && own && own.id !== values.id && (
+        <Section note={`Je bekijkt nu ${values.name}, om hem aan te passen. Jouw eigen weergave is ${own.name}.`}>
+          <ListGroup rows={[{ icon: Browsers, tone: "orange", label: `Terug naar ${own.name}`, value: "Jouw weergave", onClick: () => setPreview(null) }]} />
         </Section>
       )}
       <Section title="Tabbladen" note="Tik om de inhoud aan te passen. Sleep aan het greepje voor de volgorde. Het bovenste tabblad is het startscherm.">
