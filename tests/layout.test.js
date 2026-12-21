@@ -105,19 +105,20 @@ describe("controls in a tile", () => {
   });
   it("a lamp control can sit inline, beside the text, on one full-width row", () => {
     const inline = setInline(lamp, colorLamp, true);
-    expect(inline).toMatchObject({ columns: 12, rows: 1, inline: true, controls: ["brightness"] });
+    expect(inline).toMatchObject({ columns: 12, rows: 1, controls: ["brightness"] });
     expect(controlLayout(inline, colorLamp)).toEqual({ beside: "brightness", below: [] });
-    // Without "inline" a one-row lamp has nothing beside the text.
-    expect(controlLayout({ ...lamp, columns: 12 }, colorLamp).beside).toBe(null);
+    // Any one-row lamp of full width puts its first control beside the text; narrower does not.
+    expect(controlLayout({ ...lamp, columns: 12 }, colorLamp).beside).toBe("brightness");
+    expect(controlLayout({ ...lamp, columns: 6 }, colorLamp).beside).toBe(null);
     // Another control replaces it; two controls cannot stay inline.
-    expect(chooseControls(inline, colorLamp, ["colorTemp"])).toMatchObject({ inline: true, controls: ["colorTemp"], rows: 1 });
+    expect(chooseControls(inline, colorLamp, ["colorTemp"])).toMatchObject({ controls: ["colorTemp"], rows: 1 });
     const two = chooseControls(inline, colorLamp, ["brightness", "colorTemp"]);
-    expect(two.inline).toBeUndefined();
+    expect(controlLayout(two, colorLamp).beside).toBe(null);
     expect(two.rows).toBe(3);
   });
   it("back to below gives the control its own row", () => {
     const back = setInline(setInline(lamp, colorLamp, true), colorLamp, false);
-    expect(back.inline).toBeUndefined();
+    expect(controlLayout(back, colorLamp).beside).toBe(null);
     expect(visibleControls(back, colorLamp)).toEqual(["brightness"]);
     expect(back.rows).toBe(2);
   });

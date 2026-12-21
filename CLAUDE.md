@@ -75,10 +75,10 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   "Nog geen gegevens". De bubbel verdwijnt bij loslaten. `.scrub` staat in `OWN_GESTURE` (het blad gaat er niet door slepen) en heeft
   `touch-action: pan-y`: verticaal vegen scrolt het blad en verbergt de bubbel.
 - Dimmen in een tegel: een gewone schuif (`BrightnessBar` in `controls/Color/`, dik iOS-vlak, direct slepen, verticaal vegen scrolt gewoon).
-  Per tegel kies je de plaats van de bediening, zoals in HA: **Onderkant** (eigen rij, de tegel groeit mee) of **Inline** (`tile.inline`,
-  één bediening naast de naam; dwingt volle breedte en 1 rij af, `setInline` in `Tile/controls.js`; alleen bij lampen). De kaart zelf is
-  geen dimmer meer (`DimSurface` is bewust verwijderd: werkte slecht op touch). Wijzig je de breedte of hoogte zelf, of zet je een tweede
-  bediening aan, dan vervalt `inline` (`chooseControls`).
+  Per tegel kies je de plaats van de bediening, zoals in HA: **Onderkant** (eigen rij, de tegel groeit mee) of **Inline** (één
+  bediening naast de naam: elke lamp op volle breedte en 1 rij doet dat vanzelf, net als de knoppen van een rolluik; `setInline` in
+  `Tile/controls.js` zet breedte en hoogte daarvoor; alleen de keuze zelf bestaat alleen bij lampen). Er is geen aparte `inline`-instelling. De kaart zelf is
+  geen dimmer meer (`DimSurface` is bewust verwijderd: werkte slecht op touch). Smaller dan volle breedte of hoger dan 1 rij: de bediening staat onder de naam.
 - Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
 - Tabbalk (`components/TabBar/`): de lens (actieve tabblad) is vast te pakken en te slepen, zoals in iOS. De lens volgt je vinger, het
   tabblad eronder kleurt mee, en bij loslaten glijdt hij naar het dichtstbijzijnde tabblad en wordt dat gekozen. Rekenwerk staat in
