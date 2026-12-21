@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { allSettings, pickViewId, resetSettings, sanitizeAll, save, saveAll, setPreview, settings } from "../src/settings/store.js";
+import { allSettings, pickViewId, resetSettings, sanitizeAll, save, saveAll, setPreview, setUserId, settings } from "../src/settings/store.js";
 import { addView, assignView, assignedTo, loadUsers, removeView, renameView } from "../src/settings/views.js";
 import { exportSettings, importSettings } from "../src/settings/backup.js";
 import { DEMO_TABS } from "../src/dev/demoLayout.js";
@@ -9,6 +9,7 @@ const hass = { states: {}, callWS: async (m) => (m.type === "frontend/set_system
 const names = () => allSettings().views.map((v) => v.name);
 
 beforeEach(async () => {
+  setUserId(null);
   setPreview(null);
   await saveAll(hass, () => ({ views: [] })); // one empty default view
   await save(hass, () => ({ tabs: structuredClone(DEMO_TABS) }));
@@ -139,5 +140,26 @@ describe("back-up with views", () => {
   });
   it("refuses text without a layout", async () => {
     for (const text of ['{"views":[]}', '{"views":[{"id":"a","name":"A"}]}', "[]"]) expect(await importSettings(hass, text)).toBe(false);
+  });
+});
+
+describe("previewing another view", () => {
+  const me = { ...hass, user: { id: "me" } };
+  beforeEach(() => setUserId("me"));
+  it("ends when you choose a view for yourself, but not when you choose one for someone else", async () => {
+    const id = addView(me, "standard");
+    await assignView(me, "me", id);
+    setPreview("standard");
+    expect(settings().id).toBe("standard");
+    await assignView(me, "other", id);
+    expect(settings().id).toBe("standard"); // someone else's choice does not change what you look at
+    await assignView(me, "me", "standard");
+    expect(settings().id).toBe("standard");
+    setPreview(id);
+    await assignView(me, "me", id);
+    expect(settings().id).toBe(id);
+    setPreview("standard");
+    await assignView(me, "me", id);
+    expect(settings().id).toBe(id); // the preview is gone, you see your own choice
   });
 });

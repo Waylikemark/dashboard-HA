@@ -122,6 +122,9 @@ export const useSettings = () => useSyncExternalStore(subscribe, () => state, ()
 // Look at another view for now (to edit it); a new session shows your own view again. null = back to your own.
 export const setPreview = (id) => patch({ preview: id });
 
+// Who is looking (the id of the Home Assistant account): decides which view is shown.
+export const setUserId = (userId) => userId !== state.userId && patch({ userId });
+
 const isTooOld = (err) => err?.code === "unknown_command";
 
 // Once at the top of the app: listens for changes in Home Assistant,
@@ -130,7 +133,7 @@ export function useSettingsSync(hass) {
   const connection = hass?.connection;
   const userId = hass?.user?.id ?? null;
   useEffect(() => {
-    if (userId !== state.userId) patch({ userId });
+    setUserId(userId);
   }, [userId]);
   useEffect(() => {
     if (!connection) return;

@@ -51,13 +51,13 @@ function Assignments() {
 export default function SettingsViewsPage() {
   const { hass } = useHass();
   const navigate = useNavigate();
-  const { all, viewId, preview } = useSettings();
+  const { all, viewId, preview, values } = useSettings();
   const own = all.views.find((v) => v.id === assignedTo(all, hass.user?.id));
   return (
     <SettingsScreen title="Weergaven" subtitle="Een eigen indeling per scherm" backTo="/settings">
-      {preview && (
-        <Section note="Je bekijkt nu een andere weergave dan die van jezelf, om hem aan te passen. Na opnieuw openen zie je weer je eigen weergave.">
-          <ListGroup rows={[{ icon: Eye, tone: "orange", label: "Terug naar mijn weergave", value: own?.name, onClick: () => setPreview(null) }]} />
+      {preview && own && own.id !== viewId && (
+        <Section note={`Je bekijkt nu ${values.name}, om hem aan te passen. Jouw eigen weergave is ${own.name}: die zie je weer na opnieuw openen, of met deze knop.`}>
+          <ListGroup rows={[{ icon: Eye, tone: "orange", label: `Terug naar ${own.name}`, value: "Jouw weergave", onClick: () => setPreview(null) }]} />
         </Section>
       )}
       <Section title="Weergaven" note="Elke weergave heeft eigen tabbladen, tegels en uiterlijk. Tik om te bekijken, te hernoemen of te kopiëren.">
