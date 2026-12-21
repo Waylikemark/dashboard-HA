@@ -3,6 +3,9 @@ import { ArrowDown, ArrowUp, ArrowsVertical, Check, Palette, Power, SpeakerHigh,
 import Glass from "../Glass/Glass.jsx";
 import GlassButton from "../GlassButton/GlassButton.jsx";
 import LevelSlider from "../controls/LevelSlider/LevelSlider.jsx";
+import AwningSlider from "../controls/AwningSlider/AwningSlider.jsx";
+import { coverKindOf } from "../../hass/covers.js";
+import { coverArrows } from "../Tile/Control.jsx";
 import KelvinSlider from "../controls/KelvinSlider/KelvinSlider.jsx";
 import ThermostatDial from "../controls/ThermostatDial/ThermostatDial.jsx";
 import Segmented from "../controls/Segmented/Segmented.jsx";
@@ -250,7 +253,7 @@ function Sheet({ tile, close }) {
 
   if (!e) return null;
   const label = tile.name || entityName(e);
-  const Icon = entityIcon(e.entity_id, e, tile.icon, label);
+  const Icon = entityIcon(e.entity_id, e, tile.icon, label, tile.coverType);
   const place = hass.user?.is_admin && placeOf(tile.id);
   const changed = e.last_changed && momentText(e.last_changed, now);
   return (
@@ -298,7 +301,7 @@ function Sheet({ tile, close }) {
         </div>
         <div className="detail-scroll" ref={scroller}>
           <div className="detail-primary" ref={primary}>
-            {!isUnavailable(e) && <DetailControls e={e} label={label} icon={Icon} color={tile.color} />}
+            {!isUnavailable(e) && <DetailControls e={e} label={label} icon={Icon} color={tile.color} coverType={tile.coverType} />}
           </div>
           <Info e={e} mode={mode} />
           <footer>
@@ -327,7 +330,7 @@ function Sheet({ tile, close }) {
 
 const withIcon = (Icon) => () => <span className="slider-content"><Icon size={34} weight="fill" /></span>;
 
-function DetailControls({ e, label, icon, color }) {
+function DetailControls({ e, label, icon, color, coverType }) {
   const { hass } = useHass();
   const kind = kindOf(e.entity_id);
   if (kind === "toggle") {
@@ -371,12 +374,17 @@ function DetailControls({ e, label, icon, color }) {
   }
   if (kind === "cover") {
     const can = coverCan(e);
+    const coverKind = coverKindOf(e, coverType);
+    const arrows = coverArrows(coverKind);
     const button = (allowed, text, Icon, command) => allowed && (
       <button type="button" onClick={() => moveCover(hass, e, command)}><Icon size={20} weight="bold" /> {text}</button>
     );
     return (
       <>
-        {can.position && e.attributes.current_position != null && (
+        {can.position && e.attributes.current_position != null && coverKind === "awning" && (
+          <div className="detail-control"><AwningSlider e={e} /></div>
+        )}
+        {can.position && e.attributes.current_position != null && coverKind !== "awning" && (
           <div className="detail-control">
             <LevelSlider
               className="tall" orientation="vertical" label="Positie" value={e.attributes.current_position} requested={e._requested?.position}
@@ -385,9 +393,9 @@ function DetailControls({ e, label, icon, color }) {
           </div>
         )}
         <div className="detail-buttons">
-          {button(can.open, "Open", ArrowUp, "open")}
+          {button(can.open, "Open", arrows.open, "open")}
           {button(can.stop, "Stop", Stop, "stop")}
-          {button(can.close, "Dicht", ArrowDown, "close")}
+          {button(can.close, "Dicht", arrows.close, "close")}
         </div>
       </>
     );

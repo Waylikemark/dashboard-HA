@@ -34,7 +34,7 @@ const LIST = [
   e("cover.demo_woonkamer_1", "open", { friendly_name: "Rolluik 1", current_position: 100, ...COVER }, W),
   e("cover.demo_woonkamer_2", "open", { friendly_name: "Rolluik 2", current_position: 100, ...COVER }, W),
   e("cover.demo_woonkamer_3", "open", { friendly_name: "Rolluik 3", current_position: 100, ...COVER }, W),
-  e("cover.demo_zonwering", "closed", { friendly_name: "Zonwering", current_position: 0, ...COVER }, W),
+  e("cover.demo_zonwering", "open", { friendly_name: "Luifel", device_class: "awning", current_position: 60, ...COVER }, W),
   e("input_boolean.demo_rolluik_auto", "on", { friendly_name: "Rolluiken automatisch" }, W),
   e("media_player.demo_woonkamer", "playing", { friendly_name: "Woonkamer", media_title: "Strawberry Swing", media_artist: "Coldplay", volume_level: 0.35, supported_features: 4 | 32 | 1 | 16384 }, W),
   // Aquarium

@@ -45,7 +45,7 @@ export const DEMO_TABS = [
         id: "covers", name: "Rolluiken",
         tiles: [
           { id: "windows", name: "Ramen", members: [t("cover.demo_woonkamer_1"), t("cover.demo_woonkamer_2"), t("cover.demo_woonkamer_3")] },
-          t("cover.demo_zonwering", "Zonwering"),
+          t("cover.demo_zonwering", "Luifel"),
           t("input_boolean.demo_rolluik_auto", "Automatisch", { columns: 12, icon: "clock" }),
         ],
       },

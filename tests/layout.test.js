@@ -66,9 +66,9 @@ describe("changing the layout", () => {
     const id = I.addBundle(hass, "living-room", "covers");
     I.setMember(hass, "living-room", "covers", id, "cover.demo_zonwering", true);
     expect(g().some((x) => x.entity === "cover.demo_zonwering")).toBe(false);
-    expect(g().at(-1).members).toMatchObject([{ entity: "cover.demo_zonwering", name: "Zonwering" }]);
+    expect(g().at(-1).members).toMatchObject([{ entity: "cover.demo_zonwering", name: "Luifel" }]);
     I.splitBundle(hass, "living-room", "covers", id);
-    expect(g().at(-1)).toMatchObject({ entity: "cover.demo_zonwering", name: "Zonwering" });
+    expect(g().at(-1)).toMatchObject({ entity: "cover.demo_zonwering", name: "Luifel" });
   });
   it("size: default per kind, nonsense falls back", () => {
     expect(sizeOf({ entity: "light.a" })).toEqual({ columns: 6, rows: 1 });
@@ -160,5 +160,18 @@ describe("backup", () => {
     const before = settings();
     for (const text of ["", "hello", "{}", "null", "[]", '{"tabs":[]}', '{"tabs":"x"}']) expect(await importSettings(hass, text)).toBe(false);
     expect(settings()).toBe(before);
+  });
+});
+
+describe("cover kinds", () => {
+  it("follow the device class, and your own choice goes first", async () => {
+    const { coverKindOf } = await import("../src/hass/covers.js");
+    const cover = (device_class) => ({ attributes: { device_class } });
+    expect(coverKindOf(cover("awning"))).toBe("awning");
+    expect(coverKindOf(cover("garage"))).toBe("garage");
+    expect(coverKindOf(cover("blind"))).toBe("shutter");
+    expect(coverKindOf(cover(undefined))).toBe("shutter");
+    expect(coverKindOf(cover("awning"), "curtain")).toBe("curtain");
+    expect(coverKindOf(cover("awning"), "nonsense")).toBe("awning");
   });
 });

@@ -79,6 +79,10 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   één bediening naast de naam; dwingt volle breedte en 1 rij af, `setInline` in `Tile/controls.js`; alleen bij lampen). De kaart zelf is
   geen dimmer meer (`DimSurface` is bewust verwijderd: werkte slecht op touch). Wijzig je de breedte of hoogte zelf, of zet je een tweede
   bediening aan, dan vervalt `inline` (`chooseControls`).
+- Soorten cover (`hass/covers.js`): rolluik, luifel, gordijn, garagedeur, poort, deur, raam. Automatisch uit `device_class`, per tegel te
+  kiezen (`tile.coverType`, Instellingen › tegel › Uiterlijk › Soort). Eigen icoon per soort (`icons/covers.jsx`). Luifel: pijlen zijwaarts
+  (uit/in) en in het detailblad een zijaanzicht dat uit de gevel rolt (`controls/AwningSlider/`, slepen kiest de stand). Zoals in HA:
+  100% = open = uitgerold; de tekst Open/Dicht blijft. Geen omkeeroptie: komt een luifel omgekeerd, voeg die dan toe voor tekening en schuif.
 - Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
 - Tabbalk (`components/TabBar/`): de lens (actieve tabblad) is vast te pakken en te slepen, zoals in iOS. De lens volgt je vinger, het
   tabblad eronder kleurt mee, en bij loslaten glijdt hij naar het dichtstbijzijnde tabblad en wordt dat gekozen. Rekenwerk staat in
