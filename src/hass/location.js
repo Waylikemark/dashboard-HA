@@ -26,6 +26,25 @@ export function project({ latitude, longitude }, zoom) {
   return { x: ((longitude + 180) / 360) * world, y: ((1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2) * world };
 }
 
+export function unproject({ x, y }, zoom) {
+  const world = TILE * 2 ** zoom;
+  const longitude = (((x / world) % 1) + 1) % 1 * 360 - 180;
+  const latitude = (Math.atan(Math.sinh(Math.PI * (1 - (2 * Math.max(0, Math.min(world, y))) / world))) * 180) / Math.PI;
+  return { latitude, longitude };
+}
+
+// The new middle of the map after dragging it by dx, dy (pixels on the screen; scale = how much the map is enlarged while pinching).
+export function drag(center, zoom, scale, dx, dy) {
+  const c = project(center, zoom);
+  return unproject({ x: c.x - dx / scale, y: c.y - dy / scale }, zoom);
+}
+
+// The new middle after enlarging from one scale to another around a point (from the middle of the map), so that point stays put.
+export function zoomAround(center, zoom, from, to, x, y) {
+  const c = project(center, zoom);
+  return unproject({ x: c.x + x / from - x / to, y: c.y + y / from - y / to }, zoom);
+}
+
 // The tiles that cover a map of width × height around a place. left and top are measured from the middle of the map.
 export function tilesAround(place, zoom, width, height) {
   const c = project(place, zoom);
