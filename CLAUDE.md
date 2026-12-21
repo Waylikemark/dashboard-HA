@@ -150,7 +150,7 @@ Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel
 2. [x] Back-up van de indeling als tekst.
 3. [ ] Proef in een echte Home Assistant (app, Safari, Edge).
 4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: grafiekje in een tegel (de grafiek bestaat nu wel in het detailblad), number/lock/fan-bediening, meerdere
-   voorwaarden, badges.
+   voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
 
 ## Uitrollen naar Home Assistant
 Push naar `main` → GitHub Actions test en bouwt → tak `ha` (alleen gebouwde bestanden) → GitHub-webhook naar HA
