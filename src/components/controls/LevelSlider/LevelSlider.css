@@ -49,6 +49,7 @@
   clip-path: inset(0 calc((1 - var(--pct)) * 100%) 0 0);
 }
 .level-vertical .level-layer-on { clip-path: inset(calc((1 - var(--pct)) * 100%) 0 0 0); }
+.level-vertical.is-inverted .level-layer-on { clip-path: inset(0 0 calc((1 - var(--pct)) * 100%) 0); }
 .level:not(.is-dragging) .level-layer-on { transition: clip-path 0.35s cubic-bezier(0.3, 1.2, 0.5, 1); }
 
 /* Where the device has to go, as long as it is not there yet. */
