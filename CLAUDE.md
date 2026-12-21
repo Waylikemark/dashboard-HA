@@ -128,8 +128,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   echt; onderweg-signaal `power`): `off` is uit, élke andere stand (idle, playing, paused, buffering) is aan. Let op: HA meldt `off` ook als
   de Apple TV slaapt maar zijn HomePods nog muziek spelen; wat HA meldt, tonen we. Tekst (`streamerStatus`, alleen voor streamingkastjes, herkend op
   naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source` als HA die meldt: "Aan · Netflix"), "Aan · <titel>"
-  als er iets speelt, "Aan · <titel> · Gepauzeerd". Andere spelers houden de tekst van HA. Tikken op de tegel zet hem aan als hij uit staat
-  (en de speler dat kan), anders afspelen/pauzeren. Verder: Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source`
+  als er iets speelt, "Aan · <titel> · Gepauzeerd". Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
+  "Aan of uit" (`power`, `tapActions.js`); bij een streamingkastje is "Op icoon tikken" standaard "Aan of uit" (`powerDefault`), de rest blijft zoals bij andere
+  spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source`
   (`selectSource`, onderweg-signaal `source`); en als er een `remote.*`-entiteit is: een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`),
   Beginscherm (`home`) en Afspelen/pauzeren via `remote.send_command`. De knoppen staan uit ("Zet hem aan om te bedienen") zolang de speler of de
   remote `off` meldt. De remote is een commando-entiteit: er staat nooit een stand van de Apple TV zelf, een geweigerd commando kleurt de knop
