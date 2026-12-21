@@ -102,6 +102,25 @@ export function playPause(hass, e) {
 export const nextTrack = (hass, e) => call(hass, "media_player", "media_next_track", { entity_id: e.entity_id });
 export const previousTrack = (hass, e) => call(hass, "media_player", "media_previous_track", { entity_id: e.entity_id });
 
+// Streaming box (Apple TV): choose an app, and the buttons of the remote entity.
+export function selectSource(hass, e, source) {
+  const id = e.entity_id;
+  expectState(id, "source", source);
+  return call(hass, "media_player", "select_source", { entity_id: id, source }, () => forget(id, "source"));
+}
+// One remote button. options: { hold, repeat } (hold = seconds).
+export function sendRemote(hass, remoteId, command, { hold, repeat } = {}) {
+  const data = { entity_id: remoteId, command };
+  if (hold) data.hold_secs = hold;
+  if (repeat > 1) data.num_repeats = repeat;
+  return call(hass, "remote", "send_command", data);
+}
+// Really wake up or send to sleep: the on/off of the media player only changes the state in Home Assistant.
+export const wakeUp = (hass, remoteId) => sendRemote(hass, remoteId, "wakeup");
+export const sleepNow = (hass, remoteId) => sendRemote(hass, remoteId, "suspend");
+// Text in the on-screen keyboard (only works while the keyboard is in view on the Apple TV).
+export const typeText = (hass, configEntryId, text) => call(hass, "apple_tv", "set_keyboard_text", { config_entry_id: configEntryId, text });
+
 export function setVolume(hass, e, pct) {
   const id = e.entity_id;
   const p = Math.round(pct);

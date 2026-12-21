@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { settle, withRequested, expectState } from "../src/hass/requested.js";
-import { selectOption, playPause, moveCover, toggle, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume } from "../src/hass/actions.js";
+import { selectOption, playPause, moveCover, toggle, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume, selectSource } from "../src/hass/actions.js";
 import { contentText } from "../src/hass/content.js";
 import { hsColor, kelvin, currentColor, statusText, thermostatNow, momentText } from "../src/hass/selectors.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
@@ -36,6 +36,7 @@ describe("the displayed state is always the real one", () => {
     ["pick list", make("select.a", "Stil", { options: ["Stil", "Sterk"] }), (h, e) => selectOption(h, e, "Sterk"), { mode: "Sterk" }],
     ["music", make("media_player.a", "paused"), (h, e) => playPause(h, e), { playing: true }],
     ["volume", make("media_player.b", "playing", { volume_level: 0.2 }), (h, e) => setVolume(h, e, 50), { volume: 50 }],
+    ["app", make("media_player.c", "playing", { source: "TV", source_list: ["TV", "Netflix"] }), (h, e) => selectSource(h, e, "Netflix"), { source: "Netflix" }],
   ];
   it.each(cases)("%s", (_, e, run, requested) => {
     const h = house(e);

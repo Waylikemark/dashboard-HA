@@ -123,6 +123,17 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   meer ruimte is), hoogstens het halve scherm hoog en daarin scrollen; de gekozen optie staat in beeld. Pijltjes, Home/End, Enter en Escape werken;
   buiten tikken of scrollen sluit. Het menu hangt in `.app` (portal), zodat geen tegel of blad het afknipt. Geen blauwe rand na een klik
   (alleen `:focus-visible` met het toetsenbord). In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
+- Streamingkastje (Apple TV, `hass/appletv.js`, `Detail/RemotePad.jsx`, `MediaControls` in `Detail.jsx`): bij een mediaspeler toont het detailblad
+  alleen wat HA aanbiedt. Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source` (`selectSource`, onderweg-signaal
+  `source`); en als er een `remote.*`-entiteit is: Wakker maken / Slaapstand (`remote.send_command` `wakeup`/`suspend`: de aan/uit van de mediaspeler
+  zelf verandert in HA alleen de status, dus die gebruiken we niet), een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`), Beginscherm (`home`)
+  en Afspelen/pauzeren. De remote is een commando-entiteit: er staat nooit een stand van de Apple TV zelf, een geweigerd commando kleurt de knop
+  kort rood, een onbereikbare remote zet de knoppen uit met "Niet bereikbaar". Remote zoeken: eerst `tile.remote`, anders de `remote.*` van
+  hetzelfde apparaat (`hass.entities[...].device_id`), nooit raden op naam (`tile.remote = "none"`: bewust geen; Instellingen › tegel › Uiterlijk ›
+  Afstandsbediening). Typen (`apple_tv.set_keyboard_text`) staat alleen als er een `binary_sensor` met "keyboard" in de id op hetzelfde apparaat is
+  EN de `config_entry_id` op te halen is (`config/entity_registry/get`, alleen beheerders); het veld is uit zolang het toetsenbord niet in beeld is.
+  Niet op een echte Apple TV getest: de demo (`demo_apple_tv`) bootst het na. Het tekstveld heeft `user-select: text` (de rest van het blad niet),
+  anders werkt typen op iOS niet.
 - Back-up (`settings/backup.js`, Instellingen › Back-up): alle instellingen als tekst bewaren en terugzetten.
 - Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen. Instelschermen (`Page.css`) scrollen nooit zijwaarts (`overflow-x: hidden`): de formaatgreep van een tegel op volle breedte steekt 18 px buiten de tegel en maakte de pagina 2 px te breed.
 - Kleur alleen als iets aan is; actieve alarmen (rook, lekkage…) staan rood bovenaan Thuis.

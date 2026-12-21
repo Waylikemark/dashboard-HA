@@ -22,7 +22,9 @@ import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js
 import {
   HVAC_TEXT, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, thermostatNow, momentText,
 } from "../../hass/selectors.js";
-import { selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
+import RemotePad from "./RemotePad.jsx";
+import { remoteOf, sourcesOf } from "../../hass/appletv.js";
+import { selectSource, selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
 const DetailContext = createContext({ open: () => {} });
 export const useDetail = () => useContext(DetailContext);
@@ -300,7 +302,7 @@ function Sheet({ tile, close }) {
         </div>
         <div className="detail-scroll" ref={scroller}>
           <div className="detail-primary" ref={primary}>
-            {!isUnavailable(e) && <DetailControls e={e} label={label} icon={Icon} color={tile.color} coverType={tile.coverType} />}
+            {!isUnavailable(e) && <DetailControls e={e} label={label} icon={Icon} color={tile.color} coverType={tile.coverType} tile={tile} />}
           </div>
           <Info e={e} mode={mode} />
           <footer>
@@ -329,7 +331,7 @@ function Sheet({ tile, close }) {
 
 const withIcon = (Icon) => () => <span className="slider-content"><Icon size={34} weight="fill" /></span>;
 
-function DetailControls({ e, label, icon, color, coverType }) {
+function DetailControls({ e, label, icon, color, coverType, tile }) {
   const { hass } = useHass();
   const kind = kindOf(e.entity_id);
   if (kind === "toggle") {
@@ -402,16 +404,7 @@ function DetailControls({ e, label, icon, color, coverType }) {
       </>
     );
   }
-  if (kind === "media" && mediaCan(e).volume && e.attributes.volume_level != null) {
-    return (
-      <div className="detail-control">
-        <LevelSlider
-          className="tall" orientation="vertical" label="Volume" value={Math.round(e.attributes.volume_level * 100)} requested={e._requested?.volume}
-          onChange={(p) => setVolume(hass, e, p)} content={withIcon(SpeakerHigh)}
-        />
-      </div>
-    );
-  }
+  if (kind === "media") return <MediaControls e={e} tile={tile} />;
   return null;
 }
 
@@ -451,6 +444,41 @@ function LampControls({ e, label }) {
           </span>
         </label>
       )}
+    </>
+  );
+}
+
+// Media player: volume; for a streaming box also apps, wake/sleep, remote and typing (only what Home Assistant offers).
+function MediaControls({ e, tile }) {
+  const { hass } = useHass();
+  const volume = mediaCan(e).volume && e.attributes.volume_level != null;
+  const sources = sourcesOf(e);
+  const remote = remoteOf(hass, e, tile);
+  if (!volume && !sources.length && !remote) return null;
+  const current = sources.includes(e.attributes.source) ? e.attributes.source : null;
+  return (
+    <>
+      {volume && (
+        <div className="detail-control">
+          <LevelSlider
+            className="tall" orientation="vertical" label="Volume" value={Math.round(e.attributes.volume_level * 100)} requested={e._requested?.volume}
+            onChange={(p) => setVolume(hass, e, p)} content={withIcon(SpeakerHigh)}
+          />
+        </div>
+      )}
+      {sources.length > 0 && (
+        <label className="detail-row">
+          <span>App</span>
+          <span className={e._requested?.source ? "is-pending" : ""}>
+            <Select
+              label="App" value={current} placeholder="Geen app" disabled={e._requested?.source != null}
+              options={[...(current ? [] : [{ value: null, label: "Geen app" }]), ...sources.map((s) => ({ value: s, label: s }))]}
+              onChange={(v) => v && selectSource(hass, e, v)}
+            />
+          </span>
+        </label>
+      )}
+      {remote && <RemotePad e={e} remote={remote} />}
     </>
   );
 }
