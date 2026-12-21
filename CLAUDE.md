@@ -95,6 +95,11 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   scherm, alleen de bovenhoeken rond; op een breed scherm blijft de breedte 480px, gecentreerd. Daartussen volgt alles `--sheet-t`
   (0 = half, 1 = volledig, `progress()` in `detents.js`), dus het blad wordt tijdens het slepen geleidelijk breder. De 20px onder het
   scrollgebied staat bewust buiten `.detail-scroll`, anders schemert de volgende kop door in de halve stand.
+- Persoon: kaart met de locatie bovenaan het detailblad (`Detail/PersonMap.jsx`, rekenwerk in `hass/location.js`), al te zien in de halve stand. Geen kaartbibliotheek: losse
+  plaatjes (tegels) van OpenStreetMap die HA zelf ophaalt en doorgeeft (`/api/map_tiles/raster`, met een tijdelijke code uit `map_tiles/access_token`), dus de telefoon vraagt de locatie nooit bij een
+  kaartdienst op. Aanwezig in HA 2026.9 en later (ouder niet nagekeken), geen gedocumenteerde interface: ontbreekt hij, dan staat er "Kaart niet beschikbaar". Locatie = laatst gemelde coördinaten,
+  anders de zone waarin de persoon is (`in_zones`), anders "Locatie niet bekend". Blauwe cirkel = onnauwkeurigheid van de gps. Zoomen met + en −; schuiven kan bewust niet, want slepen is voor het blad.
+  Donker = de lichte kaart omgekeerd met een CSS-filter. "© OpenStreetMap" is verplicht. Demo: getekende nepkaart, `?nomap` = HA zonder kaartdienst. Niet getest in een echte HA.
 - Info in het detailblad (`Detail/Info.jsx`, gegevens in `Detail/history.js`) hangt van de entiteit af. `historyKind`: cijfers
   (eenheid of `state_class`) krijgen een grafiek met laagste/gemiddeld/hoogste, al het andere een kleurenbalk zoals de geschiedenis
   van HA met per stand het percentage van de tijd (zo toont een Uptime Kuma-sensor ook zijn beschikbaarheid). Scripts, scènes en
@@ -218,4 +223,4 @@ Het seintje komt bewust niet uit een Actions-stap: die servers worden door Cloud
 Wijzigt `ha/`, dan moeten die bestanden in HA opnieuw met de hand gekopieerd worden.
 
 Draaien: `npm run dev` (demohuis, of je eigen huis uit `local/mockHome.js`; `?demo` = altijd demohuis, `?error` = HA weigert alles,
-`?alarm`, `?fast`, `?guest`, `?tablet`, `?old` = HA zonder opslag), `npm test`, `npm run build`.
+`?alarm`, `?fast`, `?guest`, `?tablet`, `?nomap`, `?old` = HA zonder opslag), `npm test`, `npm run build`.

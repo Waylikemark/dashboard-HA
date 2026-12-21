@@ -1,0 +1,18 @@
+/* Map in the detail sheet of a person. The place is always in the middle; everything is positioned from there. */
+.person-map { position: relative; width: 100%; height: 220px; overflow: hidden; border-radius: 22px; background: var(--tall-track); isolation: isolate; }
+.person-map-tiles { position: absolute; inset: 0; }
+.person-map-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; opacity: 0; transition: opacity 0.2s ease; }
+.person-map-tiles img.is-loaded { opacity: 1; }
+/* There is only a light map: turn it around for dark, keeping water blue and parks green. */
+:host([data-mode="dark"]) .person-map-tiles { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.88); }
+.person-map-circle, .person-map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; box-sizing: border-box; }
+.person-map-circle { background: color-mix(in srgb, var(--blue) 18%, transparent); border: 1px solid color-mix(in srgb, var(--blue) 45%, transparent); }
+.person-map-pin { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border: 3px solid #fff; background: var(--blue); color: #fff; font-size: 18px; font-weight: 700; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
+.person-map-pin img { width: 100%; height: 100%; object-fit: cover; }
+.person-map-zoom { position: absolute; right: 10px; top: 10px; display: grid; border-radius: 14px; overflow: hidden; background: var(--sheet); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.person-map-zoom button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--label); cursor: pointer; }
+.person-map-zoom button:active { background: var(--pressed); }
+.person-map-zoom button:disabled { opacity: 0.35; cursor: default; }
+.person-map-zoom button:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; border-radius: 14px; }
+.person-map-source { position: absolute; right: 8px; bottom: 6px; padding: 2px 7px; border-radius: 8px; background: var(--sheet); color: var(--label-2); font-size: 11px; text-decoration: none; }
+.person-map-empty { margin: 0; padding: 24px 0; text-align: center; color: var(--label-2); }

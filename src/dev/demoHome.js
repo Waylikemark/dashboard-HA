@@ -78,8 +78,8 @@ const LIST = [
   e("sensor.demo_home_assistant_status", "online", { friendly_name: "Home Assistant" }),
   e("sensor.demo_server_status", "up", { friendly_name: "Server", device_class: "enum", options: ["down", "pending", "maintenance", "up"] }),
   e("script.demo_garagepoort", "off", { friendly_name: "Garagepoort" }),
-  e("person.demo_alex", "home", { friendly_name: "Alex" }),
-  e("person.demo_sam", "not_home", { friendly_name: "Sam" }),
+  e("person.demo_alex", "home", { friendly_name: "Alex", latitude: 52.3731, longitude: 4.8926, gps_accuracy: 15 }),
+  e("person.demo_sam", "not_home", { friendly_name: "Sam", latitude: 52.0907, longitude: 5.1214, gps_accuracy: 180 }),
   // Vacuum
   e("vacuum.demo_robotstofzuiger", "docked", { friendly_name: "Robotstofzuiger", supported_features: 8192 | 4 | 8 | 16 }),
   e("sensor.demo_robotstofzuiger_filter_time_left", "92", { friendly_name: "Filter", ...HOURS }),
