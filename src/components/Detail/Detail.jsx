@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ArrowsVertical, Check, Palette, Power, SpeakerHigh,
 import Glass from "../Glass/Glass.jsx";
 import GlassButton from "../GlassButton/GlassButton.jsx";
 import LevelSlider from "../controls/LevelSlider/LevelSlider.jsx";
-import AwningSlider from "../controls/AwningSlider/AwningSlider.jsx";
+import { Awning } from "../../icons/covers.jsx";
 import { coverKindOf } from "../../hass/covers.js";
 import { coverArrows } from "../Tile/Control.jsx";
 import KelvinSlider from "../controls/KelvinSlider/KelvinSlider.jsx";
@@ -328,6 +328,8 @@ function Sheet({ tile, close }) {
   );
 }
 
+// Awning: striped cloth as the fill (LevelSlider.css, .awning), so the icon sits on a round badge.
+const awningBadge = () => <span className="slider-content"><span className="awning-badge"><Awning size={30} /></span></span>;
 const withIcon = (Icon) => () => <span className="slider-content"><Icon size={34} weight="fill" /></span>;
 
 function DetailControls({ e, label, icon, color, coverType }) {
@@ -381,14 +383,11 @@ function DetailControls({ e, label, icon, color, coverType }) {
     );
     return (
       <>
-        {can.position && e.attributes.current_position != null && coverKind === "awning" && (
-          <div className="detail-control"><AwningSlider e={e} /></div>
-        )}
-        {can.position && e.attributes.current_position != null && coverKind !== "awning" && (
+        {can.position && e.attributes.current_position != null && (
           <div className="detail-control">
             <LevelSlider
-              className="tall" orientation="vertical" label="Positie" value={e.attributes.current_position} requested={e._requested?.position}
-              onChange={(p) => setPosition(hass, e, p)} content={withIcon(ArrowsVertical)}
+              className={`tall ${coverKind === "awning" ? "awning" : ""}`} orientation="vertical" label="Positie" value={e.attributes.current_position} requested={e._requested?.position}
+              onChange={(p) => setPosition(hass, e, p)} content={coverKind === "awning" ? awningBadge : withIcon(ArrowsVertical)}
             />
           </div>
         )}
