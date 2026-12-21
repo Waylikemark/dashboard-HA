@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLineLeft, ArrowLineRight, ArrowUp, ArrowsHorizontal, ArrowsVertical, CaretUpDown, House, Pause, Play, Power, Flame, Snowflake, SkipForward, SpeakerHigh, Stop, Sun } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, ArrowsHorizontal, ArrowsInLineHorizontal, ArrowsOutLineHorizontal, ArrowsVertical, CaretUpDown, House, Pause, Play, Power, Flame, Snowflake, SkipForward, SpeakerHigh, Stop, Sun } from "@phosphor-icons/react";
 import LevelSlider from "../controls/LevelSlider/LevelSlider.jsx";
 import KelvinSlider from "../controls/KelvinSlider/KelvinSlider.jsx";
 import Segmented from "../controls/Segmented/Segmented.jsx";
@@ -100,7 +100,7 @@ export function Buttons({ label, buttons, unavailable, pending }) {
 }
 
 // The arrows follow the movement: an awning rolls out and in sideways, the rest goes up and down.
-export const coverArrows = (kind) => (kind === "awning" ? { open: ArrowLineRight, close: ArrowLineLeft } : { open: ArrowUp, close: ArrowDown });
+export const coverArrows = (kind) => (kind === "awning" ? { open: ArrowsOutLineHorizontal, close: ArrowsInLineHorizontal } : { open: ArrowUp, close: ArrowDown });
 export const coverButtons = (can, run, kind) => [
   can.open && ["Open", coverArrows(kind).open, () => run("open")],
   can.stop && ["Stop", Stop, () => run("stop")],
