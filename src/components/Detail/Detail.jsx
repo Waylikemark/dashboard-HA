@@ -378,6 +378,8 @@ function DetailControls({ e, label, icon, color, coverType }) {
     const can = coverCan(e);
     const coverKind = coverKindOf(e, coverType);
     const arrows = coverArrows(coverKind);
+    // Shutters and garage doors close from the top downwards: the surface that hangs from the top is the closed part.
+    const hangs = coverKind === "shutter" || coverKind === "garage";
     const button = (allowed, text, Icon, command) => allowed && (
       <button type="button" onClick={() => moveCover(hass, e, command)}><Icon size={20} weight="bold" /> {text}</button>
     );
@@ -386,8 +388,12 @@ function DetailControls({ e, label, icon, color, coverType }) {
         {can.position && e.attributes.current_position != null && (
           <div className="detail-control">
             <LevelSlider
-              className={`tall ${coverKind === "awning" ? "awning" : ""}`} orientation="vertical" inverted={coverKind === "awning"} label="Positie" value={e.attributes.current_position} requested={e._requested?.position}
-              onChange={(p) => setPosition(hass, e, p)} content={coverKind === "awning" ? awningBadge : withIcon(ArrowsVertical)}
+              className={`tall ${coverKind === "awning" ? "awning" : ""} ${hangs ? "slats" : ""}`} orientation="vertical" inverted={hangs || coverKind === "awning"}
+              label={hangs ? "Gesloten" : "Positie"}
+              value={hangs ? 100 - e.attributes.current_position : e.attributes.current_position}
+              requested={e._requested?.position == null ? undefined : hangs ? 100 - e._requested.position : e._requested.position}
+              onChange={(p) => setPosition(hass, e, hangs ? 100 - p : p)}
+              content={coverKind === "awning" ? awningBadge : withIcon(ArrowsVertical)}
             />
           </div>
         )}

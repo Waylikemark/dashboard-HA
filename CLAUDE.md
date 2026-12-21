@@ -84,6 +84,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   dezelfde staande schuif als een rolluik, maar met gestreept luifeldoek en een golfrand als vulling (`.awning` in `LevelSlider.css`;
   `inverted`: het doek hangt van boven, naar beneden slepen = uitrollen, de golfrand hangt onderaan; boven = dicht, onder = open). Zoals in HA:
   100% = open = uitgerold; de tekst Open/Dicht blijft. Geen omkeeroptie: komt een luifel omgekeerd, voeg die dan toe voor de schuif.
+- Rolluik en garagedeur in het detailblad: ook een doek dat van boven hangt (met lamellen), want ze gaan van boven naar beneden dicht:
+  de schuif toont het gesloten deel (`100 - positie`, label "Gesloten"), naar beneden slepen = sluiten. Gordijn, poort, deur en raam
+  blijven onder = 0, boven = 100.
 - Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
 - Tabbalk (`components/TabBar/`): de lens (actieve tabblad) is vast te pakken en te slepen, zoals in iOS. De lens volgt je vinger, het
   tabblad eronder kleurt mee, en bij loslaten glijdt hij naar het dichtstbijzijnde tabblad en wordt dat gekozen. Rekenwerk staat in
