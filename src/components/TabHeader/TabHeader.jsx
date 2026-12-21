@@ -2,9 +2,9 @@ import { CloudSlash } from "@phosphor-icons/react";
 import { useDetail } from "../Detail/Detail.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
 import { dateText, useNow } from "../../hass/useNow.js";
-import { WEATHER_TEXT, domainOf, entityName, formatNumber, isOn, statusText, weather } from "../../hass/selectors.js";
+import { WEATHER_TEXT, domainOf, entityName, formatNumber, isOn, weather } from "../../hass/selectors.js";
 import { entityIcon, weatherIcon } from "../../icons/index.js";
-import { badgesOf, subtitleOf } from "../../settings/header.js";
+import { badgesOf, itemText, subtitleOf } from "../../settings/header.js";
 import { useSettings } from "../../settings/store.js";
 
 // Weather in the subtitle. Not reachable is said so, never left out or guessed (hard rule: only facts).
@@ -30,10 +30,10 @@ function SubtitleItem({ item, now }) {
   if (item.type === "date") return <span>{dateText(now)}</span>;
   if (item.type === "weather") return <WeatherItem item={item} />;
   const e = hass.states[item.entity];
-  const Icon = entityIcon(item.entity, e);
+  const Icon = entityIcon(item.entity, e, item.icon, item.name);
   return (
     <span>
-      <Icon size={18} weight="fill" /> {item.name && `${item.name} `}{e ? statusText(hass, e) : "Niet gevonden"}
+      <Icon size={18} weight="fill" /> {item.name && `${item.name} `}{itemText(hass, e, item, now)}
     </span>
   );
 }
@@ -51,12 +51,12 @@ export function Subtitle({ tab, index }) {
   );
 }
 
-function Badge({ item }) {
+function Badge({ item, now }) {
   const { hass } = useHass();
   const detail = useDetail();
   const e = hass.states[item.entity];
   const person = domainOf(item.entity) === "person";
-  const Icon = entityIcon(item.entity, e);
+  const Icon = entityIcon(item.entity, e, item.icon, item.name);
   const name = item.name || (e ? entityName(e) : item.entity);
   const className = person ? (e?.state === "home" ? "is-home" : "") : `is-entity ${e && isOn(e) ? "is-on" : ""}`;
   return (
@@ -64,7 +64,7 @@ function Badge({ item }) {
       <button type="button" disabled={!e} onClick={() => detail.open({ id: item.id, entity: item.entity, ...(item.name && { name: item.name }) })}>
         {person && e?.attributes.entity_picture ? <img src={e.attributes.entity_picture} alt="" /> : <b aria-hidden>{person ? name[0] : <Icon size={18} weight="fill" />}</b>}
         <span>{name}</span>
-        <small>{e ? statusText(hass, e) : "Niet gevonden"}</small>
+        <small>{itemText(hass, e, item, now)}</small>
       </button>
     </li>
   );
@@ -74,11 +74,12 @@ function Badge({ item }) {
 export function Badges({ tab, index }) {
   const { hass } = useHass();
   const { values } = useSettings();
+  const now = useNow();
   const items = badgesOf(hass, tab, index, values);
   if (!items.length) return null;
   return (
     <ul className="people">
-      {items.map((item) => <Badge key={item.id} item={item} />)}
+      {items.map((item) => <Badge key={item.id} item={item} now={now} />)}
     </ul>
   );
 }

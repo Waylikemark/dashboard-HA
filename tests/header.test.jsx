@@ -1,7 +1,7 @@
 // Subtitle and badges under the title of a tab: defaults, cleaning up stored values, and the hard rule (only facts).
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { badgesOf, subtitleOf } from "../src/settings/header.js";
+import { badgesOf, itemText, subtitleOf } from "../src/settings/header.js";
 import { sanitize } from "../src/settings/store.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import { Badges, Subtitle } from "../src/components/TabHeader/TabHeader.jsx";
@@ -73,5 +73,28 @@ describe("only facts", () => {
     const out = html(house(make("sensor.t", "unavailable")), <Badges tab={{ badges: [{ id: "a", entity: "sensor.t" }, { id: "b", entity: "sensor.weg" }] }} index={1} />);
     expect(out).toContain("Niet bereikbaar");
     expect(out).toMatch(/disabled=""[^>]*>.*Niet gevonden/s);
+  });
+});
+
+describe("what an item shows", () => {
+  const t = make("climate.t", "heat", { current_temperature: 20.4, temperature: 21, hvac_action: "heating" });
+  it("the state by default, the attribute you choose otherwise", () => {
+    expect(itemText(house(t), t, {}, new Date())).toBe("Verwarmt");
+    expect(itemText(house(t), t, { content: ["attr:current_temperature"] }, new Date())).toContain("20,4");
+    expect(itemText(house(t), t, { content: [] }, new Date())).toBeNull();
+  });
+  it("unreachable is always said, whatever you chose", () => {
+    const off = make("climate.t", "unavailable", { current_temperature: 20.4 });
+    expect(itemText(house(off), off, { content: ["attr:current_temperature"] }, new Date())).toBe("Niet bereikbaar");
+  });
+  it("an attribute the device does not report is left out, not made up", () => {
+    expect(itemText(house(t), t, { content: ["attr:humidity"] }, new Date())).toBeNull();
+  });
+  it("a missing entity says so", () => {
+    expect(itemText(house(), undefined, { content: ["state"] }, new Date())).toBe("Niet gevonden");
+  });
+  it("name and icon of a subtitle item come from your choice", () => {
+    const out = html(house(make("sensor.t", "18.9", { unit_of_measurement: "°C" })), <Subtitle tab={{ subtitle: [{ id: "s", type: "entity", entity: "sensor.t", name: "Slaapkamer" }] }} index={1} />);
+    expect(out).toContain("Slaapkamer ");
   });
 });
