@@ -22,7 +22,7 @@
   inset: 0;
   z-index: -1;
   background: var(--fill);
-  transform: translateX(calc((var(--pct) - 1) * 100%));
+  transform: translateX(calc((var(--pct) - 1) * (100% + 2px))); /* at 0 completely out of sight: no sliver on the rounded edge */
 }
 .level-vertical .level-fill { transform: translateY(calc((1 - var(--pct)) * (100% + 1px))); }
 .level.is-unknown .level-thumb { display: none; }

@@ -74,7 +74,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   voor dat moment (`at()` en `segmentAt()` in `history.js`), er wordt niets tussen twee metingen verzonnen; voor de eerste meting staat er
   "Nog geen gegevens". De bubbel verdwijnt bij loslaten. `.scrub` staat in `OWN_GESTURE` (het blad gaat er niet door slepen) en heeft
   `touch-action: pan-y`: verticaal vegen scrolt het blad en verbergt de bubbel.
-- Dimmen in een tegel: een gewone schuif (`BrightnessBar` in `controls/Color/`, dik iOS-vlak, direct slepen, verticaal vegen scrolt gewoon).
+- Dimmen in een tegel: een gewone schuif (`BrightnessBar` in `controls/Color/`, dik iOS-vlak, direct slepen). Schuiven in een tegel hebben `touch-action: none` (met `pan-y` kan iOS de aanraking na enkele px alsnog voor scrollen nemen en stopte het slepen bij ~3%; niet in Chromium te reproduceren). Pagina scrollen kan dus niet vanaf de schuif zelf.
   Per tegel kies je de plaats van de bediening, zoals in HA: **Onderkant** (eigen rij, de tegel groeit mee) of **Inline** (`tile.inline`,
   één bediening naast de naam; dwingt volle breedte en 1 rij af, `setInline` in `Tile/controls.js`; alleen bij lampen). De kaart zelf is
   geen dimmer meer (`DimSurface` is bewust verwijderd: werkte slecht op touch). Wijzig je de breedte of hoogte zelf, of zet je een tweede
