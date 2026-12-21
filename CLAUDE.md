@@ -12,6 +12,8 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   (`npm test` of `npm run dev`).
 - Bestanden die in HA geladen worden krijgen een **versie in de bestandsnaam** (`npm run build` regelt dit; alleen de vaste lader
   heeft geen versie): HA en browsers cachen `/local/` extreem hard. Nooit dezelfde naam hergebruiken.
+- Code gaat via een branch en een PR die de eigenaar zelf merget. **Uitzondering: een wijziging in alleen CLAUDE.md** mag Claude zonder goedkeuring zelf
+  op `main` zetten, met `[skip ci]` in de commit (dan wordt er niet onnodig gebouwd en uitgerold).
 
 ## Harde eisen
 - Moderne iOS-uitstraling (moet blijven).
