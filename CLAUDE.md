@@ -48,6 +48,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   Elke entiteit in de ondertitel of badges heeft dezelfde opties als een tegel: naam, wat er staat (`content`: stand, laatst veranderd,
   attributen... via `contentOptions` en `contentText`; `itemText` in `header.js`), icoon en verwijderen
   (`pages/SettingsHeaderItemPage.jsx`, route `/settings/<tab>/header/<subtitle|badges>/<item>`). Tik op een rij in de lijst.
+  De naam is weg te laten (`item.showName`; standaard: bij badges aan, in de ondertitel alleen als je een naam invult, zie `showsName`):
+  sommige waarden spreken voor zich. De instelpagina toont altijd een voorbeeld van het hele onderdeel (icoon, naam, tekst), met
+  dezelfde componenten als op de pagina zelf (`Badge` en `SubtitleItem` in `TabHeader`).
 - Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
 - Weergave (Instellingen › Weergave, geldt voor iedereen): licht/donker/automatisch, achtergrond (standaard een kleur

@@ -1,4 +1,4 @@
-import { TextAa, TextT } from "@phosphor-icons/react";
+import { Eye, TextAa, TextT } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import Segmented from "../components/controls/Segmented/Segmented.jsx";
@@ -6,9 +6,11 @@ import Switch from "../components/controls/Switch/Switch.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack } from "../hass/navigation.js";
 import { entityName } from "../hass/selectors.js";
+import { useNow } from "../hass/useNow.js";
+import { Badge, SubtitleItem } from "../components/TabHeader/TabHeader.jsx";
 import { contentOptions } from "../hass/content.js";
 import { entityIcon } from "../icons/index.js";
-import { badgesOf, itemText, subtitleOf } from "../settings/header.js";
+import { badgesOf, showsName, subtitleOf } from "../settings/header.js";
 import { setBadges, setSubtitle, tabsFrom } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { DangerButton, FieldRow, IconPicker, SettingsScreen, settingsPath } from "./parts.jsx";
@@ -17,6 +19,7 @@ import { DangerButton, FieldRow, IconPicker, SettingsScreen, settingsPath } from
 export default function SettingsHeaderItemPage({ tabId, kind, itemId }) {
   const { hass } = useHass();
   const { values } = useSettings();
+  const now = useNow();
   const to = settingsPath(tabId, "header");
   const back = useGoBack(to);
   const tabs = tabsFrom(values);
@@ -35,12 +38,27 @@ export default function SettingsHeaderItemPage({ tabId, kind, itemId }) {
     <SettingsScreen title={item ? item.name || (e ? entityName(e) : item.entity) : "Onderdeel"} subtitle={badges ? "Badge" : "Ondertitel"} backTo={to} exists={Boolean(item)}>
       {item && (
         <>
-          <Section title="Naam" note={badges ? "Laat leeg voor de naam uit Home Assistant." : "In de ondertitel staat de naam alleen als je er een invult."}>
-            <FieldRow icon={TextAa} label="Naam" value={item.name ?? ""} placeholder={e ? entityName(e) : item.entity} onChange={(t) => set("name", t)} />
+          <Section title="Voorbeeld" note="Zo staat het op de pagina.">
+            <div className="header-preview page-hero">
+              {badges ? (
+                <ul className="people"><Badge item={item} now={now} preview /></ul>
+              ) : (
+                <p className="greeting-date"><SubtitleItem item={item} now={now} /></p>
+              )}
+            </div>
+          </Section>
+          <Section title="Naam" note="Laat de naam weg als de waarde voor zich spreekt, bijvoorbeeld een temperatuur. Laat het veld leeg voor de naam uit Home Assistant.">
+            <ListGroup rows={[{
+              icon: Eye, tone: showsName(item, kind) ? "blue" : "gray", label: "Naam tonen",
+              value: <Switch checked={showsName(item, kind)} label="Naam tonen" onChange={(on) => update((x) => ({ ...x, showName: on }))} />,
+            }]} />
+            {showsName(item, kind) && (
+              <FieldRow icon={TextAa} label="Naam" value={item.name ?? ""} placeholder={e ? entityName(e) : item.entity} onChange={(t) => set("name", t)} />
+            )}
           </Section>
           {e && (
             <Section
-              title="Wat er staat" note={content?.length ? "Meldt het apparaat iets even niet, dan blijft het weg. Is het apparaat zelf niet bereikbaar, dan staat dat er altijd." : `Nu: ${itemText(hass, e, item, new Date()) ?? "niets"}`}
+              title="Wat er staat" note={content?.length ? "Meldt het apparaat iets even niet, dan blijft het weg. Is het apparaat zelf niet bereikbaar, dan staat dat er altijd." : undefined}
             >
               <Segmented
                 label="Wat er staat" value={!content ? "default" : content.length ? "custom" : "none"}

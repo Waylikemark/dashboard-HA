@@ -2,9 +2,9 @@ import { CloudSlash } from "@phosphor-icons/react";
 import { useDetail } from "../Detail/Detail.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
 import { dateText, useNow } from "../../hass/useNow.js";
-import { WEATHER_TEXT, domainOf, entityName, formatNumber, isOn, weather } from "../../hass/selectors.js";
+import { WEATHER_TEXT, domainOf, formatNumber, isOn, weather } from "../../hass/selectors.js";
 import { entityIcon, weatherIcon } from "../../icons/index.js";
-import { badgesOf, itemText, subtitleOf } from "../../settings/header.js";
+import { badgesOf, itemText, nameOf, showsName, subtitleOf } from "../../settings/header.js";
 import { useSettings } from "../../settings/store.js";
 
 // Weather in the subtitle. Not reachable is said so, never left out or guessed (hard rule: only facts).
@@ -25,7 +25,7 @@ function WeatherItem({ item }) {
   );
 }
 
-function SubtitleItem({ item, now }) {
+export function SubtitleItem({ item, now }) {
   const { hass } = useHass();
   if (item.type === "date") return <span>{dateText(now)}</span>;
   if (item.type === "weather") return <WeatherItem item={item} />;
@@ -33,7 +33,7 @@ function SubtitleItem({ item, now }) {
   const Icon = entityIcon(item.entity, e, item.icon, item.name);
   return (
     <span>
-      <Icon size={18} weight="fill" /> {item.name && `${item.name} `}{itemText(hass, e, item, now)}
+      <Icon size={18} weight="fill" /> {showsName(item, "subtitle") && `${nameOf(e, item)} `}{itemText(hass, e, item, now)}
     </span>
   );
 }
@@ -51,19 +51,20 @@ export function Subtitle({ tab, index }) {
   );
 }
 
-function Badge({ item, now }) {
+// preview: the same pill, for the settings, without opening anything.
+export function Badge({ item, now, preview = false }) {
   const { hass } = useHass();
   const detail = useDetail();
   const e = hass.states[item.entity];
   const person = domainOf(item.entity) === "person";
   const Icon = entityIcon(item.entity, e, item.icon, item.name);
-  const name = item.name || (e ? entityName(e) : item.entity);
+  const name = nameOf(e, item);
   const className = person ? (e?.state === "home" ? "is-home" : "") : `is-entity ${e && isOn(e) ? "is-on" : ""}`;
   return (
     <li className={className}>
-      <button type="button" disabled={!e} onClick={() => detail.open({ id: item.id, entity: item.entity, ...(item.name && { name: item.name }) })}>
+      <button type="button" disabled={!e || preview} onClick={() => detail.open({ id: item.id, entity: item.entity, ...(item.name && { name: item.name }) })}>
         {person && e?.attributes.entity_picture ? <img src={e.attributes.entity_picture} alt="" /> : <b aria-hidden>{person ? name[0] : <Icon size={18} weight="fill" />}</b>}
-        <span>{name}</span>
+        {showsName(item, "badges") && <span>{name}</span>}
         <small>{itemText(hass, e, item, now)}</small>
       </button>
     </li>
