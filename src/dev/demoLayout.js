@@ -31,8 +31,15 @@ export const DEMO_TABS = [
     groups: [
       {
         id: "light", name: "Licht",
-        tiles: ["hanglamp", "staande_lamp", "hoeklamp", "tv_meubel", "tafellamp", "dressoirkast"].map((l) => t(`light.demo_${l}`))
-          .concat(t("light.demo_kerstboom", undefined, { icon: "tree" })),
+        tiles: [
+          t("light.demo_hanglamp"),
+          t("light.demo_tafellamp", undefined, { columns: 12, rows: 1, inline: true, controls: ["brightness"] }),
+          t("light.demo_hoeklamp", undefined, { rows: 2 }),
+          t("light.demo_tv_meubel", undefined, { columns: 12, rows: 1, inline: true, controls: ["swatches"] }),
+          t("light.demo_staande_lamp"),
+          t("light.demo_dressoirkast"),
+          t("light.demo_kerstboom", undefined, { icon: "tree" }),
+        ],
       },
       {
         id: "covers", name: "Rolluiken",

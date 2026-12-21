@@ -11,6 +11,11 @@ export const CONTROLS = {
 };
 // These also fit beside the text, on a one-row tile of full width.
 const BESIDE = ["buttons", "targetTemp", "choice"];
+// Lamp controls can be put beside the text too, if you choose "inline" (tile.inline), as in Home Assistant.
+const INLINE_LAMP = ["brightness", "colorTemp", "swatches", "color", "effect"];
+export const canInline = (e) => possibleControls(e).some((b) => INLINE_LAMP.includes(b));
+const fitsBeside = (tile, list) =>
+  list.length > 0 && (BESIDE.includes(list[0]) || (tile.inline === true && INLINE_LAMP.includes(list[0])));
 
 export function possibleControls(e) {
   if (!e) return [];
@@ -33,7 +38,7 @@ export function controlLayout(tile, e) {
   const { columns, rows } = sizeOf(tile);
   const possible = possibleControls(e);
   const list = Array.isArray(tile.controls) ? tile.controls.filter((b) => possible.includes(b)) : possible;
-  if (rows === 1) return { beside: columns === FULL_WIDTH && BESIDE.includes(list[0]) ? list[0] : null, below: [] };
+  if (rows === 1) return { beside: columns === FULL_WIDTH && fitsBeside(tile, list) ? list[0] : null, below: [] };
   return { beside: null, below: list.slice(0, rows - 1) };
 }
 export const visibleControls = (tile, e) => {
@@ -45,12 +50,25 @@ export const visibleControls = (tile, e) => {
 export function chooseControls(tile, e, list) {
   const { columns, rows } = sizeOf(tile);
   const previousCount = visibleControls(tile, e).length;
-  const fitsBeside = rows === 1 && list.length === 1 && columns === FULL_WIDTH && BESIDE.includes(list[0]);
+  const beside = rows === 1 && list.length === 1 && columns === FULL_WIDTH && fitsBeside(tile, list);
   let next = rows;
-  if (!fitsBeside && list.length > rows - 1) next = list.length + 1;
+  if (!beside && list.length > rows - 1) next = list.length + 1;
   else if (rows === previousCount + 1 && list.length < previousCount) next = list.length + 1;
-  const { controls: _removed, ...automatic } = { ...tile, rows: next };
+  // "Inline" only holds while it is one control beside the text.
+  const { controls: _removed, inline: _inline, ...base } = { ...tile, rows: next };
+  const automatic = beside && tile.inline ? { ...base, inline: true } : base;
   const custom = { ...automatic, controls: list };
   // If it comes down to the same thing as automatic, it stays automatic.
   return visibleControls(automatic, e).join() === list.join() ? automatic : custom;
+}
+
+// Inline or below: inline = one control beside the text (full width, one row); below = under the text, the tile gets a row for it.
+export function setInline(tile, e, inline) {
+  if (!inline && tile.inline !== true) return tile;
+  const { inline: _inline, ...rest } = tile;
+  const list = visibleControls(tile, e).length ? visibleControls(tile, e) : possibleControls(e);
+  const first = list.find((b) => INLINE_LAMP.includes(b));
+  if (inline) return first ? { ...rest, columns: FULL_WIDTH, rows: 1, inline: true, controls: [first] } : rest;
+  const { controls: _c, ...automatic } = { ...rest, rows: 2 };
+  return visibleControls(automatic, e).join() === (first ?? "") ? automatic : { ...automatic, controls: first ? [first] : [] };
 }

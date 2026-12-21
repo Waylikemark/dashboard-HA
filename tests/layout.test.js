@@ -4,7 +4,7 @@ import { DEFAULT_TABS } from "../src/settings/defaultLayout.js";
 import { DEMO_TABS } from "../src/dev/demoLayout.js";
 import { exportSettings, importSettings } from "../src/settings/backup.js";
 import { sizeOf } from "../src/components/Tile/size.js";
-import { chooseControls, possibleControls, visibleControls } from "../src/components/Tile/controls.js";
+import { chooseControls, controlLayout, possibleControls, setInline, visibleControls } from "../src/components/Tile/controls.js";
 import { actionsOf } from "../src/components/Tile/tapActions.js";
 import * as I from "../src/settings/layout.js";
 import { initialStates } from "../src/dev/demoHome.js";
@@ -102,6 +102,28 @@ describe("controls in a tile", () => {
     expect(on).toEqual({ ...lamp, rows: 3, controls: ["color", "brightness"] });
     expect(chooseControls(on, colorLamp, ["color"])).toEqual({ ...lamp, rows: 2, controls: ["color"] });
     expect(chooseControls(on, colorLamp, ["brightness"])).toEqual({ ...lamp, rows: 2 }); // same as automatic again
+  });
+  it("a lamp control can sit inline, beside the text, on one full-width row", () => {
+    const inline = setInline(lamp, colorLamp, true);
+    expect(inline).toMatchObject({ columns: 12, rows: 1, inline: true, controls: ["brightness"] });
+    expect(controlLayout(inline, colorLamp)).toEqual({ beside: "brightness", below: [] });
+    // Without "inline" a one-row lamp has nothing beside the text.
+    expect(controlLayout({ ...lamp, columns: 12 }, colorLamp).beside).toBe(null);
+    // Another control replaces it; two controls cannot stay inline.
+    expect(chooseControls(inline, colorLamp, ["colorTemp"])).toMatchObject({ inline: true, controls: ["colorTemp"], rows: 1 });
+    const two = chooseControls(inline, colorLamp, ["brightness", "colorTemp"]);
+    expect(two.inline).toBeUndefined();
+    expect(two.rows).toBe(3);
+  });
+  it("back to below gives the control its own row", () => {
+    const back = setInline(setInline(lamp, colorLamp, true), colorLamp, false);
+    expect(back.inline).toBeUndefined();
+    expect(visibleControls(back, colorLamp)).toEqual(["brightness"]);
+    expect(back.rows).toBe(2);
+  });
+  it("reselecting below leaves existing controls unchanged", () => {
+    const below = { ...lamp, rows: 3, controls: ["brightness", "colorTemp"] };
+    expect(setInline(below, colorLamp, false)).toBe(below);
   });
   it("cover buttons sit beside the text at full width, and can be removed", () => {
     const t = { id: "a", entity: "cover.demo_zonwering" };
