@@ -8,6 +8,7 @@ import {
   User, WashingMachine, Wind,
 } from "@phosphor-icons/react";
 import { Awning, Curtain, Gate, WindowPane } from "./covers.jsx";
+import { Streamer } from "./media.jsx";
 import { coverKindOf } from "../hass/covers.js";
 import { PendantLamp, LedStrip, Bulb, CeilingLamp, RingLamp, Spot, TableLamp, FloorLamp, Skyline, lampIcon } from "./lamps.jsx";
 
@@ -26,7 +27,7 @@ export const ICONS = [
   ["sun", "Zon", Sun], ["lightning", "Stroom", Lightning], ["gauge", "Meter", Gauge], ["clock", "Klok", Clock],
   ["bell", "Bel", Bell], ["lock", "Slot", Lock], ["trash", "Afval", Trash], ["fish", "Vis", Fish], ["robot", "Robot", Robot],
   ["broom", "Bezem", Broom], ["map", "Plattegrond", MapTrifold], ["music", "Muziek", MusicNotes],
-  ["speaker", "Speaker", SpeakerHifi], ["person", "Persoon", User], ["server", "Server", HardDrives],
+  ["speaker", "Speaker", SpeakerHifi], ["streamer", "Streamer", Streamer], ["person", "Persoon", User], ["server", "Server", HardDrives],
   ["play", "Start", Play], ["pause", "Pauze", Pause], ["stop", "Stop", Stop], ["power", "Aan/uit", Power],
   ["star", "Scène", Sparkle], ["squares", "Overig", SquaresFour],
 ].map(([id, label, icon]) => ({ id, label, icon }));
@@ -45,10 +46,13 @@ const DEVICE_CLASS = {
   smoke: Fire, gas: Fire, door: Door, window: Door, garage_door: Garage,
 };
 
+// A media player that is a streaming box (Apple TV and similar), recognised by its name.
+const STREAMER_NAME = /apple[\s_-]*tv|appletv|(^|[^a-z])atv([^a-z]|$)/i;
+
 // Icon for an entity: your own choice, otherwise based on the type of device.
 // Lamps get an icon that matches their name (floor lamp, table lamp, LED strip…).
 export const entityIcon = (entityId, e, selected, name, coverType) =>
-  BY_ID.get(selected) ?? (entityId.startsWith("cover.") ? COVER_ICON[coverKindOf(e, coverType)] : null) ?? (entityId.startsWith("light.") ? lampIcon(`${name ?? ""} ${e?.attributes.friendly_name ?? ""} ${entityId}`) : null) ?? DEVICE_CLASS[e?.attributes.device_class] ?? DOMAIN[entityId.split(".")[0]] ?? Gauge;
+  BY_ID.get(selected) ?? (entityId.startsWith("cover.") ? COVER_ICON[coverKindOf(e, coverType)] : null) ?? (entityId.startsWith("light.") ? lampIcon(`${name ?? ""} ${e?.attributes.friendly_name ?? ""} ${entityId}`) : null) ?? (entityId.startsWith("media_player.") && STREAMER_NAME.test(`${name ?? ""} ${e?.attributes.friendly_name ?? ""} ${entityId}`) ? Streamer : null) ?? DEVICE_CLASS[e?.attributes.device_class] ?? DOMAIN[entityId.split(".")[0]] ?? Gauge;
 
 const WEATHER = {
   "clear-night": MoonStars, cloudy: Cloud, fog: CloudFog, hail: CloudSnow, lightning: CloudLightning,

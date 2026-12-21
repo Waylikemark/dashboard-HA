@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Flame, MusicNotes, Snowflake, X } from "@phosphor-icons/react";
+import { Check, Flame, Snowflake, X } from "@phosphor-icons/react";
 import Bundle from "../Bundle/Bundle.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
@@ -173,11 +173,12 @@ function MediaTile(props) {
   const { e, label } = props;
   const a = e.attributes;
   const title = !isUnavailable(e) && a.media_title;
+  const Fallback = entityIcon(e.entity_id, e, props.tile?.icon, label); // the chosen icon; music notes by default
   return (
     <Card
       {...props} label={title || label} onToggle={() => playPause(hass, e)}
       status={title ? [a.media_artist, label].filter(Boolean).join(" · ") : undefined}
-      image={<span className="tile-art">{a.entity_picture && title ? <img src={a.entity_picture} alt="" /> : <MusicNotes size={22} weight="fill" />}</span>}
+      image={<span className="tile-art">{a.entity_picture && title ? <img src={a.entity_picture} alt="" /> : <Fallback size={22} weight="fill" />}</span>}
     />
   );
 }

@@ -175,3 +175,15 @@ describe("cover kinds", () => {
     expect(coverKindOf(cover("awning"), "nonsense")).toBe("awning");
   });
 });
+
+describe("streamer icon", () => {
+  it("is chosen for Apple TV style media players, but not for other players", async () => {
+    const { entityIcon, iconById } = await import("../src/icons/index.js");
+    const streamer = iconById("streamer");
+    expect(entityIcon("media_player.apple_tv", { attributes: {} }, undefined, undefined)).toBe(streamer);
+    expect(entityIcon("media_player.x", { attributes: { friendly_name: "Woonkamer AppleTV" } }, undefined, undefined)).toBe(streamer);
+    expect(entityIcon("media_player.atv_bureau", { attributes: {} }, undefined, undefined)).toBe(streamer);
+    expect(entityIcon("media_player.woonkamer", { attributes: { friendly_name: "Woonkamer" } }, undefined, undefined)).not.toBe(streamer);
+    expect(entityIcon("media_player.dataverse", { attributes: {} }, undefined, undefined)).not.toBe(streamer);
+  });
+});
