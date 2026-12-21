@@ -64,6 +64,14 @@ export const LedStrip = make(
   </>
 );
 
+// Skyline of Roermond: the Munsterkerk (two square front towers with a low lantern between them) and the tall spire of the cathedral.
+export const Skyline = make(
+  <path
+    fillRule="evenodd"
+    d="M1 21v-2.6h1.2V11.2L3.8 6.2l1.6 5v3.4H6v-2.6l1-1.7 1 1.7v2.6h.6v-3.4l1.6-5 1.6 5v7.2h1.4v1.1h1.2v-1.1h1.4V9h-.4l2.1-7.4 2.1 7.4h-.4v9.4H23V21H1Zm2.5-7.8v2.4h.6v-2.4h-.6Zm6.4 0v2.4h.6v-2.4h-.6Zm7.3-1.2v3.2h.6V12h-.6Z"
+  />
+);
+
 // The icon that matches the name of a lamp (names are Dutch); without a hint, the bulb.
 const BY_NAME = [
   [/donut|ring|cirkel/i, RingLamp],
