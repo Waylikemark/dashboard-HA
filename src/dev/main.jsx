@@ -253,6 +253,7 @@ const authList = () =>
     : Promise.reject({ code: "unauthorized", message: "Unauthorized" });
 
 function callWS(msg) {
+  if (msg.type === "map_tiles/access_token") return QUERY.has("nomap") ? Promise.reject({ code: "unknown_command" }) : Promise.resolve({ token: "demo" });
   if (msg.type === "config/auth/list") return authList();
   if (msg.type === "frontend/set_system_data") return setSystemData(msg);
   if (msg.type === "frontend/set_user_data") return setUserData(msg);
@@ -326,13 +327,22 @@ const allPanels = [
 ];
 const panels = Object.fromEntries(allPanels.filter((p) => USER.is_admin || !p.require_admin).map((p) => [p.url_path, p]));
 
+// Imitation of the map tiles that Home Assistant passes on: a simple street pattern with the tile number, nothing from the internet.
+function hassUrl(path) {
+  const m = path.match(/^\/api\/map_tiles\/raster\/(\d+)\/(\d+)\/(\d+)\.png/);
+  if (!m) return path;
+  const [, z, x, y] = m;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#f2efe9"/><rect x="24" y="150" width="90" height="70" rx="8" fill="#c8facc"/><path d="M150 0C140 90 230 150 256 160V0Z" fill="#aad3df"/><path d="M0 60H256M0 128H256M60 0V256M190 0V256" stroke="#fff" stroke-width="12"/><path d="M0 235L256 200" stroke="#fcd6a4" stroke-width="14"/><text x="70" y="120" font-size="13" font-family="sans-serif" fill="#666">${z}/${x}/${y}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 // As in Home Assistant: the address determines the route (prefix "" instead of "/calm").
 function update() {
   el.narrow = window.innerWidth < 870;
   el.route = { prefix: "", path: location.pathname === "/" ? "" : location.pathname };
   el.panel = { url_path: "calm" };
   el.hass = {
-    states: ALARM ? { ...states, [leakSensor]: { ...states[leakSensor], state: "on" } } : states, areas, devices, entities, user: USER, callService, callWS, connection, panels,
+    states: ALARM ? { ...states, [leakSensor]: { ...states[leakSensor], state: "on" } } : states, areas, devices, entities, user: USER, callService, callWS, connection, panels, hassUrl,
     userData: userStore.core ?? {}, systemData: systemStore.core ?? {},
   };
 }

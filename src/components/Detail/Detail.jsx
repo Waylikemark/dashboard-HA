@@ -18,6 +18,7 @@ import { currentTabs } from "../../settings/layout.js";
 import { entityIcon } from "../../icons/index.js";
 import { useNow } from "../../hass/useNow.js";
 import Info from "./Info.jsx";
+import PersonMap from "./PersonMap.jsx";
 import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js";
 import {
   HVAC_TEXT, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, thermostatNow, momentText,
@@ -405,6 +406,7 @@ function DetailControls({ e, label, icon, color, coverType, tile }) {
     );
   }
   if (kind === "media") return <MediaControls e={e} tile={tile} />;
+  if (domainOf(e.entity_id) === "person") return <PersonMap e={e} label={label} />;
   return null;
 }
 
