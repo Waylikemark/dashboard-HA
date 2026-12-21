@@ -9,9 +9,10 @@ import {
 } from "@phosphor-icons/react";
 import { Awning, Curtain, Gate, WindowPane } from "./covers.jsx";
 import { Streamer } from "./media.jsx";
+import { Cathedral, Cuypershuis, Munsterkerk, Skyline, TownHall } from "./roermond.jsx";
 import { coverKindOf } from "../hass/covers.js";
 import { STREAMER_NAME } from "../hass/appletv.js";
-import { PendantLamp, LedStrip, Bulb, CeilingLamp, RingLamp, Spot, TableLamp, FloorLamp, Skyline, lampIcon } from "./lamps.jsx";
+import { PendantLamp, LedStrip, Bulb, CeilingLamp, RingLamp, Spot, TableLamp, FloorLamp, lampIcon } from "./lamps.jsx";
 
 // Icons to choose from for a tab or tile. The id is stored: do not change it.
 export const ICONS = [
@@ -22,12 +23,14 @@ export const ICONS = [
   ["stairs", "Trap", Stairs], ["garage", "Garage", Garage], ["car", "Auto", Car], ["plant", "Plant", Plant],
   ["tree", "Boom", TreeEvergreen], ["lamp", "Lamp", Bulb], ["floor-lamp", "Vloerlamp", FloorLamp],
   ["table-lamp", "Tafellamp", TableLamp], ["pendant-lamp", "Hanglamp", PendantLamp], ["ring-lamp", "Ringlamp", RingLamp],
-  ["ceiling-lamp", "Plafondlamp", CeilingLamp], ["spot", "Spot", Spot], ["led-strip", "Ledstrip", LedStrip], ["skyline-roermond", "Roermond", Skyline],
+  ["ceiling-lamp", "Plafondlamp", CeilingLamp], ["spot", "Spot", Spot], ["led-strip", "Ledstrip", LedStrip],
   ["plug", "Stekker", Plug], ["shutter", "Rolluik", Rows], ["awning", "Luifel", Awning], ["curtain", "Gordijn", Curtain], ["fan", "Ventilator", Fan],
   ["thermometer", "Thermometer", Thermometer], ["fire", "Vuur", Fire], ["drop", "Druppel", Drop], ["wind", "Wind", Wind],
   ["sun", "Zon", Sun], ["lightning", "Stroom", Lightning], ["gauge", "Meter", Gauge], ["clock", "Klok", Clock],
   ["bell", "Bel", Bell], ["lock", "Slot", Lock], ["trash", "Afval", Trash], ["fish", "Vis", Fish], ["robot", "Robot", Robot],
-  ["broom", "Bezem", Broom], ["map", "Plattegrond", MapTrifold], ["music", "Muziek", MusicNotes],
+  ["broom", "Bezem", Broom], ["map", "Plattegrond", MapTrifold],
+  ["skyline-roermond", "Roermond", Skyline], ["munsterkerk", "Munsterkerk", Munsterkerk], ["cathedral", "Kathedraal", Cathedral],
+  ["cuypershuis", "Cuypershuis", Cuypershuis], ["town-hall", "Stadhuis", TownHall], ["music", "Muziek", MusicNotes],
   ["speaker", "Speaker", SpeakerHifi], ["streamer", "Streamer", Streamer], ["person", "Persoon", User], ["server", "Server", HardDrives],
   ["play", "Start", Play], ["pause", "Pauze", Pause], ["stop", "Stop", Stop], ["power", "Aan/uit", Power],
   ["star", "Scène", Sparkle], ["squares", "Overig", SquaresFour],

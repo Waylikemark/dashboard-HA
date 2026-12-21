@@ -191,3 +191,16 @@ describe("streamer icon", () => {
     expect(entityIcon("media_player.dataverse", { attributes: {} }, undefined, undefined)).not.toBe(streamer);
   });
 });
+
+describe("Roermond icons", () => {
+  it("can be picked, have unique ids and are never chosen by name", async () => {
+    const { ICONS, entityIcon, iconById } = await import("../src/icons/index.js");
+    expect(new Set(ICONS.map((i) => i.id)).size).toBe(ICONS.length);
+    const ids = ["skyline-roermond", "munsterkerk", "cathedral", "cuypershuis", "town-hall"];
+    for (const id of ids) expect(iconById(id), id).toBeTruthy();
+    const landmarks = ids.map(iconById);
+    for (const name of ["Munsterkerk", "Kathedraal", "Cuypershuis", "Stadhuis", "Roermond"]) {
+      expect(landmarks).not.toContain(entityIcon("light.x", { attributes: { friendly_name: name } }, undefined, name));
+    }
+  });
+});
