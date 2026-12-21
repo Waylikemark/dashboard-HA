@@ -24,7 +24,7 @@ import {
 } from "../../hass/selectors.js";
 import RemotePad from "./RemotePad.jsx";
 import { remoteOf, sourcesOf } from "../../hass/appletv.js";
-import { selectSource, selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
+import { setPower, selectSource, selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
 const DetailContext = createContext({ open: () => {} });
 export const useDetail = () => useContext(DetailContext);
@@ -451,13 +451,22 @@ function LampControls({ e, label }) {
 // Media player: volume; for a streaming box also apps, wake/sleep, remote and typing (only what Home Assistant offers).
 function MediaControls({ e, tile }) {
   const { hass } = useHass();
+  const power = mediaCan(e).power;
   const volume = mediaCan(e).volume && e.attributes.volume_level != null;
   const sources = sourcesOf(e);
   const remote = remoteOf(hass, e, tile);
-  if (!volume && !sources.length && !remote) return null;
+  if (!power && !volume && !sources.length && !remote) return null;
   const current = sources.includes(e.attributes.source) ? e.attributes.source : null;
   return (
     <>
+      {power && (
+        <div className="round-buttons" style={{ "--light": "var(--blue)", "--on-light": "#fff" }}>
+          <RoundButton
+            icon={Power} role="switch" label={e.state === "off" ? "Aan" : "Uit"} selected={e.state !== "off"} pending={e._requested?.power != null}
+            onClick={() => setPower(hass, e, e.state === "off")}
+          />
+        </div>
+      )}
       {volume && (
         <div className="detail-control">
           <LevelSlider

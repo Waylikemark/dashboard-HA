@@ -124,10 +124,15 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   buiten tikken of scrollen sluit. Het menu hangt in `.app` (portal), zodat geen tegel of blad het afknipt. Geen blauwe rand na een klik
   (alleen `:focus-visible` met het toetsenbord). In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
 - Streamingkastje (Apple TV, `hass/appletv.js`, `Detail/RemotePad.jsx`, `MediaControls` in `Detail.jsx`): bij een mediaspeler toont het detailblad
-  alleen wat HA aanbiedt. Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source` (`selectSource`, onderweg-signaal
-  `source`); en als er een `remote.*`-entiteit is: Aan / Slaapstand (`remote.send_command` `wakeup`/`suspend`: de aan/uit van de mediaspeler
-  zelf verandert in HA alleen de status, dus die gebruiken we niet), een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`), Beginscherm (`home`)
-  en Afspelen/pauzeren. De remote is een commando-entiteit: er staat nooit een stand van de Apple TV zelf, een geweigerd commando kleurt de knop
+  alleen wat HA aanbiedt. **Aan/uit** = één ronde knop op de stand van HA (`setPower`: `media_player.turn_on`/`turn_off`, die schakelt de Apple TV
+  echt; onderweg-signaal `power`): `off` is uit, élke andere stand (idle, playing, paused, buffering) is aan. Let op: HA meldt `off` ook als
+  de Apple TV slaapt maar zijn HomePods nog muziek spelen; wat HA meldt, tonen we. Tekst (`streamerStatus`, alleen voor streamingkastjes, herkend op
+  naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source` als HA die meldt: "Aan · Netflix"), "Aan · <titel>"
+  als er iets speelt, "Aan · <titel> · Gepauzeerd". Andere spelers houden de tekst van HA. Tikken op de tegel zet hem aan als hij uit staat
+  (en de speler dat kan), anders afspelen/pauzeren. Verder: Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source`
+  (`selectSource`, onderweg-signaal `source`); en als er een `remote.*`-entiteit is: een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`),
+  Beginscherm (`home`) en Afspelen/pauzeren via `remote.send_command`. De knoppen staan uit ("Zet hem aan om te bedienen") zolang de speler of de
+  remote `off` meldt. De remote is een commando-entiteit: er staat nooit een stand van de Apple TV zelf, een geweigerd commando kleurt de knop
   kort rood, een onbereikbare remote zet de knoppen uit met "Niet bereikbaar". Remote zoeken: eerst `tile.remote`, anders de `remote.*` van
   hetzelfde apparaat (`hass.entities[...].device_id`), nooit raden op naam (`tile.remote = "none"`: bewust geen; Instellingen › tegel › Uiterlijk ›
   Afstandsbediening). Typen (`apple_tv.set_keyboard_text`) staat alleen als er een `binary_sensor` met "keyboard" in de id op hetzelfde apparaat is

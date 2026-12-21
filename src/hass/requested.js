@@ -28,6 +28,7 @@ const REACHED = {
   color: (e, w) => e.state === "on" && e.attributes.color_mode !== "color_temp" && Array.isArray(e.attributes.hs_color) && sameColor(e.attributes.hs_color, w),
   effect: (e, w) => e.attributes.effect === w,
   source: (e, w) => e.attributes.source === w,
+  power: (e, w) => (e.state !== "off") === w,
   temperature: (e, w) => Math.abs((e.attributes.temperature ?? NaN) - w) < 0.05,
   mode: (e, w) => e.state === w,
   position: (e, w) =>

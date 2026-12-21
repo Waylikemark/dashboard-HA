@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { CaretDown, CaretLeft, CaretRight, CaretUp, House, Moon, PlayPause, Sun, ArrowLeft } from "@phosphor-icons/react";
+import { CaretDown, CaretLeft, CaretRight, CaretUp, House, PlayPause, ArrowLeft } from "@phosphor-icons/react";
 import { useHass } from "../../hass/HassContext.jsx";
 import { isUnavailable } from "../../hass/selectors.js";
 import { configEntryOf, keyboardOf } from "../../hass/appletv.js";
-import { sendRemote, sleepNow, typeText, wakeUp } from "../../hass/actions.js";
+import { sendRemote, typeText } from "../../hass/actions.js";
 import "./RemotePad.css";
 
-// Remote of a streaming box (Apple TV): wake/sleep, touch pad, back/home/play and typing.
+// Remote of a streaming box (Apple TV): touch pad, back/home/play and typing.
 // Only commands: the remote entity reports no state, so nothing here shows a state that Home Assistant has not reported.
 export default function RemotePad({ e, remote }) {
   const { hass } = useHass();
-  const unavailable = isUnavailable(remote);
+  const off = e.state === "off" || remote.state === "off"; // switched off: the buttons do nothing until it is on again
+  const unavailable = isUnavailable(remote) || off;
   const [failed, setFailed] = useState(null);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -36,14 +37,6 @@ export default function RemotePad({ e, remote }) {
   const size = 24;
   return (
     <div className="remote">
-      <div className="detail-buttons">
-        <button type="button" disabled={unavailable} className={failed === "wakeup" ? "is-failed" : ""} onClick={() => run("wakeup", wakeUp(hass, remote.entity_id))}>
-          <Sun size={20} weight="bold" /> Aan
-        </button>
-        <button type="button" disabled={unavailable} className={failed === "suspend" ? "is-failed" : ""} onClick={() => run("suspend", sleepNow(hass, remote.entity_id))}>
-          <Moon size={20} weight="bold" /> Slaapstand
-        </button>
-      </div>
       <div className="remote-pad" role="group" aria-label="Afstandsbediening">
         {press(key("up", "Omhoog", <CaretUp size={size} weight="bold" />, { className: "is-up" }))}
         {press(key("left", "Links", <CaretLeft size={size} weight="bold" />, { className: "is-left" }))}
@@ -56,7 +49,7 @@ export default function RemotePad({ e, remote }) {
         {press(key("home", "Beginscherm", <House size={size} weight="bold" />, { className: "" }))}
         {press(key("play_pause", "Afspelen of pauzeren", <PlayPause size={size} weight="fill" />))}
       </div>
-      {unavailable && <p className="remote-note">Niet bereikbaar</p>}
+      {unavailable && <p className="remote-note">{off ? "Zet hem aan om te bedienen" : "Niet bereikbaar"}</p>}
       <KeyboardInput e={e} unavailable={unavailable} />
     </div>
   );

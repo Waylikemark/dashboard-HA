@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import RemotePad from "../src/components/Detail/RemotePad.jsx";
-import { NO_REMOTE, keyboardOf, remoteOf, sourcesOf } from "../src/hass/appletv.js";
-import { sendRemote, sleepNow, wakeUp } from "../src/hass/actions.js";
+import { NO_REMOTE, isStreamer, keyboardOf, remoteOf, sourcesOf, streamerStatus } from "../src/hass/appletv.js";
+import { sendRemote, setPower } from "../src/hass/actions.js";
+import { statusText } from "../src/hass/selectors.js";
 
 const make = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
 const player = make("media_player.atv", "paused", { source: "TV", source_list: ["TV", "Netflix"] });
@@ -42,17 +43,22 @@ describe("streaming box: finding the parts", () => {
 });
 
 describe("streaming box: commands", () => {
-  it("sends remote buttons, wake and sleep to the remote entity", async () => {
+  it("sends remote buttons to the remote entity", async () => {
     const h = house(sameDevice);
     await sendRemote(h, "remote.atv", "select");
     await sendRemote(h, "remote.atv", "home", { hold: 1 });
-    await wakeUp(h, "remote.atv");
-    await sleepNow(h, "remote.atv");
     expect(h.callService.mock.calls).toEqual([
       ["remote", "send_command", { entity_id: "remote.atv", command: "select" }],
       ["remote", "send_command", { entity_id: "remote.atv", command: "home", hold_secs: 1 }],
-      ["remote", "send_command", { entity_id: "remote.atv", command: "wakeup" }],
-      ["remote", "send_command", { entity_id: "remote.atv", command: "suspend" }],
+    ]);
+  });
+  it("on and off go through the media player", async () => {
+    const h = house(sameDevice);
+    await setPower(h, player, true);
+    await setPower(h, player, false);
+    expect(h.callService.mock.calls).toEqual([
+      ["media_player", "turn_on", { entity_id: "media_player.atv" }],
+      ["media_player", "turn_off", { entity_id: "media_player.atv" }],
     ]);
   });
   it("a refused command gives false", async () => {
@@ -65,14 +71,44 @@ describe("streaming box: commands", () => {
 
 describe("streaming box: the remote", () => {
   const html = (r) => renderToStaticMarkup(<HassProvider value={{ hass: house(sameDevice) }}><RemotePad e={player} remote={r} /></HassProvider>);
-  it("shows pad, wake and sleep, and no typing field without an administrator", () => {
+  it("shows the pad, and no typing field without an administrator", () => {
     const out = html(remote);
-    for (const label of ["Omhoog", "Omlaag", "Links", "Rechts", "Selecteren", "Terug", "Beginscherm", "Aan", "Slaapstand"]) expect(out).toContain(label);
+    for (const label of ["Omhoog", "Omlaag", "Links", "Rechts", "Selecteren", "Terug", "Beginscherm"]) expect(out).toContain(label);
     expect(out).not.toContain("remote-type");
+  });
+  it("switched off: the buttons are off and say what to do", () => {
+    const out = renderToStaticMarkup(<HassProvider value={{ hass: house(sameDevice) }}><RemotePad e={{ ...player, state: "off" }} remote={remote} /></HassProvider>);
+    expect(out).toContain("Zet hem aan om te bedienen");
   });
   it("an unreachable remote disables everything and says so", () => {
     const out = html(make("remote.atv", "unavailable"));
     expect(out).toContain("Niet bereikbaar");
     expect(out).not.toMatch(/<button(?![^>]*disabled)[^>]*aria-label="Omhoog"/);
+  });
+});
+
+describe("streaming box: what it says", () => {
+  const at = (state, attributes = {}) => make("media_player.atv", state, attributes);
+  it("off is Uit, everything else is on", () => {
+    expect(streamerStatus(at("off"))).toBe("Uit");
+    expect(streamerStatus(at("idle"))).toBe("Aan");
+  });
+  it("on without playing: the app when Home Assistant reports it", () => {
+    expect(streamerStatus(at("idle", { source: "Netflix" }))).toBe("Aan · Netflix");
+  });
+  it("playing: what plays, behind Aan", () => {
+    expect(streamerStatus(at("playing", { media_title: "Severance" }))).toBe("Aan · Severance");
+    expect(streamerStatus(at("paused", { media_title: "Severance" }))).toBe("Aan · Severance · Gepauzeerd");
+    expect(streamerStatus(at("playing"))).toBe("Aan · Speelt");
+  });
+  it("an unknown state gets the normal text", () => {
+    expect(streamerStatus(at("weird"))).toBeNull();
+  });
+  it("only streaming boxes get this text, other players keep theirs", () => {
+    const h = { ...house(sameDevice), formatEntityState: () => "Inactief" };
+    expect(statusText(h, at("idle"))).toBe("Aan");
+    const sonos = make("media_player.keuken", "idle", { friendly_name: "Keuken" });
+    expect(isStreamer(h, sonos)).toBe(false);
+    expect(statusText(h, sonos)).toBe("Inactief");
   });
 });

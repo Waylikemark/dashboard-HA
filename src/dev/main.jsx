@@ -142,6 +142,13 @@ function callService(domain, service, data = {}) {
       case "media_player.volume_set":
         later(500, () => change(id, { volume_level: data.volume_level }));
         break;
+      case "media_player.turn_off":
+        // like Home Assistant: when it is off, the media attributes are gone
+        later(700, () => change(id, { state: "off", media_title: undefined, media_artist: undefined, source: undefined, source_list: undefined }));
+        break;
+      case "media_player.turn_on":
+        later(900, () => change(id, { state: "idle", source: "TV", source_list: ["TV", "Netflix", "YouTube", "Disney+", "Videoland", "Muziek"] }));
+        break;
       case "media_player.select_source":
         later(600, () => {
           change(id, { source: data.source });

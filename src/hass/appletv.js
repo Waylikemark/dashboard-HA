@@ -45,5 +45,25 @@ export function configEntryOf(hass, entityId) {
   return entries.get(entityId);
 }
 
+// A streaming box (Apple TV and similar): recognised by its name, or because it has a remote of its own.
+export const STREAMER_NAME = /apple[\s_-]*tv|appletv|(^|[^a-z])atv([^a-z]|$)/i;
+export const isStreamer = (hass, e) => STREAMER_NAME.test(e.attributes.friendly_name ?? e.entity_id) || Boolean(sibling(hass, e, "remote"));
+
+// What the box says about itself, from the state that Home Assistant reports: off = "Uit"; every other state means it is on.
+// "idle" is on with nothing playing (home screen, or an app that has not started anything).
+export function streamerStatus(e) {
+  const a = e.attributes;
+  const title = a.media_title;
+  switch (e.state) {
+    case "off": return "Uit";
+    case "playing":
+    case "buffering": return title ? `Aan · ${title}` : "Aan · Speelt";
+    case "paused": return title ? `Aan · ${title} · Gepauzeerd` : "Aan · Gepauzeerd";
+    case "on":
+    case "idle": return a.source ? `Aan · ${a.source}` : "Aan";
+    default: return null; // unknown state: the normal text
+  }
+}
+
 // The buttons of the remote, in the order of the touch pad. Names are the commands of the integration.
 export const PAD = { up: "up", down: "down", left: "left", right: "right", select: "select" };

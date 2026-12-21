@@ -1,4 +1,5 @@
 // Helpers that turn Home Assistant data into what the dashboard shows.
+import { isStreamer, streamerStatus } from "./appletv.js";
 
 const numberFormat = (n) => new Intl.NumberFormat("nl-NL", { minimumFractionDigits: n, maximumFractionDigits: n });
 
@@ -31,7 +32,7 @@ export const kindOf = (entityId) => KIND[domainOf(entityId)] ?? "info";
 const can = (e, bit) => ((e.attributes.supported_features ?? 0) & bit) !== 0;
 export const coverCan = (e) => ({ open: can(e, 1), close: can(e, 2), position: can(e, 4), stop: can(e, 8) });
 export const vacuumCan = (e) => ({ pause: can(e, 4), stop: can(e, 8), return_to_base: can(e, 16), start: can(e, 8192) });
-export const mediaCan = (e) => ({ volume: can(e, 4), next: can(e, 32) });
+export const mediaCan = (e) => ({ volume: can(e, 4), next: can(e, 32), power: can(e, 128) && can(e, 256) });
 
 // ---- Lamps ----
 export const brightnessPct = (e) => (isOn(e) ? Math.round((e.attributes.brightness ?? 255) / 2.55) : 0);
@@ -141,6 +142,7 @@ export function statusText(hass, e, now = new Date()) {
   if (a.device_class === "timestamp") return momentText(e.state, now) ?? "Geen tijd bekend";
   if (domain === "climate") return thermostatNow(e).text;
   if (e.state === "unknown") return "Onbekend";
+  if (domain === "media_player" && isStreamer(hass, e)) { const text = streamerStatus(e); if (text) return text; }
   if (domain === "light" && isOn(e) && a.brightness != null) return `${brightnessPct(e)}%`;
   if (domain === "cover") {
     const p = a.current_position;

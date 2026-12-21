@@ -115,9 +115,12 @@ export function sendRemote(hass, remoteId, command, { hold, repeat } = {}) {
   if (repeat > 1) data.num_repeats = repeat;
   return call(hass, "remote", "send_command", data);
 }
-// Really wake up or send to sleep: the on/off of the media player only changes the state in Home Assistant.
-export const wakeUp = (hass, remoteId) => sendRemote(hass, remoteId, "wakeup");
-export const sleepNow = (hass, remoteId) => sendRemote(hass, remoteId, "suspend");
+// On/off of a media player. For an Apple TV this really switches the box on or to sleep. Pending until the state is no longer (or is again) "off".
+export function setPower(hass, e, on) {
+  const id = e.entity_id;
+  expectState(id, "power", on);
+  return call(hass, "media_player", on ? "turn_on" : "turn_off", { entity_id: id }, () => forget(id, "power"));
+}
 // Text in the on-screen keyboard (only works while the keyboard is in view on the Apple TV).
 export const typeText = (hass, configEntryId, text) => call(hass, "apple_tv", "set_keyboard_text", { config_entry_id: configEntryId, text });
 
