@@ -43,7 +43,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Weergave (Instellingen › Weergave, geldt voor iedereen): licht/donker/automatisch, achtergrond (standaard een kleur
   per tabblad, of effen), liquid glass aan/uit. Kleuren staan in `styles/tokens.css` (`data-mode="dark"`).
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
-- Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam.
+- Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. `Skyline` (id `skyline-roermond`, Munsterkerk + kathedraal) is alleen via de iconenkeuze te kiezen, nooit automatisch op naam.
 - Standaard: tikken = schakelen/uitvoeren; lang indrukken of rechtsklikken = detailblad (`components/Detail/`).
 - Detailblad in de stijl van de Woning-app (bewuste keuze): één groot staand vlak (`.tall`, maten in `tokens.css`).
   Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`. Geen iOS-schuifschakelaartje of greepjes in
