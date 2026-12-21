@@ -143,6 +143,10 @@ describe("touch", () => {
   it("swapped per tile", () => {
     expect(actionsOf({ ...lamp, actions: { tap: "detail", hold: "toggle" } })).toMatchObject({ tap: "detail", iconTap: "detail", hold: "toggle" });
     expect(actionsOf({ entity: "script.a" }).tap).toBe("toggle");
+    // a streaming box that can switch on and off: icon tap = on/off; a tap you set yourself still applies to the whole tile
+    expect(actionsOf({ entity: "media_player.atv" }, true)).toEqual({ tap: "detail", iconTap: "power", hold: "detail", doubleTap: "none" });
+    expect(actionsOf({ entity: "media_player.atv" }).iconTap).toBe("detail");
+    expect(actionsOf({ entity: "media_player.atv", actions: { tap: "toggle" } }, true).iconTap).toBe("toggle");
   });
 });
 
