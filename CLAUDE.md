@@ -65,12 +65,13 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   van; `save()` wijzigt alleen die weergave, `saveAll()` alles. Een beheerder kan een andere weergave bekijken om hem aan te passen (`setPreview`, alleen
   in het geheugen: na opnieuw openen zie je weer je eigen weergave). "Bekijk deze weergave" (op de pagina van een weergave) gaat meteen naar het dashboard met
   die weergave; in Instellingen staat dan bovenaan "Terug naar <eigen weergave>", dat ook meteen naar het dashboard gaat. Zelf een weergave kiezen in
-  "Wie ziet welke weergave" beëindigt het voorbeeld ook, en het kader noemt beide weergaves bij naam. Nieuwe weergave = kopie van de getoonde; verwijderen kan zolang er één overblijft;
+  "Wie ziet wat" beëindigt het voorbeeld ook, en het kader noemt beide weergaves bij naam. Nieuwe weergave = kopie van de getoonde; verwijderen kan zolang er één overblijft;
   "Startindeling herstellen" maakt alleen de getoonde weergave leeg. Voor het eerste scherm wordt de laatst bekende weergave op het apparaat onthouden
-  (`calm-dashboard-settings`, tot het account bekend is). Startpagina van HA (`pages/DefaultPanelSection.jsx`, op dezelfde pagina onder "Weergave per account"): is iets anders dan de weergave. Het zegt alleen of HA met dit dashboard of met Home opent
-  (HA-sleutel `core.default_panel`: "Alleen voor mij" = gebruikersdata van jezelf, "Voor alle accounts" = systeemdata, alleen beheerders). HA laat een beheerder dit
-  niet voor één ander account instellen (ook niet te omzeilen zonder interne componenten): dat account kiest zelf in Profiel. Daarom staat "Home" bewust niet als
-  keuze in "Weergave per account". Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
+  (`calm-dashboard-settings`, tot het account bekend is). "Wie ziet wat" (één lijst, geen losse startpagina-schakelaars meer): per account een weergave van dit dashboard OF een
+  dashboard van HA zelf (`nativeDashboards` uit `hass.panels`). Zo'n HA-dashboard staat in `start: { <HA-gebruiker-id>: <pad> }`. HA laat een beheerder de startpagina van een ander account niet
+  wijzigen (`frontend/set_user_data` geldt alleen voor wie ingelogd is), en dit dashboard staat niet in de keuzelijst in Profiel. Daarom (`settings/defaultPanel.js`): HA opent voor iedereen met dit dashboard
+  (`default_panel` in de systeemdata; staat dat niet zo, dan toont de pagina een knop), en het account voert zijn keuze zelf één keer uit (`carryOutStart`): eigen `default_panel` zetten en erheen gaan.
+  Wat al uitgevoerd is, staat in de gebruikersdata `calm_dashboard.start`, dus een latere eigen keuze in Profiel blijft staan. Terug naar een weergave werkt pas als dat account dit dashboard één keer opent. Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
   Niet getest: een echte HA met een tablet-account (de demo bootst het na: `?tablet` is het account zonder beheerrechten); het account moet in `hass.user.id` staan.
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
 - Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),

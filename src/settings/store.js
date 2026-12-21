@@ -43,7 +43,8 @@ export function sanitize(o) {
 }
 
 // The settings hold several views (layouts): the first one is the default, everyone else follows
-// "assign" (HA user id -> view id). Storage from before views existed (one layout in the root)
+// "assign" (HA user id -> view id). "start" (HA user id -> path) is for accounts that should open with a
+// dashboard of Home Assistant instead of this one (see defaultPanel.js). Storage from before views existed (one layout in the root)
 // becomes the first view, so nothing is lost.
 export const DEFAULT_VIEW_ID = "standard";
 export const DEFAULT_VIEW_NAME = "Standaard";
@@ -60,7 +61,11 @@ export function sanitizeAll(o) {
   const assign = Object.fromEntries(
     Object.entries(given).filter(([user, id]) => typeof id === "string" && views.some((v) => v.id === id) && user)
   );
-  return { views, assign };
+  const start = Object.fromEntries(
+    Object.entries(o?.start && typeof o.start === "object" && !Array.isArray(o.start) ? o.start : {})
+      .filter(([user, path]) => user && path && typeof path === "string")
+  );
+  return { views, assign, start };
 }
 
 // Which view is shown: a preview (this session only) first, then the one assigned to this user,

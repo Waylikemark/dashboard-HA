@@ -43,7 +43,7 @@ export default function SettingsPage() {
 
       <Section>
         <ListGroup rows={[
-          { icon: Browsers, tone: "teal", label: "Weergaven en startpagina", value: several ? `${all.views.length} weergaves` : "Eén per scherm", onClick: () => navigate(settingsPath("views")) },
+          { icon: Browsers, tone: "teal", label: "Weergaven", value: several ? `${all.views.length} weergaves` : "Eén per scherm", onClick: () => navigate(settingsPath("views")) },
           { icon: PaintBrush, tone: "indigo", label: "Weergave", value: "Achtergrond, tabbalk", onClick: () => navigate(settingsPath("appearance")) },
           { icon: ClipboardText, tone: "gray", label: "Back-up", value: "Bewaren, terugzetten", onClick: () => navigate(settingsPath("backup")) },
         ]} />

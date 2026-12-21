@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Browsers, Eye, Plus, UserCircle } from "@phosphor-icons/react";
+import { Browsers, Eye, House, Plus, UserCircle } from "@phosphor-icons/react";
 import Glass from "../components/Glass/Glass.jsx";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
@@ -7,11 +7,14 @@ import Select from "../components/controls/Select/Select.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useNavigate } from "../hass/navigation.js";
 import { setPreview, useSettings } from "../settings/store.js";
-import { addView, assignView, assignedTo, loadUsers } from "../settings/views.js";
-import DefaultPanelSection from "./DefaultPanelSection.jsx";
+import { nativeDashboards, opensWithUs, openEveryoneWithUs } from "../settings/defaultPanel.js";
+import { addView, assignNative, assignView, assignedTo, loadUsers } from "../settings/views.js";
 import { RowIcon, SettingsScreen, settingsPath } from "./parts.jsx";
 
-// Who sees which view: one row per Home Assistant account (a wall tablet usually has its own).
+// What an account opens with: a view of this dashboard, or a dashboard of Home Assistant itself.
+// One row per Home Assistant account (a wall tablet usually has its own).
+const VIEW = "view:";
+const NATIVE = "native:";
 function Assignments() {
   const { hass } = useHass();
   const { all } = useSettings();
@@ -23,27 +26,71 @@ function Assignments() {
       current = false;
     };
   }, [hass.connection]);
-  const options = all.views.map((v) => ({ value: v.id, label: v.name }));
+  const dashboards = nativeDashboards(hass);
+  const optionsFor = (u) => {
+    const chosen = all.start[u.id];
+    const native = dashboards.filter((d) => u.admin || !d.adminOnly || d.path === chosen);
+    return [
+      ...all.views.map((v) => ({ value: VIEW + v.id, label: v.name, group: "Dit dashboard" })),
+      ...native.map((d) => ({ value: NATIVE + d.path, label: d.title, group: "Home Assistant" })),
+      ...(chosen && !native.some((d) => d.path === chosen) ? [{ value: NATIVE + chosen, label: `${chosen} (niet gevonden)`, group: "Home Assistant" }] : []),
+    ];
+  };
+  const choose = (u, value) =>
+    value.startsWith(NATIVE) ? assignNative(hass, u.id, value.slice(NATIVE.length)) : assignView(hass, u.id, value.slice(VIEW.length));
+  return (
+    <>
+      <OpenWithUs />
+      <Section
+        title="Wie ziet wat"
+        note={
+          users === null
+            ? "De accounts van Home Assistant ophalen lukt niet. Dat mogen alleen beheerders."
+            : "Kies per account een weergave van dit dashboard of een dashboard van Home Assistant. Het gaat in zodra dat account dit dashboard opent. " +
+              "Zet je iemand terug van Home Assistant naar een weergave, open dit dashboard daar dan één keer via de zijbalk. Wie later in Profiel zelf iets kiest, houdt dat."
+        }
+      >
+        {users?.length > 0 && (
+          <Glass className="list-group">
+            {users.map((u) => (
+              <div key={u.id} className="list-row">
+                <RowIcon icon={UserCircle} tone="orange" />
+                <span className="list-row-label">{u.name}</span>
+                <Select
+                  label={u.name} options={optionsFor(u)} onChange={(value) => choose(u, value)}
+                  value={all.start[u.id] ? NATIVE + all.start[u.id] : VIEW + assignedTo(all, u.id)}
+                />
+              </div>
+            ))}
+          </Glass>
+        )}
+      </Section>
+    </>
+  );
+}
+
+// The choices per account only work when Home Assistant opens with this dashboard. Is that not so, then offer it here.
+function OpenWithUs() {
+  const { hass, panel } = useHass();
+  const [failed, setFailed] = useState(false);
+  const path = panel?.url_path ?? "calm";
+  if (opensWithUs(hass, path)) return null;
+  const turnOn = () => {
+    setFailed(false);
+    openEveryoneWithUs(hass, path).catch((err) => {
+      console.error("Setting the default page failed", err);
+      setFailed(true);
+    });
+  };
   return (
     <Section
-      title="Weergave per account"
       note={
-        users === null
-          ? "De accounts van Home Assistant ophalen lukt niet. Dat mogen alleen beheerders."
-          : "Welke indeling een account in dit dashboard ziet, ook een account van een muurtablet. Wie niets kreeg, ziet de eerste weergave. Waar Home Assistant mee opent, staat hieronder bij de startpagina."
+        failed
+          ? "Dat is niet gelukt. Probeer het nog eens."
+          : "Home Assistant opent nu nog met iets anders. Zet dit één keer aan, anders werken de keuzes hieronder pas als iemand dit dashboard zelf opent."
       }
     >
-      {users?.length > 0 && (
-        <Glass className="list-group">
-          {users.map((u) => (
-            <div key={u.id} className="list-row">
-              <RowIcon icon={UserCircle} tone="orange" />
-              <span className="list-row-label">{u.name}</span>
-              <Select label={u.name} value={assignedTo(all, u.id)} options={options} onChange={(id) => id && assignView(hass, u.id, id)} />
-            </div>
-          ))}
-        </Glass>
-      )}
+      <ListGroup rows={[{ icon: House, tone: "blue", label: "Open Home Assistant met dit dashboard", onClick: turnOn }]} />
     </Section>
   );
 }
@@ -55,7 +102,7 @@ export default function SettingsViewsPage() {
   const { all, viewId, preview, values } = useSettings();
   const own = all.views.find((v) => v.id === assignedTo(all, hass.user?.id));
   return (
-    <SettingsScreen title="Weergaven" subtitle="Indelingen en startpagina" backTo="/settings">
+    <SettingsScreen title="Weergaven" subtitle="Indelingen, en wie wat ziet" backTo="/settings">
       {preview && own && own.id !== viewId && (
         <Section note={`Je bekijkt nu ${values.name}, om hem aan te passen. Jouw eigen weergave is ${own.name}: die zie je weer na opnieuw openen, of met deze knop.`}>
           <ListGroup rows={[{ icon: Eye, tone: "orange", label: `Terug naar ${own.name}`, value: "Jouw weergave", onClick: () => { setPreview(null); navigate("/"); } }]} />
@@ -73,7 +120,6 @@ export default function SettingsViewsPage() {
         />
       </Section>
       <Assignments />
-      <DefaultPanelSection />
     </SettingsScreen>
   );
 }
