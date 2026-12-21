@@ -98,3 +98,7 @@
   color: var(--label);
 }
 .settings-code::placeholder { color: var(--label-3); }
+
+/* Preview of a subtitle item or badge: wrapped in .page-hero, so it gets the same styles as under the title of a tab. */
+.header-preview { padding: 6px 4px; }
+.header-preview .people { margin: 0; }

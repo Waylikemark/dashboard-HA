@@ -1,7 +1,7 @@
 // Subtitle and badges under the title of a tab: defaults, cleaning up stored values, and the hard rule (only facts).
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { badgesOf, itemText, subtitleOf } from "../src/settings/header.js";
+import { badgesOf, itemText, showsName, subtitleOf } from "../src/settings/header.js";
 import { sanitize } from "../src/settings/store.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import { Badges, Subtitle } from "../src/components/TabHeader/TabHeader.jsx";
@@ -96,5 +96,30 @@ describe("what an item shows", () => {
   it("name and icon of a subtitle item come from your choice", () => {
     const out = html(house(make("sensor.t", "18.9", { unit_of_measurement: "°C" })), <Subtitle tab={{ subtitle: [{ id: "s", type: "entity", entity: "sensor.t", name: "Slaapkamer" }] }} index={1} />);
     expect(out).toContain("Slaapkamer ");
+  });
+});
+
+describe("the name can be left out", () => {
+  const sensor = make("sensor.t", "18.9", { friendly_name: "Slaapkamer temperatuur", unit_of_measurement: "°C" });
+  it("by default a badge shows its name and the subtitle only when you gave one", () => {
+    expect(showsName({}, "badges")).toBe(true);
+    expect(showsName({}, "subtitle")).toBe(false);
+    expect(showsName({ name: "Slaapkamer" }, "subtitle")).toBe(true);
+  });
+  it("your choice wins", () => {
+    expect(showsName({ showName: false, name: "Slaapkamer" }, "subtitle")).toBe(false);
+    expect(showsName({ showName: false }, "badges")).toBe(false);
+    expect(showsName({ showName: true }, "subtitle")).toBe(true);
+  });
+  it("a badge without name shows only the value, with name the name too", () => {
+    const tab = (showName) => ({ badges: [{ id: "a", entity: "sensor.t", showName }] });
+    expect(html(house(sensor), <Badges tab={tab(true)} index={1} />)).toContain("Slaapkamer temperatuur");
+    const out = html(house(sensor), <Badges tab={tab(false)} index={1} />);
+    expect(out).not.toContain("Slaapkamer temperatuur");
+    expect(out).toContain("18,9");
+  });
+  it("the subtitle can show the name from Home Assistant when you switch it on", () => {
+    const out = html(house(sensor), <Subtitle tab={{ subtitle: [{ id: "s", type: "entity", entity: "sensor.t", showName: true }] }} index={1} />);
+    expect(out).toContain("Slaapkamer temperatuur");
   });
 });
