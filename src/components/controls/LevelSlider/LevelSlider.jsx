@@ -8,6 +8,7 @@ import { useLiveValue } from "../../../hass/useLiveValue.js";
 // mode: "fill" (filled surface, for brightness) or "thumb" (a dot, for color temperature for example).
 // value null: the device reports no value; then there is no dot until you choose one.
 // content(value, dragging): content (icon, name, %) that changes color where the fill starts.
+// inverted (vertical only): the fill hangs from the top and the value grows downwards, like a cloth you pull down.
 // live: also send values while dragging (at most every 250 ms), so a lamp dims along with your finger.
 // The fill is always the real state (except under your finger). requested: where it has to go,
 // as long as that is not confirmed; a thin line.
@@ -27,6 +28,7 @@ export default function LevelSlider({
   disabled = false,
   content,
   live = false,
+  inverted = false,
   requested,
   children,
 }) {
@@ -42,7 +44,7 @@ export default function LevelSlider({
   const snap = (v) => Math.min(max, Math.max(min, Math.round(v / step) * step));
   const fractionAt = (ev) => {
     const r = ref.current.getBoundingClientRect();
-    const f = vertical ? (r.bottom - ev.clientY) / r.height : (ev.clientX - r.left) / r.width;
+    const f = vertical ? (inverted ? ev.clientY - r.top : r.bottom - ev.clientY) / r.height : (ev.clientX - r.left) / r.width;
     return Math.min(1, Math.max(0, f));
   };
 
@@ -57,7 +59,7 @@ export default function LevelSlider({
     const s = start.current;
     if (!s) return;
     const r = ref.current.getBoundingClientRect();
-    const delta = vertical ? (s.y - ev.clientY) / r.height : (ev.clientX - s.x) / r.width;
+    const delta = vertical ? (inverted ? ev.clientY - s.y : s.y - ev.clientY) / r.height : (ev.clientX - s.x) / r.width;
     if (Math.abs(delta) > 0.01) s.moved = true;
     const v = snap(s.value + delta * (max - min));
     setLive(v);
@@ -89,7 +91,7 @@ export default function LevelSlider({
   return (
     <div
       ref={ref}
-      className={`level level-${orientation} level-mode-${mode} ${dragging ? "is-dragging" : ""} ${unknown ? "is-unknown" : ""} ${className}`}
+      className={`level level-${orientation} level-mode-${mode} ${inverted ? "is-inverted" : ""} ${dragging ? "is-dragging" : ""} ${unknown ? "is-unknown" : ""} ${className}`}
       style={{ ...style, "--pct": pct }}
       role="slider"
       tabIndex={disabled ? -1 : 0}
