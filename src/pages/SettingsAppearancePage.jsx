@@ -36,17 +36,6 @@ export default function SettingsAppearancePage() {
           ))}
         </div>
       </Section>
-      <Section
-        title="Tikken op een lamp of schakelaar"
-        note={appearance.tap === "detail"
-          ? "Tikken opent helderheid en kleur; tikken op het icoon of lang indrukken schakelt. Per tegel anders kan ook, bij Aanraken."
-          : "Tikken schakelt; lang indrukken opent helderheid en kleur. Per tegel anders kan ook, bij Aanraken."}
-      >
-        <Segmented
-          label="Tikken op een lamp of schakelaar" value={appearance.tap} onChange={(tap) => patch({ tap })}
-          options={[{ value: "toggle", label: "Aan of uit" }, { value: "detail", label: "Bediening openen" }]}
-        />
-      </Section>
       <Section title="Tabbalk" note="Uit: een rustige, bijna dichte balk.">
         <ListGroup
           rows={[{ icon: Drop, tone: "blue", label: "Liquid glass", value: <Switch checked={appearance.glass} label="Liquid glass" onChange={(glass) => patch({ glass })} /> }]}

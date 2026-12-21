@@ -185,7 +185,6 @@ function LookPanel({ hass, tile, e, update, set }) {
 // What happens on tap, icon tap, hold and double tap.
 function TouchPanel({ tile, e, tabs, values, update, set }) {
   const kind = kindOfTile(tile);
-  const { tap: tapSetting } = values.appearance;
   const actionName = (action) =>
     ({ toggle: TOGGLE_TEXT[kind], detail: "Bediening openen", ha: "Home Assistant-venster", none: "Niets" })[action] ?? `Naar ${tabs.find((t) => `tab:${t.id}` === action)?.name ?? "tabblad"}`;
   const choices = [TOGGLE_TEXT[kind] && "toggle", "detail", "ha", ...tabs.map((t) => `tab:${t.id}`), "none"].filter(Boolean);
@@ -194,14 +193,14 @@ function TouchPanel({ tile, e, tabs, values, update, set }) {
       const next = withOption(actions ?? {}, gesture, action ?? undefined);
       return Object.keys(next).length ? { ...x, actions: next } : x;
     });
-  const now = actionsOf(tile, tapSetting);
+  const now = actionsOf(tile);
   return (
     <div className="touch-panel">
       <Section title="Aanraken" note="Bediening openen: het blad met alles wat dit apparaat kan, zoals helderheid en kleur.">
         <ListGroup
           rows={GESTURES.map(([gesture, label]) => {
             const { [gesture]: _removed, ...rest } = tile.actions ?? {};
-            const fallback = actionsOf({ ...tile, actions: rest }, tapSetting)[gesture];
+            const fallback = actionsOf({ ...tile, actions: rest })[gesture];
             return {
               label,
               value: (

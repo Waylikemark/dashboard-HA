@@ -33,7 +33,6 @@ export function sanitize(o) {
     appearance: {
       mode: ["light", "dark"].includes(o?.appearance?.mode) ? o.appearance.mode : "auto",
       background: typeof o?.appearance?.background === "string" ? o.appearance.background : "tab",
-      tap: o?.appearance?.tap === "detail" ? "detail" : "toggle", // tapping a lamp or switch
       glass: o?.appearance?.glass !== false, // liquid glass on the tab bar
     },
   };
