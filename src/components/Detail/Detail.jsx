@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp, ArrowsVertical, Check, Palette, Power, SpeakerHigh,
 import Glass from "../Glass/Glass.jsx";
 import GlassButton from "../GlassButton/GlassButton.jsx";
 import LevelSlider from "../controls/LevelSlider/LevelSlider.jsx";
-import { Awning } from "../../icons/covers.jsx";
 import { coverKindOf } from "../../hass/covers.js";
 import { coverArrows } from "../Tile/Control.jsx";
 import KelvinSlider from "../controls/KelvinSlider/KelvinSlider.jsx";
@@ -328,8 +327,6 @@ function Sheet({ tile, close }) {
   );
 }
 
-// Awning: striped cloth as the fill (LevelSlider.css, .awning), so the icon sits on a round badge.
-const awningBadge = () => <span className="slider-content"><span className="awning-badge"><Awning size={30} /></span></span>;
 const withIcon = (Icon) => () => <span className="slider-content"><Icon size={34} weight="fill" /></span>;
 
 function DetailControls({ e, label, icon, color, coverType }) {
@@ -393,7 +390,7 @@ function DetailControls({ e, label, icon, color, coverType }) {
               value={hangs ? 100 - e.attributes.current_position : e.attributes.current_position}
               requested={e._requested?.position == null ? undefined : hangs ? 100 - e._requested.position : e._requested.position}
               onChange={(p) => setPosition(hass, e, hangs ? 100 - p : p)}
-              content={coverKind === "awning" ? awningBadge : withIcon(ArrowsVertical)}
+              content={withIcon(ArrowsVertical)}
             />
           </div>
         )}
