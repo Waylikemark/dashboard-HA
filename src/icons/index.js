@@ -7,6 +7,8 @@ import {
   Robot, Rows, SpeakerHifi, Sparkle, SquaresFour, Stairs, Stop, Sun, Television, Thermometer, Toilet, Trash, TreeEvergreen,
   User, WashingMachine, Wind,
 } from "@phosphor-icons/react";
+import { Awning, Curtain, Gate, WindowPane } from "./covers.jsx";
+import { coverKindOf } from "../hass/covers.js";
 import { PendantLamp, LedStrip, Bulb, CeilingLamp, RingLamp, Spot, TableLamp, FloorLamp, lampIcon } from "./lamps.jsx";
 
 // Icons to choose from for a tab or tile. The id is stored: do not change it.
@@ -19,7 +21,7 @@ export const ICONS = [
   ["tree", "Boom", TreeEvergreen], ["lamp", "Lamp", Bulb], ["floor-lamp", "Vloerlamp", FloorLamp],
   ["table-lamp", "Tafellamp", TableLamp], ["pendant-lamp", "Hanglamp", PendantLamp], ["ring-lamp", "Ringlamp", RingLamp],
   ["ceiling-lamp", "Plafondlamp", CeilingLamp], ["spot", "Spot", Spot], ["led-strip", "Ledstrip", LedStrip],
-  ["plug", "Stekker", Plug], ["shutter", "Rolluik", Rows], ["fan", "Ventilator", Fan],
+  ["plug", "Stekker", Plug], ["shutter", "Rolluik", Rows], ["awning", "Luifel", Awning], ["curtain", "Gordijn", Curtain], ["fan", "Ventilator", Fan],
   ["thermometer", "Thermometer", Thermometer], ["fire", "Vuur", Fire], ["drop", "Druppel", Drop], ["wind", "Wind", Wind],
   ["sun", "Zon", Sun], ["lightning", "Stroom", Lightning], ["gauge", "Meter", Gauge], ["clock", "Klok", Clock],
   ["bell", "Bel", Bell], ["lock", "Slot", Lock], ["trash", "Afval", Trash], ["fish", "Vis", Fish], ["robot", "Robot", Robot],
@@ -37,6 +39,7 @@ const DOMAIN = {
   script: Play, scene: Sparkle, button: Power, input_button: Power, input_boolean: Power, automation: Clock, person: User,
   lock: Lock, weather: CloudSun,
 };
+const COVER_ICON = { shutter: Rows, awning: Awning, curtain: Curtain, garage: Garage, gate: Gate, door: Door, window: WindowPane };
 const DEVICE_CLASS = {
   temperature: Thermometer, humidity: Drop, moisture: Drop, power: Lightning, energy: Lightning, timestamp: Clock,
   smoke: Fire, gas: Fire, door: Door, window: Door, garage_door: Garage,
@@ -44,8 +47,8 @@ const DEVICE_CLASS = {
 
 // Icon for an entity: your own choice, otherwise based on the type of device.
 // Lamps get an icon that matches their name (floor lamp, table lamp, LED strip…).
-export const entityIcon = (entityId, e, selected, name) =>
-  BY_ID.get(selected) ?? (entityId.startsWith("light.") ? lampIcon(`${name ?? ""} ${e?.attributes.friendly_name ?? ""} ${entityId}`) : null) ?? DEVICE_CLASS[e?.attributes.device_class] ?? DOMAIN[entityId.split(".")[0]] ?? Gauge;
+export const entityIcon = (entityId, e, selected, name, coverType) =>
+  BY_ID.get(selected) ?? (entityId.startsWith("cover.") ? COVER_ICON[coverKindOf(e, coverType)] : null) ?? (entityId.startsWith("light.") ? lampIcon(`${name ?? ""} ${e?.attributes.friendly_name ?? ""} ${entityId}`) : null) ?? DEVICE_CLASS[e?.attributes.device_class] ?? DOMAIN[entityId.split(".")[0]] ?? Gauge;
 
 const WEATHER = {
   "clear-night": MoonStars, cloudy: Cloud, fog: CloudFog, hail: CloudSnow, lightning: CloudLightning,

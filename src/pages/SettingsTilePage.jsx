@@ -12,6 +12,7 @@ import TextField from "../components/controls/TextField/TextField.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import Segmented from "../components/controls/Segmented/Segmented.jsx";
 import Switch from "../components/controls/Switch/Switch.jsx";
+import { COVER_KINDS, coverKindOf } from "../hass/covers.js";
 import Select from "../components/controls/Select/Select.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
@@ -173,9 +174,18 @@ function LookPanel({ hass, tile, e, update, set }) {
           </div>
         </Section>
       )}
+      {e && domainOf(tile.entity) === "cover" && (
+        <Section title="Soort" note="Home Assistant meldt het soort zelf (device_class); hier kun je het voor deze tegel veranderen. Het bepaalt icoon, pijlen en de tekening in het detailblad.">
+          <Select
+            label="Soort" value={tile.coverType ?? null}
+            options={[{ value: null, label: `Automatisch (${COVER_KINDS.find((k) => k.id === coverKindOf(e))?.label})` }, ...COVER_KINDS.map((k) => ({ value: k.id, label: k.label }))]}
+            onChange={(v) => set("coverType", v ?? undefined)}
+          />
+        </Section>
+      )}
       <Section title="Icoon">
         <IconPicker
-          selected={tile.icon} automatic={entityIcon(tile.entity ?? tile.members[0]?.entity ?? "", e, undefined, tileName(hass, tile))} onChange={(id) => set("icon", id)}
+          selected={tile.icon} automatic={entityIcon(tile.entity ?? tile.members[0]?.entity ?? "", e, undefined, tileName(hass, tile), tile.coverType)} onChange={(id) => set("icon", id)}
         />
       </Section>
     </>

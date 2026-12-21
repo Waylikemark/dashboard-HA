@@ -28,7 +28,7 @@ export default function SettingsGroupPage({ tabId, groupId }) {
                 onSelect={(x) => navigate(settingsPath(tabId, groupId, x.id))}
                 renderRow={(x) => (
                   <>
-                    <RowIcon icon={x.members ? Stack : entityIcon(x.entity, x.e, x.icon)} tone={x.members ? "indigo" : x.e ? "blue" : "gray"} />
+                    <RowIcon icon={x.members ? Stack : entityIcon(x.entity, x.e, x.icon, undefined, x.coverType)} tone={x.members ? "indigo" : x.e ? "blue" : "gray"} />
                     <span className={`list-row-label ${x.e ? "" : "is-dim"}`}>
                       {x.label}
                       {(x.members || !x.e || x.showIf) && <small className="settings-sub">{x.members ? `${x.members.length} apparaten in één kaart` : x.e ? "Alleen onder voorwaarde" : "Niet gevonden"}</small>}

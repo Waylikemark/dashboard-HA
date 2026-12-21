@@ -68,13 +68,13 @@ function Card({ e, tile, label, status, message, className = "", style, filled, 
   const unavailable = isUnavailable(e);
   const { beside, below } = controlLayout(tile, e);
   const text = message ?? contentText(hass, e, tile.content, status !== undefined ? status : statusText(hass, e, now), now);
-  const renderControl = (type, beside) => unavailable && beside && domainOf(e.entity_id) === "light" ? null : <Control key={type} type={type} e={e} label={label} columns={size.columns} beside={beside} />;
+  const renderControl = (type, beside) => unavailable && beside && domainOf(e.entity_id) === "light" ? null : <Control key={type} type={type} e={e} tile={tile} label={label} columns={size.columns} beside={beside} />;
   const actions = useTileActions(tile, e, onToggle);
   return (
     <div className={`tile ${className} ${unavailable ? "is-unavailable" : ""} ${below.length ? "" : "is-bare"} ${beside ? "has-beside" : ""} ${sizeClasses(size)}`} style={style ?? colorStyle(tile)}>
       {!beside && behind}
       <button type="button" className={`tile-in tile-head ${pending ? "is-pending" : ""}`} aria-pressed={on} {...actions}>
-        <TileText icon={icon ?? entityIcon(e.entity_id, e, tile.icon, label)} name={label} status={text} filled={filled} image={image} />
+        <TileText icon={icon ?? entityIcon(e.entity_id, e, tile.icon, label, tile.coverType)} name={label} status={text} filled={filled} image={image} />
       </button>
       {beside && renderControl(beside, true)}
       {below.length > 0 && <div className="tile-below">{below.map((type) => renderControl(type, false))}</div>}

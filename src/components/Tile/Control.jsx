@@ -1,17 +1,18 @@
-import { ArrowDown, ArrowUp, ArrowsVertical, CaretUpDown, House, Pause, Play, Power, Flame, Snowflake, SkipForward, SpeakerHigh, Stop, Sun } from "@phosphor-icons/react";
+import { ArrowDown, ArrowLineLeft, ArrowLineRight, ArrowUp, ArrowsHorizontal, ArrowsVertical, CaretUpDown, House, Pause, Play, Power, Flame, Snowflake, SkipForward, SpeakerHigh, Stop, Sun } from "@phosphor-icons/react";
 import LevelSlider from "../controls/LevelSlider/LevelSlider.jsx";
 import KelvinSlider from "../controls/KelvinSlider/KelvinSlider.jsx";
 import Segmented from "../controls/Segmented/Segmented.jsx";
 import Stepper from "../controls/Stepper/Stepper.jsx";
 import { BrightnessBar, ColorBar, Swatches } from "../controls/Color/Color.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
+import { coverKindOf } from "../../hass/covers.js";
 import { HVAC_TEXT, formatNumber, isUnavailable, mediaCan, coverCan, kindOf, statusText, vacuumCan } from "../../hass/selectors.js";
 import { selectOption, playPause, moveCover, sendVacuum, nextTrack, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
 export const MODE_ICONS = { off: Power, heat: Flame, auto: Sun, heat_cool: Sun, cool: Snowflake };
 
 // One control in a tile (see controls.js). beside: in the row itself instead of below it.
-export default function Control({ type, e, label, columns, beside }) {
+export default function Control({ type, e, tile, label, columns, beside }) {
   const { hass } = useHass();
   const a = e.attributes;
   if (isUnavailable(e) && !beside) return null;
@@ -31,7 +32,7 @@ export default function Control({ type, e, label, columns, beside }) {
       );
     case "position":
       return a.current_position == null ? null : (
-        <Slider icon={ArrowsVertical} label={`Positie ${label}`} value={a.current_position} requested={e._requested?.position} onChange={(p) => setPosition(hass, e, p)} />
+        <Slider icon={coverKindOf(e, tile?.coverType) === "awning" ? ArrowsHorizontal : ArrowsVertical} label={`Positie ${label}`} value={a.current_position} requested={e._requested?.position} onChange={(p) => setPosition(hass, e, p)} />
       );
     case "volume":
       return a.volume_level == null ? null : (
@@ -55,7 +56,7 @@ export default function Control({ type, e, label, columns, beside }) {
         />
       );
     case "buttons":
-      return <Buttons label={label} unavailable={isUnavailable(e)} pending={Boolean(e._requested)} buttons={buttonsOf(hass, e)} />;
+      return <Buttons label={label} unavailable={isUnavailable(e)} pending={Boolean(e._requested)} buttons={buttonsOf(hass, e, tile)} />;
     default: return null;
   }
 }
@@ -64,9 +65,9 @@ const Slider = ({ icon: Icon, ...rest }) => (
   <LevelSlider className="tile-slider" {...rest} content={(v, dragging) => <span className="slider-content"><Icon size={20} weight="bold" />{dragging && <b>{Math.round(v)}%</b>}</span>} />
 );
 
-function buttonsOf(hass, e) {
+function buttonsOf(hass, e, tile) {
   switch (kindOf(e.entity_id)) {
-    case "cover": return coverButtons(coverCan(e), (command) => moveCover(hass, e, command));
+    case "cover": return coverButtons(coverCan(e), (command) => moveCover(hass, e, command), coverKindOf(e, tile?.coverType));
     case "media": {
       const playing = e.state === "playing";
       return [
@@ -98,10 +99,12 @@ export function Buttons({ label, buttons, unavailable, pending }) {
   );
 }
 
-export const coverButtons = (can, run) => [
-  can.open && ["Open", ArrowUp, () => run("open")],
+// The arrows follow the movement: an awning rolls out and in sideways, the rest goes up and down.
+export const coverArrows = (kind) => (kind === "awning" ? { open: ArrowLineRight, close: ArrowLineLeft } : { open: ArrowUp, close: ArrowDown });
+export const coverButtons = (can, run, kind) => [
+  can.open && ["Open", coverArrows(kind).open, () => run("open")],
   can.stop && ["Stop", Stop, () => run("stop")],
-  can.close && ["Dicht", ArrowDown, () => run("close")],
+  can.close && ["Dicht", coverArrows(kind).close, () => run("close")],
 ];
 
 // Pick list: opens the system picker on a phone. empty: text when the value is not in the list.
