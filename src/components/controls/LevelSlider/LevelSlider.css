@@ -49,6 +49,7 @@
   clip-path: inset(0 calc((1 - var(--pct)) * 100%) 0 0);
 }
 .level-vertical .level-layer-on { clip-path: inset(calc((1 - var(--pct)) * 100%) 0 0 0); }
+.level-vertical.is-inverted .level-layer-on { clip-path: inset(0 0 calc((1 - var(--pct)) * 100%) 0); }
 .level:not(.is-dragging) .level-layer-on { transition: clip-path 0.35s cubic-bezier(0.3, 1.2, 0.5, 1); }
 
 /* Where the device has to go, as long as it is not there yet. */
@@ -99,17 +100,6 @@
   mask: radial-gradient(circle 11px at 11px 0, #000 98%, transparent) 0 0 / 22px 11px repeat-x;
   opacity: min(1, calc(var(--pct) * 25)); /* nothing sticks out at 0% */
 }
-.awning-badge {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: #fff; /* opaque: the content is drawn twice (see LevelSlider), a see-through badge would show a seam */
-  color: var(--blue);
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
-}
 .level-vertical.is-inverted .level-marker { bottom: auto; top: calc(var(--marker) * 100%); margin: -1.5px 0 0; }
-.tall.is-inverted .slider-content { flex-direction: column; }
 /* Shutter and garage door: the closed part hangs from the top, with slats. */
 .level.tall.slats .level-fill { background: repeating-linear-gradient(180deg, #fff 0 11px, #d1d1d6 11px 13px); }
