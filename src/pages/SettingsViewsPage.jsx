@@ -57,7 +57,7 @@ export default function SettingsViewsPage() {
     <SettingsScreen title="Weergaven" subtitle="Een eigen indeling per scherm" backTo="/settings">
       {preview && own && own.id !== viewId && (
         <Section note={`Je bekijkt nu ${values.name}, om hem aan te passen. Jouw eigen weergave is ${own.name}: die zie je weer na opnieuw openen, of met deze knop.`}>
-          <ListGroup rows={[{ icon: Eye, tone: "orange", label: `Terug naar ${own.name}`, value: "Jouw weergave", onClick: () => setPreview(null) }]} />
+          <ListGroup rows={[{ icon: Eye, tone: "orange", label: `Terug naar ${own.name}`, value: "Jouw weergave", onClick: () => { setPreview(null); navigate("/"); } }]} />
         </Section>
       )}
       <Section title="Weergaven" note="Elke weergave heeft eigen tabbladen, tegels en uiterlijk. Tik om te bekijken, te hernoemen of te kopiëren.">

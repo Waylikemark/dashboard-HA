@@ -79,7 +79,7 @@ export default function SettingsPage() {
     <SettingsScreen title="Instellingen" subtitle={several ? `Weergave: ${values.name}` : "Geldt voor iedereen in huis"} backTo="/">
       {preview && own && own.id !== values.id && (
         <Section note={`Je bekijkt nu ${values.name}, om hem aan te passen. Jouw eigen weergave is ${own.name}.`}>
-          <ListGroup rows={[{ icon: Browsers, tone: "orange", label: `Terug naar ${own.name}`, value: "Jouw weergave", onClick: () => setPreview(null) }]} />
+          <ListGroup rows={[{ icon: Browsers, tone: "orange", label: `Terug naar ${own.name}`, value: "Jouw weergave", onClick: () => { setPreview(null); navigate("/"); } }]} />
         </Section>
       )}
       <Section title="Tabbladen" note="Tik om de inhoud aan te passen. Sleep aan het greepje voor de volgorde. Het bovenste tabblad is het startscherm.">
