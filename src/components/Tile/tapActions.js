@@ -4,7 +4,6 @@ import { isUnavailable } from "../../hass/selectors.js";
 import { useHass } from "../../hass/HassContext.jsx";
 import { useNavigate } from "../../hass/navigation.js";
 import { useTap } from "../../hass/useTap.js";
-import { useSettings } from "../../settings/store.js";
 import { useDetail } from "../Detail/Detail.jsx";
 import { kindOfTile } from "./size.js";
 
@@ -15,10 +14,9 @@ export const TOGGLE_TEXT = {
   toggle: "Aan of uit", action: "Uitvoeren", cover: "Open of dicht", media: "Afspelen of pauzeren", vacuum: "Starten of terugsturen",
 };
 
-// tapSetting: the general preference (settings › appearance) for lamps and switches: "toggle" or "detail".
-export function actionsOf(tile, tapSetting = "toggle") {
+export function actionsOf(tile) {
   const kind = kindOfTile(tile);
-  const toggles = kind === "action" || (kind === "toggle" && tapSetting === "toggle");
+  const toggles = kind === "action" || (kind === "toggle");
   const fallback = {
     tap: toggles ? "toggle" : "detail",
     iconTap: kind === "toggle" ? "toggle" : undefined, // otherwise the same as tap
@@ -45,7 +43,7 @@ export function useTileActions(tile, e, onToggle) {
   const { element } = useHass();
   const detail = useDetail();
   const navigate = useNavigate();
-  const a = actionsOf(tile, useSettings().values.appearance.tap);
+  const a = actionsOf(tile);
   const run = (action) => () => {
     if (action === "none") return;
     if (action === "ha") return openInHA(element, e.entity_id);

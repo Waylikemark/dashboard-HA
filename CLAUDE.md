@@ -36,7 +36,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   - `columns` (3/4/6/8/9/12 van 12) en `rows` (1–6): `Tile/size.js`; slepen aan de hoek: `components/SizePicker/`.
   - `controls`: wat erin zit ("features"), `Tile/controls.js` + `Control.jsx`. Niet ingesteld: elke extra rij toont het volgende.
   - `content`: tekst onder de naam (`hass/content.js`). `color`: kleur als hij aan is.
-  - `actions` {tap, iconTap, hold, doubleTap}: `Tile/tapActions.js`. Algemene voorkeur voor lampen/schakelaars: `appearance.tap`.
+  - `actions` {tap, iconTap, hold, doubleTap}: `Tile/tapActions.js`. Lampen/schakelaars: tikken = schakelen; omdraaien kan alleen per tegel (geen algemene instelling meer).
   Nieuwe bediening: geval in `Control.jsx`, naam en voorwaarde in `controls.js`.
 - Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.

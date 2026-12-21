@@ -76,7 +76,7 @@ describe("changing the layout", () => {
     expect(sizeOf({ entity: "light.a", columns: 5, rows: 99 })).toEqual({ columns: 6, rows: 6 });
   });
   it("appearance: glass and automatic by default; nonsense falls back", () => {
-    expect(sanitize({ appearance: { mode: "x" } }).appearance).toEqual({ mode: "auto", background: "tab", tap: "toggle", glass: true });
+    expect(sanitize({ appearance: { mode: "x" } }).appearance).toEqual({ mode: "auto", background: "tab", glass: true });
   });
   it("condition: resume only while paused", () => {
     const resume = DEMO_TABS[2].groups[2].tiles.at(-1);
@@ -140,10 +140,9 @@ describe("touch", () => {
     expect(actionsOf({ entity: "cover.a" }).tap).toBe("detail");
     expect(actionsOf({ entity: "sensor.a" })).toMatchObject({ tap: "detail", hold: "detail" });
   });
-  it("swapped, in general and per tile", () => {
-    expect(actionsOf(lamp, "detail")).toMatchObject({ tap: "detail", iconTap: "toggle", hold: "toggle" });
+  it("swapped per tile", () => {
     expect(actionsOf({ ...lamp, actions: { tap: "detail", hold: "toggle" } })).toMatchObject({ tap: "detail", iconTap: "detail", hold: "toggle" });
-    expect(actionsOf({ entity: "script.a" }, "detail").tap).toBe("toggle");
+    expect(actionsOf({ entity: "script.a" }).tap).toBe("toggle");
   });
 });
 
