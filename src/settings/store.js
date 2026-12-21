@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { isBadge, isSubtitleItem } from "./header.js";
 
 // The settings are stored in Home Assistant itself ("frontend system data", since HA 2025.12):
 // everyone in the house reads them, only administrators may change them.
@@ -25,6 +26,9 @@ export function sanitize(o) {
       name: String(g.name ?? ""),
       tiles: list(g.tiles).map(sanitizeTile).filter(Boolean),
     })),
+    // undefined = not chosen yet (see header.js); an array, also an empty one, is the choice
+    subtitle: Array.isArray(t.subtitle) ? t.subtitle.filter(isSubtitleItem) : undefined,
+    badges: Array.isArray(t.badges) ? t.badges.filter(isBadge) : undefined,
   }));
   return {
     tabs: tabs.length ? tabs : null, // null = the default layout (defaultLayout.js)

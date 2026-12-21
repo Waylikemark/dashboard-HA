@@ -9,9 +9,10 @@ import SidebarButton from "../components/SidebarButton/SidebarButton.jsx";
 import GlassButton from "../components/GlassButton/GlassButton.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useNavigate, useRoute } from "../hass/navigation.js";
-import { dateText, greetingFor, useNow } from "../hass/useNow.js";
-import { WEATHER_TEXT, entitiesIn, formatNumber, isAlarm, entityName, statusText, firstName, weather } from "../hass/selectors.js";
-import { iconById, weatherIcon } from "../icons/index.js";
+import { greetingFor, useNow } from "../hass/useNow.js";
+import { Badges, Subtitle } from "../components/TabHeader/TabHeader.jsx";
+import { isAlarm, entityName, statusText, firstName } from "../hass/selectors.js";
+import { iconById } from "../icons/index.js";
 import { tileEntities, tabsFrom } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 
@@ -117,7 +118,7 @@ export default function TabsPage() {
             }}
           >
             <div className="tabs-content">
-              {i === 0 ? <Greeting tabs={tabs} /> : <header className="page-hero"><h1>{tab.name}</h1></header>}
+              {i === 0 ? <Greeting tabs={tabs} tab={tab} /> : <header className="page-hero"><h1>{tab.name}</h1><Subtitle tab={tab} index={i} /><Badges tab={tab} index={i} /></header>}
               {tab.groups.length ? (
                 <div className="tabs-groups">{tab.groups.map((g) => <Group key={g.id} group={g} />)}</div>
               ) : (
@@ -132,14 +133,10 @@ export default function TabsPage() {
   );
 }
 
-// Heading of the start screen: greeting, date and weather, who is home and, only when there is one, an alarm.
-function Greeting({ tabs }) {
+// Heading of the start screen: greeting, subtitle and badges (see TabHeader) and, only when there is one, an alarm.
+function Greeting({ tabs, tab }) {
   const { hass } = useHass();
-  const { values } = useSettings();
   const now = useNow();
-  const w = weather(hass, values.weather);
-  const WeatherIcon = w && weatherIcon(w.state);
-  const people = entitiesIn(hass, "person").filter((p) => !values.hiddenPeople.includes(p.entity_id));
   // Sensors that are on any of the tabs, with the name of that tab.
   const tabOf = new Map(tabs.flatMap((t) => t.groups.flatMap((g) => g.tiles.flatMap(tileEntities).map((id) => [id, t.name]))));
   const alarms = [...tabOf.keys()].map((id) => hass.states[id]).filter((e) => e && isAlarm(e));
@@ -147,23 +144,8 @@ function Greeting({ tabs }) {
   return (
     <header className="page-hero greeting">
       <h1>{greetingFor(now)}{who && `, ${who}`}</h1>
-      <p className="greeting-date">
-        <span>{dateText(now)}</span>
-        {w && w.state !== "unavailable" && (
-          <span><WeatherIcon size={18} weight="fill" /> {formatNumber(w.attributes.temperature, 0)}° {WEATHER_TEXT[w.state] ?? ""}</span>
-        )}
-      </p>
-      {people.length > 0 && (
-        <ul className="people">
-          {people.map((p) => (
-            <li key={p.entity_id} className={p.state === "home" ? "is-home" : ""}>
-              {p.attributes.entity_picture ? <img src={p.attributes.entity_picture} alt="" /> : <b aria-hidden>{entityName(p)[0]}</b>}
-              <span>{entityName(p)}</span>
-              <small>{statusText(hass, p)}</small>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Subtitle tab={tab} index={0} />
+      <Badges tab={tab} index={0} />
       {alarms.map((e) => (
         <div key={e.entity_id} className="alarm" role="alert">
           <WarningCircle size={26} weight="fill" /> <span><b>{statusText(hass, e)}</b> {entityName(e)} · {tabOf.get(e.entity_id)}</span>

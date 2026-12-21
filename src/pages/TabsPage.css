@@ -20,9 +20,12 @@
 .greeting-date span { display: inline-flex; align-items: center; gap: 5px; }
 .greeting-date span:first-child::first-letter { text-transform: uppercase; }
 .people { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
-.people li { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 5px; border-radius: 999px; background: var(--tile); box-shadow: var(--tile-border); font-size: 14px; font-weight: 600; }
+.people li { display: flex; height: 40px; border-radius: 999px; background: var(--tile); box-shadow: var(--tile-border); font-size: 14px; font-weight: 600; }
+.people button { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 14px 0 5px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.people button:disabled { cursor: default; }
 .people small { font-size: 13px; font-weight: 400; color: var(--label-2); }
 .people :is(img, b) { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--pressed); color: var(--label-2); font-size: 13px; }
-.people li:not(.is-home) :is(img, b) { filter: grayscale(1); opacity: 0.6; }
+.people li:not(.is-home, .is-entity) :is(img, b) { filter: grayscale(1); opacity: 0.6; }
 .people .is-home b { background: var(--green); color: #fff; }
+.people .is-entity.is-on b { background: var(--blue); color: #fff; }
 .alarm { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 20px; background: var(--red); color: #fff; font-size: 16px; }

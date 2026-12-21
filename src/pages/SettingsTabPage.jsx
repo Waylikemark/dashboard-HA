@@ -1,10 +1,11 @@
-import { CaretRight, Plus, SquaresFour, TextAa } from "@phosphor-icons/react";
+import { CaretRight, Plus, SquaresFour, TextAa, TextAlignLeft } from "@phosphor-icons/react";
 import { COLOR_NAMES, TAB_COLORS, colorOfTab } from "../components/Background/Background.jsx";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
+import { badgesOf, subtitleOf } from "../settings/header.js";
 import { addGroup, inOrder, tabsFrom, removeTab, updateTab } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { DangerButton, IconPicker, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
@@ -39,6 +40,15 @@ export default function SettingsTabPage({ tabId }) {
               />
             )}
             <ListGroup rows={[{ icon: Plus, tone: "green", label: "Groep toevoegen", onClick: () => navigate(settingsPath(tabId, addGroup(hass, tabId))) }]} />
+          </Section>
+          <Section title="Onder de titel" note="De regel met datum, weer of waarden, en de badges.">
+            <ListGroup
+              rows={[{
+                icon: TextAlignLeft, tone: "orange", label: "Ondertitel en badges",
+                value: `${subtitleOf(tab, tabs.indexOf(tab), values).length} onderdelen · ${badgesOf(hass, tab, tabs.indexOf(tab), values).length} badges`,
+                onClick: () => navigate(settingsPath(tabId, "header")),
+              }]}
+            />
           </Section>
           <Section title="Naam en icoon">
             <FieldRow icon={TextAa} label="Naam" value={tab.name} placeholder="Naam" onChange={(t) => t && update({ name: t })} />

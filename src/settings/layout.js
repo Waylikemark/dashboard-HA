@@ -7,7 +7,7 @@ export const tabsFrom = (values) => values.tabs ?? DEFAULT_TABS;
 export const currentTabs = () => tabsFrom(settings());
 
 let counter = 0;
-const newId = () => `n${Date.now().toString(36)}${(counter++).toString(36)}`;
+export const newId = () => `n${Date.now().toString(36)}${(counter++).toString(36)}`;
 
 const updateTabs = (hass, fn) => save(hass, (w) => ({ ...w, tabs: fn(w.tabs ?? structuredClone(DEFAULT_TABS)) }));
 const updateById = (list, id, fn) => list.map((x) => (x.id === id ? fn(x) : x));
@@ -24,6 +24,10 @@ export function addTab(hass) {
   updateTabs(hass, (tabs) => [...tabs, { id, name: "Nieuw", icon: "squares", groups: [] }]);
   return id;
 }
+
+// Subtitle and badges under the title of a tab (see header.js)
+export const setSubtitle = (hass, tabId, items) => updateTab(hass, tabId, (t) => ({ ...t, subtitle: items }));
+export const setBadges = (hass, tabId, items) => updateTab(hass, tabId, (t) => ({ ...t, badges: items }));
 
 // Groups
 export const updateGroup = (hass, tabId, groupId, fn) =>
