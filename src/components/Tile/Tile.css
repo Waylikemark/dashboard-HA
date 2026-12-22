@@ -129,3 +129,12 @@
 
 .tile-select { flex: none; max-width: 55%; height: 44px; margin-right: 14px; padding: 0; font-size: 16px; color: var(--label-2); }
 .tile-below > .tile-select { margin-right: 0; }
+
+/* Graph of a measurement: from edge to edge along the bottom, and it takes all the height there is. Tapping it is tapping the tile. */
+.tile .tile-below > .tile-graph { flex: 1 1 54px; margin: 0 -10px -10px; border-radius: 0 0 20px 20px; overflow: hidden; display: grid; place-items: center; }
+.tile-below:has(> .tile-graph) { pointer-events: none; }
+.tile-graph svg { display: block; width: 100%; height: 100%; min-height: 0; position: absolute; inset: 0; }
+.tile-graph { position: relative; color: var(--label-2); font-size: 13px; }
+.tile-graph polyline { fill: none; stroke: var(--color); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.tile:has(> .tile-below > .tile-graph) > .tile-head::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.tile:has(> .tile-below > .tile-graph) .tile-icon { position: relative; z-index: 1; }

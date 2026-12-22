@@ -5,6 +5,7 @@ Een rustig dashboard in iOS-stijl als eigen pagina in Home Assistant (`panel_cus
 - Een tabblad per kamer, met tegels voor lampen, rolluiken, thermostaat, muziek, stofzuiger, sensoren en scripts.
 - Alles stel je in op het scherm zelf: tabbladen, tegels, namen, iconen, formaat en kleuren. Geen YAML.
 - Meerdere weergaven, bijvoorbeeld een voor je telefoon en een voor een muurtablet. Je kiest per account wie wat ziet.
+- Een grafiek in de tegel van een meting, zoals de buitentemperatuur.
 - Lang indrukken opent een blad met bediening, geschiedenis en activiteit; bij personen ook een kaart met de locatie.
 - Het toont alleen standen die Home Assistant echt heeft gemeld.
 - Instellingen staan in Home Assistant en gelden op al je apparaten.

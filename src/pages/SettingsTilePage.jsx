@@ -5,7 +5,7 @@ import Glass from "../components/Glass/Glass.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
 import SizePicker from "../components/SizePicker/SizePicker.jsx";
 import { kindOfTile } from "../components/Tile/size.js";
-import { CONTROLS, canInline, chooseControls, possibleControls, setInline, visibleControls } from "../components/Tile/controls.js";
+import { CONTROLS, GRAPH_HOURS, canInline, chooseControls, graphHoursOf, possibleControls, setInline, visibleControls } from "../components/Tile/controls.js";
 import { GESTURES, TOGGLE_TEXT, actionsOf, powerDefault } from "../components/Tile/tapActions.js";
 import { COLOR_NAMES, TAB_COLORS } from "../components/Background/Background.jsx";
 import TextField from "../components/controls/TextField/TextField.jsx";
@@ -80,7 +80,7 @@ function SizePanel({ hass, tile, e, ids, update }) {
         )}
       </Section>
       {can.length > 0 && (
-        <Section title="Bediening in de tegel" note={tile.inline ? "Inline: één bediening naast de naam, op volle breedte. Kies je een andere, dan wisselt hij." : "Zet je iets aan, dan groeit de tegel mee. Maak je hem zelf hoger, dan komt het volgende vanzelf in beeld."}>
+        <Section title={can.join() === "graph" ? "In de tegel" : "Bediening in de tegel"} note={tile.inline ? "Inline: één bediening naast de naam, op volle breedte. Kies je een andere, dan wisselt hij." : "Zet je iets aan, dan groeit de tegel mee. Maak je hem zelf hoger, dan komt het volgende vanzelf in beeld."}>
           {canInline(e) && (
             <Segmented
               label="Plaats van de bediening" value={tile.inline ? "inline" : "below"}
@@ -92,6 +92,11 @@ function SizePanel({ hass, tile, e, ids, update }) {
             <SortableList items={included.map((b) => ({ id: b, label: CONTROLS[b] }))} renderRow={(b) => row(b.id)} onReorder={(list) => update((x) => chooseControls(x, e, list))} />
           )}
           {excluded.length > 0 && <Glass className="list-group">{excluded.map((b) => <div key={b} className="list-row">{row(b)}</div>)}</Glass>}
+        </Section>
+      )}
+      {included.includes("graph") && (
+        <Section title="Periode van de grafiek" note="Hoe hoger de tegel, hoe hoger de grafiek. Laagste, hoogste en de waarde per moment zie je in het detailblad.">
+          <Segmented label="Periode van de grafiek" value={graphHoursOf(tile)} options={GRAPH_HOURS} onChange={(h) => update((x) => withOption(x, "graphHours", h === 24 ? undefined : h))} />
         </Section>
       )}
       {tile.members && (
@@ -137,7 +142,8 @@ function LookPanel({ hass, tile, e, update, set }) {
   const content = tile.content;
   const options = e ? contentOptions(hass, e) : [];
   const setContent = (list) => update(({ content: _removed, ...x }) => (list ? { ...x, content: list } : x));
-  const ownColor = e && ["toggle", "cover", "vacuum"].includes(kind) && domainOf(tile.entity) !== "light";
+  const graph = visibleControls(tile, e).includes("graph");
+  const ownColor = graph || e && ["toggle", "cover", "vacuum"].includes(kind) && domainOf(tile.entity) !== "light";
   return (
     <>
       <Section title="Naam" note={tile.members ? undefined : "Laat leeg voor de naam uit Home Assistant."}>
@@ -166,7 +172,7 @@ function LookPanel({ hass, tile, e, update, set }) {
         </Section>
       )}
       {ownColor && (
-        <Section title="Kleur als hij aan is">
+        <Section title={graph ? "Kleur van de grafiek" : "Kleur als hij aan is"}>
           <div className="settings-colors" role="radiogroup" aria-label="Kleur">
             <button type="button" role="radio" aria-checked={!tile.color} aria-label="Automatisch" className="is-auto" style={{ "--color": "var(--gray)" }} onClick={() => set("color", undefined)}>A</button>
             {TAB_COLORS.map((k) => (

@@ -3,11 +3,12 @@
 // Without a choice of your own: every extra row of height shows the next control from the list.
 // With your own choice (tile.controls) that list applies, in that order. What does not fit in the height is left out.
 import { canDim, canColor, canColorTemp, mediaCan, coverCan, kindOf, vacuumCan } from "../../hass/selectors.js";
+import { historyKind } from "../Detail/history.js";
 import { FULL_WIDTH, sizeOf } from "./size.js";
 
 export const CONTROLS = {
   brightness: "Helderheid", colorTemp: "Warm of koel wit", swatches: "Kleuren", color: "Kleurbalk", effect: "Effect",
-  buttons: "Knoppen", position: "Positie", targetTemp: "Temperatuur − en +", mode: "Modus", volume: "Volume", choice: "Keuzelijst",
+  buttons: "Knoppen", position: "Positie", targetTemp: "Temperatuur − en +", mode: "Modus", volume: "Volume", choice: "Keuzelijst", graph: "Grafiek",
 };
 // These also fit beside the text, on a one-row tile of full width.
 const BESIDE = ["buttons", "targetTemp", "choice"];
@@ -31,7 +32,8 @@ export function possibleControls(e) {
     media: () => ["buttons", mediaCan(e).volume && "volume"],
     choice: () => ["choice"],
   }[kindOf(e.entity_id)]?.();
-  return (list || []).filter(Boolean);
+  // Measurements: how the number went (TileGraph.jsx).
+  return [...(list || []), historyKind(e) === "graph" && "graph"].filter(Boolean);
 }
 
 export function controlLayout(tile, e) {
@@ -45,6 +47,10 @@ export const visibleControls = (tile, e) => {
   const { beside, below } = controlLayout(tile, e);
   return beside ? [beside] : below;
 };
+
+// How far back the graph in a tile goes, in hours (tile.graphHours).
+export const GRAPH_HOURS = [{ value: 6, label: "6 u" }, { value: 12, label: "12 u" }, { value: 24, label: "24 u" }, { value: 168, label: "7 d" }];
+export const graphHoursOf = (tile) => (GRAPH_HOURS.some((h) => h.value === tile?.graphHours) ? tile.graphHours : 24);
 
 // Choose the controls yourself. The height grows or shrinks along, so everything always fits.
 export function chooseControls(tile, e, list) {

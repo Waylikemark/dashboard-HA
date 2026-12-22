@@ -129,6 +129,10 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   één bediening naast de naam; dwingt volle breedte en 1 rij af, `setInline` in `Tile/controls.js`; alleen bij lampen). De kaart zelf is
   geen dimmer meer (`DimSurface` is bewust verwijderd: werkte slecht op touch). Wijzig je de breedte of hoogte zelf, of zet je een tweede
   bediening aan, dan vervalt `inline` (`chooseControls`).
+- Grafiek in een tegel (`Tile/TileGraph.jsx`, bediening `graph` in `controls.js`): alleen bij metingen (`historyKind` = "graph"), vanaf 2 rijen, van rand tot rand onderin en hoger als de tegel hoger is.
+  Periode `tile.graphHours` (6/12/24/168, standaard 24), kleur `tile.color`. Geschiedenis één keer laden, daarna elke nieuwe meting erbij; na meer dan 5 minuten slapen opnieuw laden. Lijn uit `trendRuns`
+  (`Detail/history.js`): was de sensor onbereikbaar, dan blijft er een gat. Geen cijfers of bubbel in de tegel (die staan in het detailblad); tikken op de grafiek = tikken op de tegel.
+- Namen van iets nieuws: een nieuw tabblad heet "Nieuw" (`NEW_TAB`), maar het naamveld toont dat als voorbeeldtekst; een nieuwe groep heeft een lege naam (geen kopje).
 - Soorten cover (`hass/covers.js`): rolluik, luifel, gordijn, garagedeur, poort, deur, raam. Automatisch uit `device_class`, per tegel te
   kiezen (`tile.coverType`, Instellingen › tegel › Uiterlijk › Soort). Eigen icoon per soort (`icons/covers.jsx`). Luifel: knoppen met uitklap-symbolen (←|→ uit, →|← in) en in het detailblad
   dezelfde staande schuif als een rolluik, maar met gestreept luifeldoek en een golfrand als vulling (`.awning` in `LevelSlider.css`;
@@ -221,7 +225,7 @@ Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel
      4. Dit dashboard via de zijbalk openen: het blijft staan.
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
-4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: grafiekje in een tegel (de grafiek bestaat nu wel in het detailblad), number/lock/fan-bediening, meerdere
+4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: number/lock/fan-bediening, meerdere
    voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
 
 ## Uitrollen naar Home Assistant
