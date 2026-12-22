@@ -110,7 +110,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   openen; op te lossen met `frontend: extra_module_url` in `ha/calm_dashboard.yaml` (moet met de hand gekopieerd worden, nog niet gedaan). Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
   Niet getest: een echte HA met een tablet-account (de demo bootst het na: `?tablet` is het account zonder beheerrechten); het account moet in `hass.user.id` staan.
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
-- Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),
+- Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Aan is minstens 1%. Aan zonder gemelde helderheid = vol (bewuste keuze van de eigenaar: leeg zou "uit" lijken, en in een groep waar alleen een niet-dimbare lamp brandt, brandt die ook vol); de tekst zegt dan "Aan", geen percentage. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),
   Munsterkerk, Kathedraal, Cuypershuis, Stadhuis. Alleen via de iconenkeuze te kiezen, nooit automatisch op naam. Combinaties van drie of
   vier gebouwen zijn bewust niet opgenomen: op 22 px worden ze een streepje.
 - Tegel van een mediaspeler (`MediaTile`, niet voor streamingkastjes): speelt hij, dan titel groot en artiest · naam eronder. Elke andere stand staat vooraan ("Gepauzeerd · ..."). Niet actief, stand-by, uit of onbekend: alleen naam en stand, ook als hij zijn laatste titel nog meldt.
@@ -261,7 +261,6 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
    - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     6. [ ] Lamp aan zonder gemelde helderheid: schuif op 100% (`brightnessPct`).
      7. [ ] "Geen effect" of "Geen app" terwijl de gemelde naam niet in de keuzelijst staat.
      8. [ ] Gekozen weer-entiteit bestaat niet meer: er komt ongemerkt een andere (`weather`).
      9. [ ] Aan-knop mediaspeler: stand-by en onbekend tellen als aan.

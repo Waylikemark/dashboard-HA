@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { settle, withRequested, expectState } from "../src/hass/requested.js";
 import { selectOption, playPause, moveCover, toggle, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume, selectSource, setPower } from "../src/hass/actions.js";
 import { contentText } from "../src/hass/content.js";
-import { hsColor, kelvin, currentColor, statusText, thermostatNow, momentText } from "../src/hass/selectors.js";
+import { brightnessPct, hsColor, kelvin, currentColor, statusText, thermostatNow, momentText } from "../src/hass/selectors.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import Tile from "../src/components/Tile/Tile.jsx";
 import { bundleNow } from "../src/components/Bundle/Bundle.jsx";
@@ -190,6 +190,13 @@ describe("a bundle only summarizes facts", () => {
     [["off", "unknown"], "1 uit · 1 onbekend"],
     [["unknown"], "Onbekend"],
   ])("lamps: %s", (states, text) => expect(summaryOf("light", states)).toBe(text));
+});
+
+it("a lamp that is on is never at 0%, and without a brightness it counts as full", () => {
+  const pct = (state, a) => brightnessPct(make("light.a", state, a));
+  expect([pct("on", { brightness: 1 }), pct("on", { brightness: 128 }), pct("on", { brightness: 255 }), pct("on", {}), pct("off", {})]).toEqual([1, 50, 100, 100, 0]);
+  expect(statusText({}, make("light.a", "on", { brightness: 1 }))).toBe("1%");
+  expect(statusText({}, make("light.a", "on", {}))).toBe("Aan"); // no number that nobody reported
 });
 
 describe("color of a lamp", () => {

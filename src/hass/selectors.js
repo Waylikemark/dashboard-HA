@@ -35,7 +35,9 @@ export const vacuumCan = (e) => ({ pause: can(e, 4), stop: can(e, 8), return_to_
 export const mediaCan = (e) => ({ volume: can(e, 4), next: can(e, 32), power: can(e, 128) && can(e, 256) });
 
 // ---- Lamps ----
-export const brightnessPct = (e) => (isOn(e) ? Math.round((e.attributes.brightness ?? 255) / 2.55) : 0);
+// On is at least 1%, as in Home Assistant: 0% would say it is off. On without a brightness counts as full, on purpose (choice of the owner):
+// an empty slider would contradict "on", and in a group where only a lamp without a dimmer is on, that lamp does burn at full.
+export const brightnessPct = (e) => (isOn(e) ? Math.max(1, Math.round((e.attributes.brightness ?? 255) / 2.55)) : 0);
 const colorModes = (e) => e.attributes.supported_color_modes ?? [];
 export const canDim = (e) => colorModes(e).some((m) => m !== "onoff");
 export const canColorTemp = (e) => colorModes(e).includes("color_temp");
