@@ -53,6 +53,8 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   De naam is weg te laten (`item.showName`; standaard: bij badges aan, in de ondertitel alleen als je een naam invult, zie `showsName`):
   sommige waarden spreken voor zich. De instelpagina toont altijd een voorbeeld van het hele onderdeel (icoon, naam, tekst), met
   dezelfde componenten als op de pagina zelf (`Badge` en `SubtitleItem` in `TabHeader`).
+- Begroeting ("Goedemorgen, ..."): titel van het eerste tabblad, standaard aan. Uit te zetten bij Instellingen › eerste tabblad › Begroeting (`tab.greeting = false`, `greets` in `settings/header.js`,
+  dus per weergave); dan staat de naam van het tabblad er, zoals bij de andere tabbladen.
 - Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
 - Weergave (Instellingen › Weergave, geldt voor de weergave die je bekijkt, zie hieronder): licht/donker/automatisch, achtergrond (standaard een kleur

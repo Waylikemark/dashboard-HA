@@ -8,6 +8,9 @@ export const isSubtitleItem = (x) =>
   Boolean(x) && typeof x.id === "string" && (x.type === "date" || x.type === "weather" || (x.type === "entity" && typeof x.entity === "string"));
 export const isBadge = (x) => Boolean(x) && typeof x.id === "string" && typeof x.entity === "string";
 
+// The first tab greets you instead of showing its name, unless you turned that off (tab.greeting = false).
+export const greets = (tab, index) => index === 0 && tab.greeting !== false;
+
 export function subtitleOf(tab, index, values) {
   if (Array.isArray(tab.subtitle)) return tab.subtitle;
   if (index !== 0) return [];
