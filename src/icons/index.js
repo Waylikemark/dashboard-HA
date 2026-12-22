@@ -7,6 +7,7 @@ import {
   Robot, Rows, SpeakerHifi, Sparkle, SquaresFour, Stairs, Stop, Sun, Television, Thermometer, Toilet, Trash, TreeEvergreen,
   User, WashingMachine, Wind,
 } from "@phosphor-icons/react";
+import { Helmet, RaceCar } from "./race.jsx";
 import { Awning, Curtain, Gate, WindowPane } from "./covers.jsx";
 import { Streamer } from "./media.jsx";
 import { Cathedral, Cuypershuis, Munsterkerk, Skyline, TownHall } from "./roermond.jsx";
@@ -20,7 +21,7 @@ export const ICONS = [
   ["kitchen", "Keuken", CookingPot], ["food", "Eten", ForkKnife], ["bed", "Bed", Bed], ["baby", "Baby", Baby],
   ["bath", "Bad", Bathtub], ["toilet", "Toilet", Toilet], ["washer", "Wasmachine", WashingMachine], ["desk", "Bureau", Desk],
   ["book", "Boeken", BookOpen], ["game", "Spelletjes", GameController], ["sport", "Sport", Barbell], ["door", "Deur", Door],
-  ["stairs", "Trap", Stairs], ["garage", "Garage", Garage], ["car", "Auto", Car], ["race", "Finishvlag", FlagCheckered], ["plant", "Plant", Plant],
+  ["stairs", "Trap", Stairs], ["garage", "Garage", Garage], ["car", "Auto", Car], ["race", "Finishvlag", FlagCheckered], ["race-car", "Raceauto", RaceCar], ["helmet", "Racehelm", Helmet], ["plant", "Plant", Plant],
   ["tree", "Boom", TreeEvergreen], ["lamp", "Lamp", Bulb], ["floor-lamp", "Vloerlamp", FloorLamp],
   ["table-lamp", "Tafellamp", TableLamp], ["pendant-lamp", "Hanglamp", PendantLamp], ["ring-lamp", "Ringlamp", RingLamp],
   ["ceiling-lamp", "Plafondlamp", CeilingLamp], ["spot", "Spot", Spot], ["led-strip", "Ledstrip", LedStrip],

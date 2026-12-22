@@ -143,7 +143,7 @@ export const DEMO_TABS = [
     ],
   },
   {
-    id: "f1", name: "F1", icon: "race",
+    id: "f1", name: "F1", icon: "race-car",
     groups: [
       { id: "weekend", name: "", tiles: [{ id: "next-race", f1: "next_race" }] },
       { id: "standings", name: "", tiles: [{ id: "drivers", f1: "standings" }, { id: "teams", f1: "standings", teams: true, top: 3 }] },

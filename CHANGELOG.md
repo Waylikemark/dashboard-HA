@@ -3,6 +3,17 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.12.0 (22 december 2026)
+
+### Nieuw
+- **Toevoegen aan een groep gaat via één knop**, in plaats van vier. Je kiest tussen apparaten en blokken; zoeken doorzoekt allebei (#39).
+  - **Apparaten** staan per ruimte, zoals in Home Assistant. Tik je er een aan, dan kies je eerst hoe hij eruitziet, met echte voorbeelden. Daarna kun je meteen de volgende toevoegen.
+  - **Blokken** hebben een klein voorbeeld: titel, ondertitel, gegroepeerde kaart en F1. "F1 toevoegen" is dus geen losse knop meer.
+- Iconen "Raceauto" en "Racehelm" (#39).
+
+### Gewijzigd
+- Ook bij het kiezen van badges, voorwaarden en apparaten voor een gegroepeerde kaart staan entiteiten nu per ruimte (#39).
+
 ## 1.11.0 (22 december 2026)
 
 ### Nieuw

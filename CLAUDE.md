@@ -71,6 +71,11 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   Afgesproken vervolg: deel 2 = race control, onderzoeken en straffen, tv-vertraging, en een tabblad dat tijdens een sessie vanzelf omschakelt (uit te zetten); deel 3 = FIA-documenten, pdf in het detailblad in een `iframe` rechtstreeks van
   fia.com (door de eigenaar getest op iPhone en tablet met de Webpagina-kaart: werkt). Teamradio voorlopig niet: vraagt ongeveer elke 30 dagen opnieuw inloggen met een browserextensie; zelf laten inloggen met een wachtwoord doen we niet.
   Versie 7 van F1 Sensor (nu bèta) schrapt hun losse kaarten.
+- Toevoegen aan een groep (`pages/AddPage.jsx`, route `/settings/<tab>/<groep>/new`): één knop, naar voorbeeld van de kaartkiezer van HA. Twee delen: Apparaten (per ruimte, `hass/rooms.js`: ruimte van de entiteit, anders van het apparaat) en
+  Blokken (alles wat geen los apparaat is, met een voorbeeld; F1 alleen als F1 Sensor er is). Zoeken gaat door beide. Een nieuw soort blok: zet het in de lijst bovenaan `AddPage.jsx`, nooit een losse knop op de groepspagina.
+  Bij een apparaat kies je eerst een vorm (`.../new/<entiteit>`, keuze van de eigenaar): kant-en-klare combinaties van formaat en bediening in `Tile/looks.js`, met echte tegels als voorbeeld. Daarna terug naar de lijst voor het volgende apparaat.
+  Staat het apparaat al in de groep, dan wisselt een andere vorm alleen `columns`, `rows`, `controls` en `inline`. `EntityRooms` (`PickPage.jsx`) is dezelfde lijst voor badges, voorwaarden en leden van een gegroepeerde kaart, daar met vinkjes.
+- Iconen voor racen (`icons/race.jsx`: `race-car`, `helmet`): eigen tekeningen; het officiële F1-logo is een merk en nemen we niet over.
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
 - Weergave (Instellingen › Weergave, geldt voor de weergave die je bekijkt, zie hieronder): licht/donker/automatisch, achtergrond (standaard een kleur
   per tabblad, of effen), liquid glass aan/uit. Kleuren staan in `styles/tokens.css` (`data-mode="dark"`).

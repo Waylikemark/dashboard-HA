@@ -11,9 +11,9 @@ import SettingsTabPage from "./pages/SettingsTabPage.jsx";
 import SettingsHeaderPage from "./pages/SettingsHeaderPage.jsx";
 import SettingsHeaderItemPage from "./pages/SettingsHeaderItemPage.jsx";
 import SettingsGroupPage from "./pages/SettingsGroupPage.jsx";
-import { PickF1 } from "./pages/SettingsF1Page.jsx";
 import SettingsTilePage from "./pages/SettingsTilePage.jsx";
-import { PickMembers, PickTiles, PickCondition, PickHeader } from "./pages/PickPage.jsx";
+import AddPage, { PickLook } from "./pages/AddPage.jsx";
+import { PickMembers, PickCondition, PickHeader } from "./pages/PickPage.jsx";
 import PageStack from "./components/PageStack/PageStack.jsx";
 import { DetailProvider } from "./components/Detail/Detail.jsx";
 import { useHass } from "./hass/HassContext.jsx";
@@ -36,8 +36,8 @@ import { resetEdges, setEdges } from "./hass/edges.js";
 //   /settings/<tab>/header/subtitle         pick entities for the subtitle (or /badges)
 //   /settings/<tab>/header/subtitle/<item>  one entity there: name, text, icon, remove
 //   /settings/<tab>/<group>                 group: name, tiles
-//   /settings/<tab>/<group>/new             pick tiles
-//   /settings/<tab>/<group>/f1              pick a block with F1 data
+//   /settings/<tab>/<group>/new             add something: a device, a title, a block
+//   /settings/<tab>/<group>/new/<entity>    how should this device look?
 //   /settings/<tab>/<group>/<tile>          tile: name, icon, options
 //   /settings/<tab>/<group>/<tile>/condition pick a condition
 //   /settings/<tab>/<group>/<tile>/members  pick the cards of a bundle
@@ -49,10 +49,9 @@ function choosePage([first, tab, group, tile, sub]) {
   if (tab === "views") return group ? <SettingsViewPage viewId={group} /> : <SettingsViewsPage />;
   if (group === "header" && sub) return <SettingsHeaderItemPage tabId={tab} kind={tile} itemId={sub} />;
   if (group === "header") return tile ? <PickHeader tabId={tab} kind={tile} /> : <SettingsHeaderPage tabId={tab} />;
+  if (tile === "new") return sub ? <PickLook {...ids} entityId={sub} /> : <AddPage {...ids} />;
   if (sub === "members") return <PickMembers {...ids} />;
   if (sub) return <PickCondition {...ids} />;
-  if (tile === "new") return <PickTiles {...ids} />;
-  if (tile === "f1") return <PickF1 {...ids} />;
   if (tile) return <SettingsTilePage {...ids} />;
   if (group) return <SettingsGroupPage {...ids} />;
   if (tab) return <SettingsTabPage {...ids} />;
