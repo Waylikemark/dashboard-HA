@@ -4,10 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { settle, withRequested, expectState } from "../src/hass/requested.js";
 import { selectOption, playPause, moveCover, toggle, turn, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume, selectSource, setPower } from "../src/hass/actions.js";
 import { contentText } from "../src/hass/content.js";
-import { brightnessPct, hsColor, kelvin, currentColor, statusText, thermostatNow, momentText } from "../src/hass/selectors.js";
+import { brightnessPct, hsColor, kelvin, currentColor, statusText, thermostatNow, momentText, isAssumed, stepsVolume } from "../src/hass/selectors.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import Tile from "../src/components/Tile/Tile.jsx";
 import { bundleNow } from "../src/components/Bundle/Bundle.jsx";
+import OnOffButtons from "../src/components/Detail/OnOffButtons.jsx";
 import { RaceControlView } from "../src/components/F1/RaceControl.jsx";
 
 const make = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
@@ -234,5 +235,23 @@ describe("race control", () => {
     expect(show({ track, trackStale: true })).toContain(text);
     expect(show({ track })).not.toContain(text);
     expect(show({ track: null, trackStale: true })).not.toContain(text); // no state shown, so nothing to warn about
+  });
+});
+
+describe("a device that never reports back", () => {
+  it("is recognized by what Home Assistant says, not when it is unavailable", () => {
+    expect(isAssumed(make("switch.a", "on", { assumed_state: true }))).toBe(true);
+    expect(isAssumed(make("switch.a", "on"))).toBe(false);
+    expect(isAssumed(make("switch.a", "unavailable", { assumed_state: true }))).toBe(false);
+  });
+  it("colors what is assumed, and nothing when it is unknown", () => {
+    const pressed = (on) => [...renderToStaticMarkup(<OnOffButtons on={on} label="x" onChoose={() => {}} />).matchAll(/aria-pressed="(\w+)"/g)].map((m) => m[1]);
+    expect(pressed(true)).toEqual(["true", "false"]);
+    expect(pressed(false)).toEqual(["false", "true"]);
+    expect(pressed(null)).toEqual(["false", "false"]);
+  });
+  it("keeps the volume buttons when a player is only assumed to be off", () => {
+    expect(stepsVolume(make("media_player.a", "off", { supported_features: 1024, assumed_state: true }))).toBe(true);
+    expect(stepsVolume(make("media_player.a", "off", { supported_features: 1024 }))).toBe(false);
   });
 });

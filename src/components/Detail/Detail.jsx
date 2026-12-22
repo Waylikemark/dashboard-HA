@@ -22,8 +22,9 @@ import Info from "./Info.jsx";
 import PersonMap from "./PersonMap.jsx";
 import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js";
 import {
-  HVAC_TEXT, effectText, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, isPlayerOn, stepsVolume, thermostatNow, momentText,
+  HVAC_TEXT, effectText, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, isAssumed, isPlayerOn, stepsVolume, thermostatNow, momentText,
 } from "../../hass/selectors.js";
+import OnOffButtons from "./OnOffButtons.jsx";
 import RemotePad from "./RemotePad.jsx";
 import VolumeButtons from "./VolumeButtons.jsx";
 import { appOf, remoteOf, sourcesOf } from "../../hass/appletv.js";
@@ -342,13 +343,13 @@ function DetailControls({ e, label, icon, color, coverType, tile }) {
   if (kind === "toggle") {
     const light = domainOf(e.entity_id) === "light";
     if (light && canDim(e)) return <LampControls e={e} label={label} />;
-    // Not known whether it is on: two buttons instead of a switch that would have to be in one of both positions, as in Home Assistant.
-    if (e.state === "unknown") {
+    // Not known for sure whether it is on: a switch would have to be in one of both positions, and only offer the other one.
+    if (e.state === "unknown" || isAssumed(e)) {
       return (
-        <div className={`detail-buttons ${e._requested?.on != null ? "is-pending" : ""}`} role="group" aria-label={label}>
-          <button type="button" onClick={() => turn(hass, e, true)}>Aan</button>
-          <button type="button" onClick={() => turn(hass, e, false)}>Uit</button>
-        </div>
+        <OnOffButtons
+          on={e.state === "unknown" ? null : isOn(e)} label={label} pending={e._requested?.on != null} color={light ? "yellow" : color ?? "green"}
+          onChoose={(on) => turn(hass, e, on)}
+        />
       );
     }
     return (
@@ -475,7 +476,12 @@ function MediaControls({ e, tile }) {
   const app = appOf(e);
   return (
     <>
-      {power && (
+      {power && isAssumed(e) && (
+        <OnOffButtons
+          on={e.state === "unknown" ? null : isPlayerOn(e)} label="Aan of uit" pending={e._requested?.power != null} onChoose={(on) => setPower(hass, e, on)}
+        />
+      )}
+      {power && !isAssumed(e) && (
         <div className="round-buttons" style={{ "--light": "var(--blue)", "--on-light": "#fff" }}>
           <RoundButton
             icon={Power} role="switch" label={isPlayerOn(e) ? "Uit" : "Aan"} selected={isPlayerOn(e)} pending={e._requested?.power != null}
