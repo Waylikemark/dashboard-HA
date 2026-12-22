@@ -65,5 +65,9 @@ export function streamerStatus(e) {
   }
 }
 
+// The same in the history: only the state. The title and the app that are reported now say nothing about earlier.
+const PAST = { off: "Uit", on: "Aan", idle: "Aan", playing: "Speelt", paused: "Gepauzeerd", buffering: "Laadt" };
+export const streamerPast = (state) => PAST[state] ?? null;
+
 // The buttons of the remote, in the order of the touch pad. Names are the commands of the integration.
 export const PAD = { up: "up", down: "down", left: "left", right: "right", select: "select" };

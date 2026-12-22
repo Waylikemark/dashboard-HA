@@ -199,7 +199,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   echt; onderweg-signaal `power`): `off` is uit, élke andere stand (idle, playing, paused, buffering) is aan. Let op: HA meldt `off` ook als
   de Apple TV slaapt maar zijn HomePods nog muziek spelen; wat HA meldt, tonen we. Tekst (`streamerStatus`, alleen voor streamingkastjes, herkend op
   naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source` als HA die meldt: "Aan · Netflix"), "Aan · <titel>"
-  als er iets speelt, "Aan · <titel> · Gepauzeerd". Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
+  als er iets speelt, "Aan · <titel> · Gepauzeerd". In de geschiedenis alleen de stand (`streamerPast`: Uit, Aan, Speelt, Gepauzeerd), nooit de titel of app van nu. Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
   "Aan of uit" (`power`, `tapActions.js`); bij een streamingkastje is "Op icoon tikken" standaard "Aan of uit" (`powerDefault`), de rest blijft zoals bij andere
   spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source`
   (`selectSource`, onderweg-signaal `source`); en als er een `remote.*`-entiteit is: een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`),
@@ -260,7 +260,6 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
    - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     4. [ ] Geschiedenis van een streamingkastje toont de titel of app van nu bij oude standen (`stateLabel`).
      5. [ ] Speaker op pauze of inactief: de tegel toont alleen titel en artiest, niet de stand (`MediaTile`).
      6. [ ] Lamp aan zonder gemelde helderheid: schuif op 100% (`brightnessPct`).
      7. [ ] "Geen effect" of "Geen app" terwijl de gemelde naam niet in de keuzelijst staat.

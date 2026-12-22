@@ -6,17 +6,19 @@ import { detailRows } from "../../hass/content.js";
 import { ACTION_TEXT, HVAC_TEXT, domainOf, formatNumber, statusText } from "../../hass/selectors.js";
 import { at, average, climateSeries, fetchActivity, fetchClimate, fetchHistory, hasActivity, hasAverage, historyKind, linePath, numbers, segmentAt, shares, stats, thin, timeline, tone, trendRuns } from "./history.js";
 import { timeTicks, unitSuffix, valueTicks } from "./axis.js";
+import { isStreamer, streamerPast } from "../../hass/appletv.js";
 import { useSettings } from "../../settings/store.js";
 import Scrub from "./Scrub.jsx";
 
 const RANGES = [{ value: 6, label: "6 u" }, { value: 24, label: "24 u" }, { value: 168, label: "7 d" }];
 const HOUR = 3600_000;
 
-// What a state is called, as in history. Not statusText of the current attributes: those (brightness, position) belong to now.
+// What a state is called, as in history. Not statusText of the current attributes: those (brightness, position, title) belong to now.
 export function stateLabel(hass, e, state) {
   if (state == null) return "Geen gegevens";
   if (state === "unavailable") return "Niet bereikbaar";
   if (domainOf(e.entity_id) === "climate") return HVAC_TEXT[state] ?? state;
+  if (domainOf(e.entity_id) === "media_player" && isStreamer(hass, e) && streamerPast(state)) return streamerPast(state);
   return statusText(hass, { ...e, state, attributes: { ...e.attributes, brightness: undefined, current_position: undefined } });
 }
 

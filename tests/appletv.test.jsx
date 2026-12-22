@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import RemotePad from "../src/components/Detail/RemotePad.jsx";
 import { NO_REMOTE, isStreamer, keyboardOf, remoteOf, sourcesOf, streamerStatus } from "../src/hass/appletv.js";
+import { stateLabel } from "../src/components/Detail/Info.jsx";
 import { sendRemote, setPower } from "../src/hass/actions.js";
 import { statusText } from "../src/hass/selectors.js";
 
@@ -111,4 +112,11 @@ describe("streaming box: what it says", () => {
     expect(isStreamer(h, sonos)).toBe(false);
     expect(statusText(h, sonos)).toBe("Inactief");
   });
+});
+
+it("the history shows only the state: the title and app of now say nothing about earlier", () => {
+  const now = make("media_player.atv", "playing", { friendly_name: "Apple TV", media_title: "Film van nu", source: "Netflix" });
+  const hass = { states: { [now.entity_id]: now } };
+  expect(["off", "idle", "playing", "paused", "unavailable"].map((x) => stateLabel(hass, now, x))).toEqual(["Uit", "Aan", "Speelt", "Gepauzeerd", "Niet bereikbaar"]);
+  expect(statusText(hass, now)).toBe("Aan · Film van nu"); // now it is true
 });
