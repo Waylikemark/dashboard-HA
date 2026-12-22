@@ -138,7 +138,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   kaartdienst op. Aanwezig in HA 2026.9 en later (ouder niet nagekeken), geen gedocumenteerde interface: ontbreekt hij, dan staat er "Kaart niet beschikbaar". Locatie = laatst gemelde coördinaten,
   anders de zone waarin de persoon is (`in_zones`; zoals HA, bewust zonder vermelding), anders "Locatie niet bekend". Blauwe cirkel = onnauwkeurigheid van de gps. Slepen over de kaart verschuift de kaart, niet het blad
   (`.person-map` staat in `OWN_GESTURE`; het blad sleep je aan de titel of het streepje), knijpen of + en − zoomt. Zolang je niet sleept volgt de kaart de persoon; daarna brengt de knop linksonder je terug.
-  Kaartstijl (keuze linksboven, per apparaat bewaard in `calm-dashboard-map`): Automatisch, Licht, Donker, Rustig. HA geeft maar één kaart door (licht, geen satelliet); de andere zijn CSS-filters. "© OpenStreetMap" is verplicht. Demo: getekende nepkaart, `?nomap` = HA zonder kaartdienst. Niet getest in een echte HA.
+  Kaartstijl (keuze linksboven, per apparaat bewaard in `calm-dashboard-map`): Automatisch, Licht, Donker, Rustig. HA geeft maar één kaart door (licht, geen satelliet); de andere zijn CSS-filters. "© OpenStreetMap" is verplicht. Demo: getekende nepkaart, `?nomap` = HA zonder kaartdienst. Getest in een echte HA door de eigenaar (23-12-2026).
 - Info in het detailblad (`Detail/Info.jsx`, gegevens in `Detail/history.js`) hangt van de entiteit af. `historyKind`: cijfers
   (eenheid of `state_class`) krijgen een grafiek met laagste/gemiddeld/hoogste, al het andere een kleurenbalk zoals de geschiedenis
   van HA met per stand het percentage van de tijd (zo toont een Uptime Kuma-sensor ook zijn beschikbaarheid). Scripts, scènes en
@@ -208,14 +208,14 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   als er iets speelt, "Aan · <titel> · Gepauzeerd". In de geschiedenis alleen de stand (`streamerPast`: Uit, Aan, Speelt, Gepauzeerd), nooit de titel of app van nu. Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
   "Aan of uit" (`power`, `tapActions.js`); bij een streamingkastje is "Op icoon tikken" standaard "Aan of uit" (`powerDefault`), de rest blijft zoals bij andere
   spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (een schuif als hij een stand meldt; anders, als hij het kan en aan is, − en + (`VolumeButtons.jsx`, `stepsVolume`), zonder stand); **App** = `source_list` met `media_player.select_source`
-  (`selectSource`, onderweg-signaal `source`); en als er een `remote.*`-entiteit is: een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`),
+  (`selectSource`, onderweg-signaal `source`); en als er een `remote.*`-entiteit is: richtingknoppen (omhoog/omlaag/links/rechts/OK; geen veegvlak), Terug (`menu`),
   Beginscherm (`home`) en Afspelen/pauzeren via `remote.send_command`. De knoppen staan uit ("Zet hem aan om te bedienen") zolang de speler of de
   remote `off` meldt. De remote is een commando-entiteit: er staat nooit een stand van de Apple TV zelf, een geweigerd commando kleurt de knop
   kort rood, een onbereikbare remote zet de knoppen uit met "Niet bereikbaar". Remote zoeken: eerst `tile.remote`, anders de `remote.*` van
   hetzelfde apparaat (`hass.entities[...].device_id`), nooit raden op naam (`tile.remote = "none"`: bewust geen; Instellingen › tegel › Uiterlijk ›
   Afstandsbediening). Typen (`apple_tv.set_keyboard_text`) staat alleen als er een `binary_sensor` met "keyboard" in de id op hetzelfde apparaat is
   EN de `config_entry_id` op te halen is (`config/entity_registry/get`, alleen beheerders); het veld is uit zolang het toetsenbord niet in beeld is.
-  Niet op een echte Apple TV getest: de demo (`demo_apple_tv`) bootst het na. Het tekstveld heeft `user-select: text` (de rest van het blad niet),
+  Knoppen getest op een echte Apple TV door de eigenaar (23-12-2026); typen nog niet. De demo (`demo_apple_tv`) bootst het na. Het tekstveld heeft `user-select: text` (de rest van het blad niet),
   anders werkt typen op iOS niet.
 - Back-up (`settings/backup.js`, Instellingen › Back-up): alle instellingen als tekst bewaren en terugzetten.
 - Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen. Instelschermen (`Page.css`) scrollen nooit zijwaarts (`overflow-x: hidden`): de formaatgreep van een tegel op volle breedte steekt 18 px buiten de tegel en maakte de pagina 2 px te breed.
