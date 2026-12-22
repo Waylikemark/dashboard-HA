@@ -44,9 +44,9 @@ export function addGroup(hass, tabId) {
 
 // Titles between the tiles of a group: a title like the name of the group, or a smaller subtitle (sub).
 export const isHeading = (x) => typeof x?.heading === "string";
-export function addHeading(hass, tabId, groupId) {
+export function addHeading(hass, tabId, groupId, sub = false) {
   const id = newId();
-  updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id, heading: "" }] }));
+  updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id, heading: "", ...(sub && { sub }) }] }));
   return id;
 }
 
@@ -110,8 +110,9 @@ export const updateTile = (hass, tabId, groupId, tileId, fn) =>
   updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: updateById(g.tiles, tileId, fn) }));
 export const removeTile = (hass, tabId, groupId, tileId) =>
   updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: without(g.tiles, tileId) }));
-export const addTile = (hass, tabId, groupId, entity) =>
-  updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id: newId(), entity }] }));
+// options: the look (Tile/looks.js)
+export const addTile = (hass, tabId, groupId, entity, options = {}) =>
+  updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id: newId(), entity, ...options }] }));
 // Bundle: several devices in one card.
 export const tileEntities = (tile) => (isHeading(tile) || isF1(tile) ? [] : (tile.members ?? [tile]).map((x) => x.entity));
 export const tileName = (hass, tile) =>

@@ -1,42 +1,18 @@
 import { useEffect, useState } from "react";
-import { CaretRight, Timer } from "@phosphor-icons/react";
+import { Timer } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
-import Glass from "../components/Glass/Glass.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import F1Block from "../components/F1/F1Block.jsx";
 import Segmented from "../components/controls/Segmented/Segmented.jsx";
 import Stepper from "../components/controls/Stepper/Stepper.jsx";
 import Switch from "../components/controls/Switch/Switch.jsx";
 import { useHass } from "../hass/HassContext.jsx";
-import { useGoBack } from "../hass/navigation.js";
-import { BLOCKS, TOP, blockName } from "../f1/blocks.js";
+import { TOP, blockName } from "../f1/blocks.js";
 import { CHECKED_VERSION, DOMAIN, MINIMUM_VERSION, compareVersions } from "../f1/contract.js";
-import { addF1, tabsFrom, updateTile, withOption } from "../settings/layout.js";
+import { tabsFrom, updateTile, withOption } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { MorePanel } from "./SettingsTilePage.jsx";
-import { RowIcon, SettingsScreen, settingsPath } from "./parts.jsx";
-
-// Gear › tab › group › "F1 toevoegen": which block?
-export function PickF1({ tabId, groupId }) {
-  const { hass } = useHass();
-  const back = useGoBack(settingsPath(tabId, groupId));
-  const group = tabsFrom(useSettings().values).find((t) => t.id === tabId)?.groups.find((g) => g.id === groupId);
-  return (
-    <SettingsScreen title="F1 toevoegen" subtitle={group?.name} backTo={settingsPath(tabId, groupId)} exists={Boolean(group)}>
-      <Section note="De gegevens komen van de integratie F1 Sensor in je Home Assistant.">
-        <Glass className="list-group">
-          {Object.entries(BLOCKS).map(([f1, { label, icon, about }]) => (
-            <button key={f1} type="button" className="list-row" onClick={() => { back(); addF1(hass, tabId, groupId, { f1 }); }}>
-              <RowIcon icon={icon} tone="red" />
-              <span className="list-row-label">{label}<small className="settings-sub">{about}</small></span>
-              <CaretRight size={14} weight="bold" className="list-row-chevron" />
-            </button>
-          ))}
-        </Glass>
-      </Section>
-    </SettingsScreen>
-  );
-}
+import { SettingsScreen, settingsPath } from "./parts.jsx";
 
 // Which version of F1 Sensor runs here, and is that one we have looked at?
 function useVersionText(hass) {
