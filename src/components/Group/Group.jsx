@@ -2,6 +2,7 @@ import F1Block from "../F1/F1Block.jsx";
 import Tile from "../Tile/Tile.jsx";
 import { sizeOf } from "../Tile/size.js";
 import { useHass } from "../../hass/HassContext.jsx";
+import { showsNow, useSession } from "../../f1/session.js";
 import { isF1, sectionsOf, shouldShow } from "../../settings/layout.js";
 
 // Grid of tiles, each in its own size.
@@ -24,7 +25,8 @@ export function Tiles({ tiles }) {
 // Heading with tiles, possibly with more titles in between. If conditions leave nothing to show, the whole group disappears.
 export default function Group({ group }) {
   const { hass } = useHass();
-  const sections = sectionsOf(group.tiles, (t) => shouldShow(hass, t));
+  const { active } = useSession(group.tiles.some((t) => isF1(t) && t.when)); // blocks can come and go with a session
+  const sections = sectionsOf(group.tiles, (t) => shouldShow(hass, t) && (!isF1(t) || showsNow(t, active)));
   if (!sections.length) return null;
   return (
     <section className="group">

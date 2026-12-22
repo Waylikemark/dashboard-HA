@@ -34,6 +34,7 @@ const REACHED = {
   position: (e, w) =>
     Math.abs((e.attributes.current_position ?? NaN) - w) <= 1 && e.state !== "opening" && e.state !== "closing",
   volume: (e, w) => Math.abs((e.attributes.volume_level ?? -1) * 100 - w) <= 1.5,
+  value: (e, w) => Number(e.state) === w,
   playing: (e, w) => (e.state === "playing") === w,
 };
 

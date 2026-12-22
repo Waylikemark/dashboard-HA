@@ -1,7 +1,7 @@
 import "../panel.jsx";
 import { hsColor } from "../hass/selectors.js";
 import * as demo from "./demoHome.js";
-import { f1Entities, f1Installed, f1Subscribe } from "./demoF1.js";
+import { f1Entities, f1Installed, f1Log, f1Service, f1States, f1Subscribe } from "./demoF1.js";
 
 // Your own home can go in local/mockHome.js (not in git, same exports as demoHome.js). ?demo skips it.
 const own = Object.values(import.meta.glob("../../local/mockHome.js", { eager: true }))[0];
@@ -16,7 +16,7 @@ const USER = QUERY.has("tablet")
     : { id: "demo-admin", name: users[0], is_admin: true };
 
 // Test mode: imitates Home Assistant, so you can design without a real installation.
-let states = initialStates;
+let states = f1Installed ? { ...initialStates, ...f1States } : initialStates;
 
 const el = document.createElement("calm-dashboard");
 document.body.appendChild(el);
@@ -61,6 +61,7 @@ const FAIL = new URLSearchParams(location.search).has("error");
 function callService(domain, service, data = {}) {
   if (FAIL) return new Promise((_, reject) => setTimeout(() => reject(new Error("simulated error")), 600));
   if (domain === "apple_tv") console.info("[test mode] typed:", data.text); // no entity_id: Home Assistant finds the device by config entry
+  if (f1Service(service, data, (id) => states[id], change, update)) return Promise.resolve();
   const ids = [].concat(data.entity_id ?? []);
   for (const id of ids) {
     const cur = states[id];
@@ -199,7 +200,7 @@ const tooOld = () => Promise.reject({ code: "unknown_command", message: "Unknown
 
 const connection = {
   subscribeMessage(callback, msg) {
-    if (msg.type === "f1_sensor/data/subscribe") return f1Subscribe(callback, msg);
+    if (msg.type.startsWith("f1_sensor/")) return f1Subscribe(callback, msg);
     if (OLD) return tooOld();
     if (msg.type !== "frontend/subscribe_system_data") return Promise.reject(new Error("not simulated"));
     if (!subscribers.has(msg.key)) subscribers.set(msg.key, new Set());
@@ -264,6 +265,7 @@ const authList = () =>
 
 function callWS(msg) {
   if (msg.type === "map_tiles/access_token") return QUERY.has("nomap") ? Promise.reject({ code: "unknown_command" }) : Promise.resolve({ token: "demo" });
+  if (msg.type === "f1_sensor/race_control_log/get") return f1Log();
   if (msg.type === "f1_sensor/entities") return f1Entities();
   if (msg.type === "manifest/get") return Promise.resolve({ domain: msg.integration, version: "6.3.2" });
   if (msg.type === "config/auth/list") return authList();

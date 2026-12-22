@@ -2,7 +2,12 @@ import { useState } from "react";
 import { CaretDown } from "@phosphor-icons/react";
 import { dateText, timeText, useNow } from "../../hass/useNow.js";
 import { problemText, useF1 } from "../../f1/connection.js";
-import { TOP, blockIcon, blockName } from "../../f1/blocks.js";
+import { PHASES, SESSION_NAMES, useSession } from "../../f1/session.js";
+import Delay from "./Delay.jsx";
+import Investigations from "./Investigations.jsx";
+import RaceControl from "./RaceControl.jsx";
+import { Problem, Stale } from "./parts.jsx";
+import { TOP, blockName } from "../../f1/blocks.js";
 import { countdown, countryOf, sessionsOf } from "../../f1/race.js";
 import { rowsOf } from "../../f1/standings.js";
 
@@ -10,24 +15,16 @@ import { rowsOf } from "../../f1/standings.js";
 export default function F1Block({ block }) {
   if (block.f1 === "next_race") return <NextRace block={block} />;
   if (block.f1 === "standings") return <Standings block={block} />;
+  if (block.f1 === "race_control") return <RaceControl block={block} />;
+  if (block.f1 === "investigations") return <Investigations block={block} />;
+  if (block.f1 === "delay") return <Delay block={block} />;
   return null; // from a newer version of the dashboard
 }
-
-function Problem({ block, text }) {
-  const Icon = blockIcon(block);
-  return (
-    <div className="f1 f1-problem">
-      <span className="tile-icon"><Icon size={22} /></span>
-      <span className="tile-text"><span className="tile-name">{blockName(block)}</span><span className="tile-status">{text}</span></span>
-    </div>
-  );
-}
-
-const Stale = ({ status }) => status === "stale" && <p className="f1-note">Bijwerken lukte niet; dit is de laatst bekende stand.</p>;
 
 function NextRace({ block }) {
   const now = useNow();
   const f1 = useF1("next_race");
+  const session = useSession();
   const problem = problemText(f1, "Geen race bekend");
   if (problem) return <Problem block={block} text={problem} />;
   const race = f1.data;
@@ -43,7 +40,9 @@ function NextRace({ block }) {
           <strong>{race.race_name}</strong>
           <span>{[race.circuit_name, name && `${flag} ${name}`.trim()].filter(Boolean).join(" · ")}</span>
         </span>
-        {current && (
+        {["live", "suspended", "break"].includes(session.phase) ? (
+          <span className="f1-count"><strong>{PHASES[session.phase]}</strong><span>{SESSION_NAMES[session.name] ?? "Sessie"}</span></span>
+        ) : current && (
           <span className="f1-count">
             <strong>{current.phase === "now" ? "Nu gepland" : countdown(current, now)}</strong>
             <span>{current.phase === "now" ? current.label : `tot ${current.key === "race" ? "de race" : current.label.toLowerCase()}`}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Timer } from "@phosphor-icons/react";
+import { Flag, Path, Timer } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import F1Block from "../components/F1/F1Block.jsx";
@@ -9,6 +9,7 @@ import Switch from "../components/controls/Switch/Switch.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { TOP, blockName } from "../f1/blocks.js";
 import { CHECKED_VERSION, DOMAIN, MINIMUM_VERSION, compareVersions } from "../f1/contract.js";
+import { WHEN } from "../f1/session.js";
 import { tabsFrom, updateTile, withOption } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { MorePanel } from "./SettingsTilePage.jsx";
@@ -54,6 +55,22 @@ export default function SettingsF1Page({ block, ids }) {
           </Section>
         </>
       )}
+      {block.f1 === "race_control" && (
+        <>
+          <Section title="Ook tonen" note="Hier komen er veel van. Uit: je ziet alleen de belangrijke berichten.">
+            <ListGroup rows={[
+              { icon: Flag, tone: "blue", label: "Blauwe vlaggen", value: <Switch checked={Boolean(block.blueFlags)} label="Blauwe vlaggen" onChange={(on) => set("blueFlags", on)} /> },
+              { icon: Path, tone: "orange", label: "Track limits", value: <Switch checked={Boolean(block.trackLimits)} label="Track limits" onChange={(on) => set("trackLimits", on)} /> },
+            ]} />
+          </Section>
+          <Section title="Ingeklapt" note="Meer zie je met de knop onderaan het blok.">
+            <Stepper value={block.top ?? TOP} min={1} max={15} step={1} format={(v) => `${v} ${v === 1 ? "bericht" : "berichten"}`} onChange={(v) => set("top", v === TOP ? undefined : v)} />
+          </Section>
+        </>
+      )}
+      <Section title="Wanneer tonen" note="Tijdens een sessie: van ongeveer een uur voor de start tot een kwartier na afloop. Zo wisselt je tabblad vanzelf. De volgorde bepaal je zelf in de groep.">
+        <Segmented label="Wanneer tonen" value={block.when ?? "always"} options={WHEN} onChange={(v) => set("when", v === "always" ? undefined : v)} />
+      </Section>
       <MorePanel hass={hass} tile={block} tabs={tabs} ids={ids} set={set} />
     </SettingsScreen>
   );

@@ -3,6 +3,16 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.13.0 (22 december 2026)
+
+### Nieuw
+- **Drie F1-blokken voor tijdens een sessie** (Toevoegen › Blokken, #40):
+  - **Race control:** alle berichten van de wedstrijdleiding met vlagkleuren en de toestand van de baan. Blauwe vlaggen en track limits staan standaard uit.
+  - **Onderzoeken en straffen:** wat loopt er, tegen wie en waarom.
+  - **Tv-vertraging:** instellen met −5, −1, +1 en +5 seconden, of meten door te tikken zodra je het moment op tv ziet.
+- **Je F1-tabblad wisselt vanzelf:** per F1-blok kies je "Altijd", "Tijdens sessie" of "Buiten sessie". De drie nieuwe blokken staan op "Tijdens sessie": van ongeveer een uur voor de start tot een kwartier na afloop (#40).
+- "Volgende race" toont "Bezig" zodra F1 Sensor meldt dat de sessie loopt (#40).
+
 ## 1.12.0 (22 december 2026)
 
 ### Nieuw
