@@ -104,7 +104,9 @@ function SwitchTile(props) {
   return <Card {...props} filled={on} on={on} className={on ? "is-on" : ""} pending={Boolean(e._requested)} onToggle={() => toggle(hass, e)} />;
 }
 
-// Script, button or scene. The check mark only appears once Home Assistant has accepted the command.
+// Script, button or scene. The check mark only appears once Home Assistant has accepted the command. A script has only just begun by then
+// (after this it says "Bezig" for as long as it runs).
+const DONE_TEXT = { script: "Gestart" };
 function ActionTile(props) {
   const { hass } = useHass();
   const { e, tile } = props;
@@ -134,7 +136,7 @@ function ActionTile(props) {
   return (
     <Card
       {...props} filled className={phase ? `is-${phase}` : ""} pending={phase === "busy"} onToggle={run}
-      message={{ confirm: "Tik nogmaals", busy: "Versturen…", done: "Uitgevoerd", error: "Mislukt" }[phase]}
+      message={{ confirm: "Tik nogmaals", busy: "Versturen…", done: DONE_TEXT[domainOf(e.entity_id)] ?? "Uitgevoerd", error: "Mislukt" }[phase]}
       status={isUnavailable(e) ? "Niet bereikbaar" : running ? "Bezig" : null}
       icon={phase === "done" ? Check : phase === "error" ? X : undefined}
     />

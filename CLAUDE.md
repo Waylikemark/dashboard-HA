@@ -223,8 +223,8 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
 **De sensor is leidend** (eigenaar, 22-12-2026): een blok of tegel toont wat zijn eigen bron meldt. Geen gegevens uit andere bronnen samenvoegen, afleiden of zelf onthouden om een lege sensor aan te vullen; dat is niet de kern van HA.
 - `entity.state` en `attributes` zijn altijd echt. Wat gevraagd maar niet bevestigd is, staat apart in
   `entity._requested` (`src/hass/requested.js`) en geeft alleen een "onderweg"-signaal (`.is-pending`,
-  streepje op een schuif). Uitzondering: de waarde onder je vinger, en de ingestelde doeltemperatuur,
-  die zacht knippert tot hij bevestigd is.
+  streepje op een schuif). Uitzondering: de waarde onder je vinger, en wat je met − en + instelt (doeltemperatuur, tv-vertraging van F1):
+  dat knippert zacht tot het bevestigd is (akkoord van de eigenaar).
 - Thermostaat: kleur en tekst via `thermostatNow()` in `selectors.js`, alleen op `hvac_action`.
 - Vinkje na scène/script/knop pas als HA de opdracht heeft aangenomen; bij een fout een kruisje.
 - Nieuwe bediening: voeg een geval toe aan `tests/facts.test.jsx`.
@@ -236,7 +236,7 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
   (heat = oranje, cool = blauw, off = grijs), los van de kaartkleur.
 - **Doeltemperatuur met −/+:** vaste kolombreedtes en cijfers van gelijke breedte, anders verspringen de knoppen
   bij 19,5 vs 20. Wijzigingen debouncen (700 ms) en lokaal tonen tot de service-call klaar is.
-- **Knop/script:** zichtbare bevestiging zodra HA de opdracht heeft aangenomen (groene check, "Uitgevoerd", kort trillen). Knoppen/scripts
+- **Knop/script:** zichtbare bevestiging zodra HA de opdracht heeft aangenomen (groene check, "Uitgevoerd", bij een script "Gestart" want dan is het pas begonnen, kort trillen). Knoppen/scripts
   tonen geen zinloze status.
 - **Entiteit-bewuste opties:** toon alleen instellingen die voor die entiteit kunnen werken
   (dimmer alleen bij dimbare lamp, knoppen bij cover/vacuum, tijdweergave bij timestamp-sensoren).
@@ -261,7 +261,6 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
    - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     11. [ ] Bewust anders, wel bevestigen: tv-vertraging toont knipperend de gevraagde waarde; "Uitgevoerd" = opdracht aangenomen, niet klaar.
      12. [ ] Klein: schakelaar "onbekend" staat in het detailblad op uit; thermostaat toont "Stand: unknown"; open grafiek loopt niet door terwijl er "nu" staat;
          race control meldt niet dat de baanstatus verouderd is; lamp zonder kleur wordt warm geel; persoon zonder gps staat midden in zijn zone zonder vermelding.
 4. [ ] Later: knoppen vorige en volgende in het detailblad van een mediaspeler (`media_previous_track`, `media_next_track`), naast afspelen/pauzeren.
