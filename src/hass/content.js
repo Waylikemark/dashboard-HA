@@ -6,7 +6,7 @@ const SKIP = /^(friendly_name|icon|entity_picture.*|supported_.*|device_class|st
 const NAMES = {
   brightness: "Helderheid", color_temp_kelvin: "Kleurtemperatuur", current_position: "Positie", current_temperature: "Gemeten temperatuur",
   temperature: "Ingestelde temperatuur", humidity: "Vochtigheid", hvac_action: "Wat hij doet", battery_level: "Batterij", volume_level: "Volume",
-  media_title: "Titel", media_artist: "Artiest", source: "App", effect: "Effect", last_triggered: "Laatst uitgevoerd",
+  media_title: "Titel", media_artist: "Artiest", source: "Bron", app_name: "App", effect: "Effect", last_triggered: "Laatst uitgevoerd",
 };
 
 const attempt = (fn) => {
@@ -71,7 +71,7 @@ const FIRST = {
   light: ["brightness", "color_temp_kelvin", "effect"],
   climate: ["current_temperature", "temperature", "hvac_action", "humidity", "preset_mode"],
   cover: ["current_position", "current_tilt_position"],
-  media_player: ["media_title", "media_artist", "source", "volume_level"],
+  media_player: ["media_title", "media_artist", "app_name", "source", "volume_level"],
   vacuum: ["battery_level", "status"],
   automation: ["last_triggered", "mode"],
   script: ["last_triggered"],

@@ -194,12 +194,12 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   (`<select>`), maar een eigen knop met menu, op elk apparaat hetzelfde: glas, vinkje bij de keuze, onder de knop (of erboven als daar
   meer ruimte is), hoogstens het halve scherm hoog en daarin scrollen; de gekozen optie staat in beeld. Pijltjes, Home/End, Enter en Escape werken;
   buiten tikken of scrollen sluit. Het menu hangt in `.app` (portal), zodat geen tegel of blad het afknipt. Geen blauwe rand na een klik
-  (alleen `:focus-visible` met het toetsenbord). In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
+  (alleen `:focus-visible` met het toetsenbord). Staat de gemelde waarde niet in de lijst, dan toont de knop hem toch, zonder vinkje. Niets gemeld = "Kies een app/effect"; "Geen effect" alleen als de lamp `off` als effect meldt. In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
 - Streamingkastje (Apple TV, `hass/appletv.js`, `Detail/RemotePad.jsx`, `MediaControls` in `Detail.jsx`): bij een mediaspeler toont het detailblad
   alleen wat HA aanbiedt. **Aan/uit** = één ronde knop op de stand van HA (`setPower`: `media_player.turn_on`/`turn_off`, die schakelt de Apple TV
   echt; onderweg-signaal `power`): `off` is uit, élke andere stand (idle, playing, paused, buffering) is aan. Let op: HA meldt `off` ook als
   de Apple TV slaapt maar zijn HomePods nog muziek spelen; wat HA meldt, tonen we. Tekst (`streamerStatus`, alleen voor streamingkastjes, herkend op
-  naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source` als HA die meldt: "Aan · Netflix"), "Aan · <titel>"
+  naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source`, anders `app_name` (`appOf`; een Apple TV meldt alleen `app_name`): "Aan · Netflix"), "Aan · <titel>"
   als er iets speelt, "Aan · <titel> · Gepauzeerd". In de geschiedenis alleen de stand (`streamerPast`: Uit, Aan, Speelt, Gepauzeerd), nooit de titel of app van nu. Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
   "Aan of uit" (`power`, `tapActions.js`); bij een streamingkastje is "Op icoon tikken" standaard "Aan of uit" (`powerDefault`), de rest blijft zoals bij andere
   spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source`
@@ -261,7 +261,6 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
    - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     7. [ ] "Geen effect" of "Geen app" terwijl de gemelde naam niet in de keuzelijst staat.
      8. [ ] Gekozen weer-entiteit bestaat niet meer: er komt ongemerkt een andere (`weather`).
      9. [ ] Aan-knop mediaspeler: stand-by en onbekend tellen als aan.
      10. [ ] F1: een sessie wordt grijs na een geschatte duur, ook als F1 Sensor "Bezig" meldt.

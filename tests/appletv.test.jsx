@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import RemotePad from "../src/components/Detail/RemotePad.jsx";
-import { NO_REMOTE, isStreamer, keyboardOf, remoteOf, sourcesOf, streamerStatus } from "../src/hass/appletv.js";
+import { NO_REMOTE, appOf, isStreamer, keyboardOf, remoteOf, sourcesOf, streamerStatus } from "../src/hass/appletv.js";
 import { stateLabel } from "../src/components/Detail/Info.jsx";
-import { sendRemote, setPower } from "../src/hass/actions.js";
-import { statusText } from "../src/hass/selectors.js";
+import { selectSource, sendRemote, setPower } from "../src/hass/actions.js";
+import { settle, withRequested } from "../src/hass/requested.js";
+import { effectText, statusText } from "../src/hass/selectors.js";
 
 const make = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
 const player = make("media_player.atv", "paused", { source: "TV", source_list: ["TV", "Netflix"] });
@@ -119,4 +120,18 @@ it("the history shows only the state: the title and app of now say nothing about
   const hass = { states: { [now.entity_id]: now } };
   expect(["off", "idle", "playing", "paused", "unavailable"].map((x) => stateLabel(hass, now, x))).toEqual(["Uit", "Aan", "Speelt", "Gepauzeerd", "Niet bereikbaar"]);
   expect(statusText(hass, now)).toBe("Aan · Film van nu"); // now it is true
+});
+
+it("the app: as source, or as app_name like an Apple TV reports it; a choice is confirmed by either", async () => {
+  const atv = (app_name) => make("media_player.atv_app", "idle", { app_name, source_list: ["TV", "Netflix"] });
+  expect([appOf(atv("Netflix")), appOf(make("media_player.x", "on", { source: "HDMI 1", app_name: "TV" })), appOf(atv())]).toEqual(["Netflix", "HDMI 1", null]);
+  expect(streamerStatus(atv("Netflix"))).toBe("Aan · Netflix");
+  const hass = (e) => ({ states: { [e.entity_id]: e }, callService: () => Promise.resolve() });
+  await selectSource(hass(atv("TV")), atv("TV"), "Netflix");
+  expect(withRequested(hass(atv("TV"))).states["media_player.atv_app"]._requested).toEqual({ source: "Netflix" });
+  settle(hass(atv("Netflix")).states);
+  expect(withRequested(hass(atv("Netflix"))).states["media_player.atv_app"]._requested).toBeUndefined();
+});
+it("a list never claims there is no effect unless the lamp says so", () => {
+  expect(["Haardvuur", "off", null, undefined].map(effectText)).toEqual(["Haardvuur", "Geen effect", "Kies een effect", "Kies een effect"]);
 });

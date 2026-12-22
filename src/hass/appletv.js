@@ -29,6 +29,9 @@ export const keyboardOf = (hass, e) => sibling(hass, e, "binary_sensor", /keyboa
 // Apps: the source list of the media player (only when Home Assistant reports it).
 export const sourcesOf = (e) => (Array.isArray(e.attributes.source_list) ? e.attributes.source_list.filter((s) => typeof s === "string") : []);
 
+// The app that is open now. Some players report it as their source, others (Apple TV, Chromecast, Android TV) only as app_name. null = not reported.
+export const appOf = (e) => e.attributes.source || e.attributes.app_name || null;
+
 // The config entry that "type text" needs. Only an administrator can ask for it; otherwise null (typing stays hidden).
 const entries = new Map();
 export function configEntryOf(hass, entityId) {
@@ -60,7 +63,7 @@ export function streamerStatus(e) {
     case "buffering": return title ? `Aan · ${title}` : "Aan · Speelt";
     case "paused": return title ? `Aan · ${title} · Gepauzeerd` : "Aan · Gepauzeerd";
     case "on":
-    case "idle": return a.source ? `Aan · ${a.source}` : "Aan";
+    case "idle": return appOf(e) ? `Aan · ${appOf(e)}` : "Aan";
     default: return null; // unknown state: the normal text
   }
 }
