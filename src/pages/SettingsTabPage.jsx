@@ -1,11 +1,12 @@
-import { CaretRight, Plus, SquaresFour, TextAa, TextAlignLeft } from "@phosphor-icons/react";
+import { CaretRight, HandWaving, Plus, SquaresFour, TextAa, TextAlignLeft } from "@phosphor-icons/react";
 import { COLOR_NAMES, TAB_COLORS, colorOfTab } from "../components/Background/Background.jsx";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
+import Switch from "../components/controls/Switch/Switch.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
-import { badgesOf, subtitleOf } from "../settings/header.js";
+import { badgesOf, greets, subtitleOf } from "../settings/header.js";
 import { addGroup, inOrder, tabsFrom, removeTab, updateTab } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { DangerButton, IconPicker, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
@@ -41,6 +42,17 @@ export default function SettingsTabPage({ tabId }) {
             )}
             <ListGroup rows={[{ icon: Plus, tone: "green", label: "Groep toevoegen", onClick: () => navigate(settingsPath(tabId, addGroup(hass, tabId))) }]} />
           </Section>
+          {tabs[0].id === tabId && (
+            <Section title="Begroeting" note={`Goedemorgen, goedemiddag, goedenavond of goedenacht als titel. Uit: dan staat er ${tab.name || "de naam van het tabblad"}.`}>
+              <ListGroup
+                rows={[{
+                  icon: HandWaving, tone: "blue", label: "Begroeting tonen",
+                  // on is the default, so only "off" is stored
+                  value: <Switch checked={greets(tab, 0)} label="Begroeting tonen" onChange={(on) => update({ greeting: on ? undefined : false })} />,
+                }]}
+              />
+            </Section>
+          )}
           <Section title="Onder de titel" note="De regel met datum, weer of waarden, en de badges.">
             <ListGroup
               rows={[{

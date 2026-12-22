@@ -9,6 +9,7 @@ import SidebarButton from "../components/SidebarButton/SidebarButton.jsx";
 import GlassButton from "../components/GlassButton/GlassButton.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useNavigate, useRoute } from "../hass/navigation.js";
+import { greets } from "../settings/header.js";
 import { greetingFor, useNow } from "../hass/useNow.js";
 import { Badges, Subtitle } from "../components/TabHeader/TabHeader.jsx";
 import { isAlarm, entityName, statusText, firstName } from "../hass/selectors.js";
@@ -133,7 +134,7 @@ export default function TabsPage() {
   );
 }
 
-// Heading of the start screen: greeting, subtitle and badges (see TabHeader) and, only when there is one, an alarm.
+// Heading of the start screen: greeting (or the name of the tab when that is turned off), subtitle and badges (see TabHeader) and, only when there is one, an alarm.
 function Greeting({ tabs, tab }) {
   const { hass } = useHass();
   const now = useNow();
@@ -142,8 +143,8 @@ function Greeting({ tabs, tab }) {
   const alarms = [...tabOf.keys()].map((id) => hass.states[id]).filter((e) => e && isAlarm(e));
   const who = firstName(hass);
   return (
-    <header className="page-hero greeting">
-      <h1>{greetingFor(now)}{who && `, ${who}`}</h1>
+    <header className={`page-hero ${greets(tab, 0) ? "greeting" : ""}`}>
+      <h1>{greets(tab, 0) ? <>{greetingFor(now)}{who && `, ${who}`}</> : tab.name}</h1>
       <Subtitle tab={tab} index={0} />
       <Badges tab={tab} index={0} />
       {alarms.map((e) => (
