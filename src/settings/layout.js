@@ -42,6 +42,63 @@ export function addGroup(hass, tabId) {
   return id;
 }
 
+// Titles between the tiles of a group: a title like the name of the group, or a smaller subtitle (sub).
+export const isHeading = (x) => typeof x?.heading === "string";
+export function addHeading(hass, tabId, groupId) {
+  const id = newId();
+  updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id, heading: "" }] }));
+  return id;
+}
+
+// The group as it is shown: stretches of tiles, each with the titles above it. A title without a visible tile under it is left out;
+// a title counts everything up to the next title, so also what is under its subtitles.
+export function sectionsOf(tiles, isShown) {
+  const sections = [];
+  let title = null, sub = null, last = null;
+  for (const x of tiles) {
+    if (isHeading(x)) {
+      if (x.sub) sub = x;
+      else [title, sub] = [x, null];
+      last = null;
+    } else if (isShown(x)) {
+      if (!last) {
+        sections.push((last = { headings: [title, sub].filter((h) => h?.heading), tiles: [] }));
+        title = sub = null; // shown now, not again above the next stretch
+      }
+      last.tiles.push(x);
+    }
+  }
+  return sections;
+}
+
+// Put a group under the one before it. Its name becomes a title there, so on the screen nothing gets lost.
+export const mergeWithPrevious = (hass, tabId, groupId) =>
+  updateTab(hass, tabId, (t) => {
+    const i = t.groups.findIndex((g) => g.id === groupId);
+    if (i < 1) return t;
+    const { name, tiles } = t.groups[i];
+    const previous = t.groups[i - 1];
+    const merged = { ...previous, tiles: [...previous.tiles, ...(name ? [{ id: newId(), heading: name }] : []), ...tiles] };
+    return { ...t, groups: t.groups.flatMap((g, k) => (k === i - 1 ? [merged] : k === i ? [] : [g])) };
+  });
+
+// The other way around: a title with what is under it becomes a group of its own, right after this one. Returns the id of that group.
+export function splitAtHeading(hass, tabId, groupId, headingId) {
+  const id = newId();
+  updateTab(hass, tabId, (t) => ({
+    ...t,
+    groups: t.groups.flatMap((g) => {
+      const from = g.id === groupId ? g.tiles.findIndex((x) => x.id === headingId) : -1;
+      if (from < 0) return [g];
+      const heading = g.tiles[from];
+      const next = g.tiles.findIndex((x, k) => k > from && isHeading(x) && (heading.sub || !x.sub));
+      const to = next < 0 ? g.tiles.length : next;
+      return [{ ...g, tiles: [...g.tiles.slice(0, from), ...g.tiles.slice(to)] }, { id, name: heading.heading, tiles: g.tiles.slice(from + 1, to) }];
+    }),
+  }));
+  return id;
+}
+
 // Tiles
 export const updateTile = (hass, tabId, groupId, tileId, fn) =>
   updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: updateById(g.tiles, tileId, fn) }));
@@ -50,7 +107,7 @@ export const removeTile = (hass, tabId, groupId, tileId) =>
 export const addTile = (hass, tabId, groupId, entity) =>
   updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id: newId(), entity }] }));
 // Bundle: several devices in one card.
-export const tileEntities = (tile) => (tile.members ?? [tile]).map((x) => x.entity);
+export const tileEntities = (tile) => (isHeading(tile) ? [] : (tile.members ?? [tile]).map((x) => x.entity));
 export const tileName = (hass, tile) =>
   tile.name || (tile.members ? "Gegroepeerde kaart" : hass.states[tile.entity]?.attributes.friendly_name || tile.entity);
 export function addBundle(hass, tabId, groupId) {

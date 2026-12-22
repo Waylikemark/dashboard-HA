@@ -69,12 +69,11 @@ export const DEMO_TABS = [
     groups: [
       { id: "light", name: "Licht", tiles: [t("light.demo_keukenkastjes", undefined, { columns: 12 })] },
       {
-        id: "dishwasher", name: "Vaatwasser",
-        tiles: [t("switch.demo_vaatwasser_power", "Vaatwasser", { icon: "drop" }), t("sensor.demo_vaatwasser_program_finish_time", "Klaar")],
-      },
-      {
-        id: "oven", name: "Oven",
+        id: "appliances", name: "Apparaten",
         tiles: [
+          { id: "dishwasher", heading: "Vaatwasser", sub: true },
+          t("switch.demo_vaatwasser_power", "Vaatwasser", { icon: "drop" }), t("sensor.demo_vaatwasser_program_finish_time", "Klaar"),
+          { id: "oven", heading: "Oven", sub: true },
           t("switch.demo_oven_power", "Oven", { icon: "kitchen" }),
           t("sensor.demo_oven_program_finish_time", "Klaar", whileOvenRuns),
           t("sensor.demo_oven_huidige_temperatuur_in_de_oven", "Temperatuur", { ...whileOvenRuns, icon: "thermometer" }),
