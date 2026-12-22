@@ -13,6 +13,10 @@ Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit
 - **Aan-knop van een mediaspeler:** is niet meer blauw als de stand onbekend of stand-by is. Tikken zet hem dan aan, zoals in Home Assistant (#44).
 - **F1, volgende race:** een sessie die uitloopt blijft blauw zolang F1 Sensor meldt dat hij bezig is, en wordt grijs zodra hij is afgevlagd. Eerst telde alleen een geschatte duur (#44).
 - **Script:** na het tikken staat er "Gestart" in plaats van "Uitgevoerd", want het script kan nog bezig zijn (#44).
+- **Geschiedenis in het detailblad** loopt door zolang het blad openstaat, in plaats van te stoppen bij het moment van openen (#44).
+- **Schakelaar met onbekende stand:** toont twee knoppen, Aan en Uit, in plaats van een schakelaar die op uit staat (#44).
+- **Thermostaat met onbekende stand:** toont "Onbekend" in plaats van "Stand: unknown" (#44).
+- **Race control:** meldt het als de baanstatus niet bijgewerkt kon worden (#44).
 
 ## 1.14.1 (22 december 2026)
 

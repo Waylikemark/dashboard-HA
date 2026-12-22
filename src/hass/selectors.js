@@ -103,6 +103,7 @@ const ACTION_COLOR = { heating: "orange", cooling: "blue" };
 // hvac_action, we show the mode as a mode, without color.
 export function thermostatNow(e) {
   if (isUnavailable(e)) return { heating: false, color: "gray", text: "Niet bereikbaar" };
+  if (e.state === "unknown") return { heating: false, color: "gray", text: "Onbekend" };
   const action = e.attributes.hvac_action;
   return {
     heating: action === "heating",

@@ -117,7 +117,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Mediaspeler: `Streamer` (`icons/media.jsx`, id `streamer`) voor streamingkastjes; automatisch bij "Apple TV", "AppleTV" of "ATV" in de naam. Eigen tekening, geen merkafbeelding: de set Custom Brand Icons (`phu:`) is CC BY-NC-SA (niet commercieel, naamsvermelding) en is dus niet overgenomen.
 - Standaard: tikken = schakelen/uitvoeren; lang indrukken of rechtsklikken = detailblad (`components/Detail/`).
 - Detailblad in de stijl van de Woning-app (bewuste keuze): één groot staand vlak (`.tall`, maten in `tokens.css`).
-  Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`. Geen iOS-schuifschakelaartje of greepjes in
+  Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`, bij een onbekende stand twee knoppen Aan en Uit (zoals HA). Geen iOS-schuifschakelaartje of greepjes in
   tegels of detailblad; het kleine `Switch` is alleen voor instelschermen.
 - Detailblad heeft twee standen (`Detail/detents.js`, getest in `tests/detail-sheet.test.js`): half (alleen de bediening) en bijna
   volledig (daaronder meer info, scrollbaar). Omhoog slepen aan het streepje of de titel (of in half op een lege plek), omlaag
@@ -133,7 +133,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Persoon: kaart met de locatie bovenaan het detailblad (`Detail/PersonMap.jsx`, rekenwerk in `hass/location.js`), al te zien in de halve stand. Geen kaartbibliotheek: losse
   plaatjes (tegels) van OpenStreetMap die HA zelf ophaalt en doorgeeft (`/api/map_tiles/raster`, met een tijdelijke code uit `map_tiles/access_token`), dus de telefoon vraagt de locatie nooit bij een
   kaartdienst op. Aanwezig in HA 2026.9 en later (ouder niet nagekeken), geen gedocumenteerde interface: ontbreekt hij, dan staat er "Kaart niet beschikbaar". Locatie = laatst gemelde coördinaten,
-  anders de zone waarin de persoon is (`in_zones`), anders "Locatie niet bekend". Blauwe cirkel = onnauwkeurigheid van de gps. Slepen over de kaart verschuift de kaart, niet het blad
+  anders de zone waarin de persoon is (`in_zones`; zoals HA, bewust zonder vermelding), anders "Locatie niet bekend". Blauwe cirkel = onnauwkeurigheid van de gps. Slepen over de kaart verschuift de kaart, niet het blad
   (`.person-map` staat in `OWN_GESTURE`; het blad sleep je aan de titel of het streepje), knijpen of + en − zoomt. Zolang je niet sleept volgt de kaart de persoon; daarna brengt de knop linksonder je terug.
   Kaartstijl (keuze linksboven, per apparaat bewaard in `calm-dashboard-map`): Automatisch, Licht, Donker, Rustig. HA geeft maar één kaart door (licht, geen satelliet); de andere zijn CSS-filters. "© OpenStreetMap" is verplicht. Demo: getekende nepkaart, `?nomap` = HA zonder kaartdienst. Niet getest in een echte HA.
 - Info in het detailblad (`Detail/Info.jsx`, gegevens in `Detail/history.js`) hangt van de entiteit af. `historyKind`: cijfers
@@ -144,6 +144,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   `history/history_during_period` en `logbook/get_events` via `hass.callWS`; lukt dat niet, dan staat er "niet beschikbaar",
   nooit iets verzonnen. Perioden: 6 u / 24 u / 7 d.
   Gemiddelde (`average`): gewogen naar tijd zoals de statistieken van HA; tijd zonder gegevens telt niet mee. Geen gemiddelde bij een meterstand (`state_class` total of total_increasing) of een richting in graden (`hasAverage`).
+  Zolang het blad openstaat loopt de geschiedenis door: nieuwe meldingen komen erbij (`useAdded`) en de periode schuift mee; na meer dan 5 minuten slapen opnieuw laden (`hass/useWoke.js`, ook voor de tegel).
   Labels (`Axes` in `Info.jsx`, ronde waarden en tijden uit `Detail/axis.js`): waarden links, tijden onder, dunne hulplijnen; alleen in het detailblad, niet in tegels. Uit te zetten bij Instellingen ›
   Weergave › Grafieken (`appearance.graphLabels`, per weergave, standaard aan); uit = ook geen tijden onder de kleurenbalk. De lijn komt uit `trendRuns`: loopt door tot nu, met een gat waar niets gemeld is.
   Tekenen (tegel, detailblad en gemeten temperatuur): `linePath` houdt de lijn vlak tot de volgende melding en gaat dan met een zachte bocht (hoogstens 7 van 300 breed) naar de nieuwe waarde, nooit eroverheen. Geen schuine of vloeiende lijn tússen metingen: die verzint waarden.
@@ -173,7 +174,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Rolluik en garagedeur in het detailblad: ook een doek dat van boven hangt (met lamellen), want ze gaan van boven naar beneden dicht:
   de schuif toont het gesloten deel (`100 - positie`, label "Gesloten"), naar beneden slepen = sluiten. Gordijn, poort, deur en raam
   blijven onder = 0, boven = 100.
-- Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
+- Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt. Meldt hij geen kleur, dan is de tegel warm geel, zoals het standaardgeel van HA (bewust).
 - Tabbalk (`components/TabBar/`): de lens (actieve tabblad) is vast te pakken en te slepen, zoals in iOS. De lens volgt je vinger, het
   tabblad eronder kleurt mee, en bij loslaten glijdt hij naar het dichtstbijzijnde tabblad en wordt dat gekozen. Rekenwerk staat in
   `TabBar/drag.js` (getest in `tests/tabbar-drag.test.js`). Alleen het actieve tabblad heeft `touch-action: none`; de andere tabbladen
@@ -260,9 +261,6 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      4. Dit dashboard via de zijbalk openen: het blijft staan.
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
-   - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     12. [ ] Klein: schakelaar "onbekend" staat in het detailblad op uit; thermostaat toont "Stand: unknown"; open grafiek loopt niet door terwijl er "nu" staat;
-         race control meldt niet dat de baanstatus verouderd is; lamp zonder kleur wordt warm geel; persoon zonder gps staat midden in zijn zone zonder vermelding.
 4. [ ] Later: knoppen vorige en volgende in het detailblad van een mediaspeler (`media_previous_track`, `media_next_track`), naast afspelen/pauzeren.
 5. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: number/lock/fan-bediening, meerdere
    voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)

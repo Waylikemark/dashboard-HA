@@ -2,12 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { settle, withRequested, expectState } from "../src/hass/requested.js";
-import { selectOption, playPause, moveCover, toggle, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume, selectSource, setPower } from "../src/hass/actions.js";
+import { selectOption, playPause, moveCover, toggle, turn, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume, selectSource, setPower } from "../src/hass/actions.js";
 import { contentText } from "../src/hass/content.js";
 import { brightnessPct, hsColor, kelvin, currentColor, statusText, thermostatNow, momentText } from "../src/hass/selectors.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import Tile from "../src/components/Tile/Tile.jsx";
 import { bundleNow } from "../src/components/Bundle/Bundle.jsx";
+import { RaceControlView } from "../src/components/F1/RaceControl.jsx";
 
 const make = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
 const house = (...list) => ({
@@ -26,6 +27,7 @@ afterEach(() => {
 describe("the displayed state is always the real one", () => {
   const cases = [
     ["lamp on", make("light.a", "off"), (h, e) => toggle(h, e), { on: true }],
+    ["switch with an unknown state", make("switch.u", "unknown"), (h, e) => turn(h, e, true), { on: true }],
     ["brightness", make("light.a", "on", { brightness: 51 }), (h, e) => setBrightness(h, e, 80), { brightness: 80 }],
     ["color", make("light.k", "on", { color_mode: "hs", hs_color: [0, 100] }), (h, e) => setColor(h, e, [220, 80]), { color: [220, 80] }],
     ["cover", make("cover.a", "closed", { current_position: 0 }), (h, e) => setPosition(h, e, 100), { position: 100 }],
@@ -77,6 +79,7 @@ describe("thermostat", () => {
     expect(thermostatNow(thermostat("heat", "idle"))).toMatchObject({ color: "gray", text: "In rust", heating: false });
     expect(thermostatNow(thermostat("heat", "heating"))).toMatchObject({ color: "orange", text: "Verwarmt", heating: true });
     expect(thermostatNow(thermostat("cool", "cooling")).color).toBe("blue");
+    expect(thermostatNow(thermostat("unknown", undefined))).toEqual({ color: "gray", text: "Onbekend", heating: false });
   });
   it("claims nothing when hvac_action is missing", () => {
     expect(thermostatNow(thermostat("heat", undefined))).toEqual({ color: "gray", text: "Stand: verwarmen", heating: false });
@@ -221,5 +224,15 @@ describe("custom text", () => {
     expect(contentText({}, e, ["attr:current_temperature", "changed", "attr:humidity"], "x", now)).toBe("20,4° · 2 u geleden");
     expect(contentText({}, e, [], "x", now)).toBeNull();
     expect(contentText({}, { ...e, state: "unavailable" }, [], "Niet bereikbaar", now)).toBe("Niet bereikbaar");
+  });
+});
+
+describe("race control", () => {
+  const show = (props) => renderToStaticMarkup(<RaceControlView block={{ id: "f", f1: "race_control" }} items={[]} session={{}} {...props} />);
+  it("says it when the state of the track could not be updated", () => {
+    const track = "RED", text = "Bijwerken van de baanstatus lukte niet";
+    expect(show({ track, trackStale: true })).toContain(text);
+    expect(show({ track })).not.toContain(text);
+    expect(show({ track: null, trackStale: true })).not.toContain(text); // no state shown, so nothing to warn about
   });
 });

@@ -31,10 +31,15 @@ function debounce(key, ms, fn) {
 }
 
 export function toggle(hass, e) {
+  if (!ON_OFF_DOMAINS.includes(domainOf(e.entity_id))) return call(hass, "homeassistant", "toggle", { entity_id: e.entity_id });
+  return turn(hass, e, !(e._requested?.on ?? isOn(e))); // second tap while the first is pending: reverse that one
+}
+
+// On or off, whatever it is now.
+export function turn(hass, e, on) {
   const id = e.entity_id;
-  const domain = domainOf(id);
-  if (!ON_OFF_DOMAINS.includes(domain)) return call(hass, "homeassistant", "toggle", { entity_id: id });
-  const on = !(e._requested?.on ?? isOn(e)); // second tap while the first is pending: reverse that one
+  const own = domainOf(id);
+  const domain = ON_OFF_DOMAINS.includes(own) ? own : "homeassistant";
   expectState(id, "on", on);
   return call(hass, domain, on ? "turn_on" : "turn_off", { entity_id: id }, () => forget(id, "on"));
 }

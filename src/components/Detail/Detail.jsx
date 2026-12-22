@@ -27,7 +27,7 @@ import {
 import RemotePad from "./RemotePad.jsx";
 import VolumeButtons from "./VolumeButtons.jsx";
 import { appOf, remoteOf, sourcesOf } from "../../hass/appletv.js";
-import { setPower, selectSource, selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
+import { setPower, selectSource, selectOption, moveCover, toggle, turn, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
 const DetailContext = createContext({ open: () => {}, openDocument: () => {} });
 export const useDetail = () => useContext(DetailContext);
@@ -342,6 +342,15 @@ function DetailControls({ e, label, icon, color, coverType, tile }) {
   if (kind === "toggle") {
     const light = domainOf(e.entity_id) === "light";
     if (light && canDim(e)) return <LampControls e={e} label={label} />;
+    // Not known whether it is on: two buttons instead of a switch that would have to be in one of both positions, as in Home Assistant.
+    if (e.state === "unknown") {
+      return (
+        <div className={`detail-buttons ${e._requested?.on != null ? "is-pending" : ""}`} role="group" aria-label={label}>
+          <button type="button" onClick={() => turn(hass, e, true)}>Aan</button>
+          <button type="button" onClick={() => turn(hass, e, false)}>Uit</button>
+        </div>
+      );
+    }
     return (
       <div className="detail-control" style={light ? lampStyle(e) : { "--color": `var(--${color ?? "green"})` }}>
         <TallSwitch on={isOn(e)} pending={e._requested?.on != null} label={label} icon={icon} onChange={() => toggle(hass, e)} />

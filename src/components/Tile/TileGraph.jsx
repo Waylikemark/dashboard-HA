@@ -1,15 +1,15 @@
 import { useEffect, useId, useState } from "react";
 import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
+import { useWoke } from "../../hass/useWoke.js";
 import { formatNumber } from "../../hass/selectors.js";
 import { fetchHistory, linePath, stats, trendRuns } from "../Detail/history.js";
 
 const HOUR = 3600_000;
-const STALE = 5 * 60_000; // away longer than this: measurements were missed, so load again
 
 // The history of a number: loaded once, after that every new measurement is added to it.
 function useTrend(hass, e, hours) {
-  const [refresh, setRefresh] = useState(0);
+  const refresh = useWoke();
   const key = `${e.entity_id} ${hours} ${refresh}`;
   const [state, setState] = useState({ key: null, points: null, failed: false });
   useEffect(() => {
@@ -28,16 +28,6 @@ function useTrend(hass, e, hours) {
     setState((s) => (s.points && t > (s.points.at(-1)?.t ?? 0) ? { ...s, points: [...s.points, { t, s: e.state }] } : s));
   }, [e.last_updated, e.last_changed, e.state, state.key]);
 
-  // A phone or tablet that was asleep missed measurements.
-  useEffect(() => {
-    let hiddenAt = null;
-    const onChange = () => {
-      if (document.visibilityState === "hidden") hiddenAt = Date.now();
-      else if (hiddenAt && Date.now() - hiddenAt > STALE) setRefresh((n) => n + 1);
-    };
-    document.addEventListener("visibilitychange", onChange);
-    return () => document.removeEventListener("visibilitychange", onChange);
-  }, []);
   return state;
 }
 

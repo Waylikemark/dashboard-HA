@@ -13,10 +13,10 @@ export default function RaceControl({ block }) {
   const session = useSession();
   const problem = problemText(log, "Nog geen berichten");
   if (problem) return <Problem block={block} text={problem} />;
-  return <RaceControlView block={block} items={log.data} track={track.state} session={session} />;
+  return <RaceControlView block={block} items={log.data} track={track.state} trackStale={track.status === "stale"} session={session} />;
 }
 
-export function RaceControlView({ block, items, track, session }) {
+export function RaceControlView({ block, items, track, trackStale = false, session }) {
   const top = block.top ?? TOP;
   const [count, setCount] = useState(top);
   const shown = shownMessages(items, block);
@@ -41,6 +41,7 @@ export function RaceControlView({ block, items, track, session }) {
       </ul>
       {!shown.length && <p className="f1-note">Alleen blauwe vlaggen of track limits tot nu toe.</p>}
       <MoreButtons total={shown.length} {...{ top, count, setCount }} />
+      {trackText && trackStale && <p className="f1-note">Bijwerken van de baanstatus lukte niet; dit is de laatst bekende.</p>}
     </div>
   );
 }
