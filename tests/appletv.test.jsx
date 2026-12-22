@@ -6,7 +6,7 @@ import { NO_REMOTE, appOf, isStreamer, keyboardOf, remoteOf, sourcesOf, streamer
 import { stateLabel } from "../src/components/Detail/Info.jsx";
 import { selectSource, sendRemote, setPower, stepVolume } from "../src/hass/actions.js";
 import { settle, withRequested } from "../src/hass/requested.js";
-import { effectText, statusText, stepsVolume } from "../src/hass/selectors.js";
+import { effectText, isPlayerOn, statusText, stepsVolume } from "../src/hass/selectors.js";
 
 const make = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
 const player = make("media_player.atv", "paused", { source: "TV", source_list: ["TV", "Netflix"] });
@@ -143,4 +143,13 @@ it("volume − and + only when the player can do that, is on and does not say ho
   await stepVolume(hass, p("playing", 1024), true);
   await stepVolume(hass, p("playing", 1024), false);
   expect(hass.callService.mock.calls).toEqual([["media_player", "volume_up", { entity_id: "media_player.v" }], ["media_player", "volume_down", { entity_id: "media_player.v" }]]);
+});
+
+it("stand-by and unknown are not on, as in Home Assistant", async () => {
+  const p = (state) => make("media_player.p", state, { supported_features: 128 | 256 });
+  expect(["playing", "paused", "buffering", "idle", "on", "off", "standby", "unknown", "unavailable"].map((x) => isPlayerOn(p(x)))).toEqual([true, true, true, true, true, false, false, false, false]);
+  const hass = (e) => ({ states: { [e.entity_id]: e }, callService: () => Promise.resolve() });
+  await setPower(hass(p("idle")), p("idle"), false);
+  settle(hass(p("standby")).states); // switched off, and this player calls that stand-by
+  expect(withRequested(hass(p("standby"))).states["media_player.p"]._requested).toBeUndefined();
 });

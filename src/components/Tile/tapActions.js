@@ -1,6 +1,6 @@
 // What happens when you touch a tile: tap, tap on the icon, hold, double tap.
 // Values: "toggle" | "power" (media players that can switch on and off) | "detail" | "ha" | "none" | "tab:<id>". Nothing set = the default below.
-import { isUnavailable, mediaCan } from "../../hass/selectors.js";
+import { isPlayerOn, isUnavailable, mediaCan } from "../../hass/selectors.js";
 import { isStreamer } from "../../hass/appletv.js";
 import { setPower } from "../../hass/actions.js";
 import { useHass } from "../../hass/HassContext.jsx";
@@ -54,7 +54,7 @@ export function useTileActions(tile, e, onToggle) {
     if (action === "none") return;
     if (action === "ha") return openInHA(element, e.entity_id);
     if (action.startsWith("tab:")) return navigate(`/tab/${encodeURIComponent(action.slice(4))}`);
-    if (action === "power" && mediaCan(e).power && !isUnavailable(e)) return setPower(hass, e, e.state === "off");
+    if (action === "power" && mediaCan(e).power && !isUnavailable(e)) return setPower(hass, e, !isPlayerOn(e));
     if (action === "toggle" && onToggle && !isUnavailable(e)) return onToggle();
     detail.open(tile);
   };

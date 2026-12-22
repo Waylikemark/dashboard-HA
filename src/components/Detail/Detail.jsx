@@ -22,7 +22,7 @@ import Info from "./Info.jsx";
 import PersonMap from "./PersonMap.jsx";
 import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js";
 import {
-  HVAC_TEXT, effectText, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, stepsVolume, thermostatNow, momentText,
+  HVAC_TEXT, effectText, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, isPlayerOn, stepsVolume, thermostatNow, momentText,
 } from "../../hass/selectors.js";
 import RemotePad from "./RemotePad.jsx";
 import VolumeButtons from "./VolumeButtons.jsx";
@@ -469,8 +469,8 @@ function MediaControls({ e, tile }) {
       {power && (
         <div className="round-buttons" style={{ "--light": "var(--blue)", "--on-light": "#fff" }}>
           <RoundButton
-            icon={Power} role="switch" label={e.state === "off" ? "Aan" : "Uit"} selected={e.state !== "off"} pending={e._requested?.power != null}
-            onClick={() => setPower(hass, e, e.state === "off")}
+            icon={Power} role="switch" label={isPlayerOn(e) ? "Uit" : "Aan"} selected={isPlayerOn(e)} pending={e._requested?.power != null}
+            onClick={() => setPower(hass, e, !isPlayerOn(e))}
           />
         </div>
       )}

@@ -10,6 +10,7 @@ Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit
 
 ### Opgelost
 - **Weer:** bestaat de weerdienst die je koos niet meer, dan staat er "Weer niet gevonden". Eerst kwam er ongemerkt een andere dienst voor in de plaats (#44).
+- **Aan-knop van een mediaspeler:** is niet meer blauw als de stand onbekend of stand-by is. Tikken zet hem dan aan, zoals in Home Assistant (#44).
 
 ## 1.14.1 (22 december 2026)
 
