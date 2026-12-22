@@ -75,7 +75,8 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   zelf (`src/pdf/`, pdf.js): in een `iframe` toont een iPhone alleen de eerste pagina en kun je niet zoomen (gemeld door de eigenaar op 1.13.0). HA haalt de pdf op (`shell_command.calm_dashboard_pdf` → `ha/pdf.py`, alleen fia.com, komt als base64 terug), want een browser
   mag geen bestanden van een andere site lezen. pdf.js (2,4 MB) is een los bestand (`vite.pdf.config.js`, gebouwd vóór het dashboard), pas geladen bij het openen; `calm-dashboard-files.txt` noemt zulke bestanden voor `ha/update.py`. Ontbreekt een van de twee, dan valt het blad terug
   op de `iframe` (zonder `sandbox`, want Chrome toont daarin geen pdf), met een aanwijzing voor beheerders. Alleen https-links naar fia.com (`safeUrl`). Alleen pagina's in de buurt van het beeld zijn getekend (geheugen van een iPhone). Demo: `?f1=nopdf` = zonder HA-bestanden.
-  Documenten lopen niet mee met de tv-vertraging. Teamradio voorlopig niet: vraagt ongeveer elke 30 dagen opnieuw inloggen met een browserextensie; zelf laten inloggen met een wachtwoord doen we niet.
+  Documenten lopen niet mee met de tv-vertraging.
+  Onderzoeken en straffen: F1 Sensor wist die lijst (en het logboek van race control) kort na de sessie, dus daarna staat er "Alleen tijdens een sessie". Straffen van later staan alleen in de FIA-documenten. Bewust niet aangevuld uit die documenten of uit de pdf's. Teamradio voorlopig niet: vraagt ongeveer elke 30 dagen opnieuw inloggen met een browserextensie; zelf laten inloggen met een wachtwoord doen we niet.
   Versie 7 van F1 Sensor (nu bèta) schrapt hun losse kaarten.
 - Toevoegen aan een groep (`pages/AddPage.jsx`, route `/settings/<tab>/<groep>/new`): één knop, naar voorbeeld van de kaartkiezer van HA. Twee delen: Apparaten (per ruimte, `hass/rooms.js`: ruimte van de entiteit, anders van het apparaat) en
   Blokken (alles wat geen los apparaat is, met een voorbeeld; F1 alleen als F1 Sensor er is). Zoeken gaat door beide. Een nieuw soort blok: zet het in de lijst bovenaan `AddPage.jsx`, nooit een losse knop op de groepspagina.
@@ -213,6 +214,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel deed dat wel).
 **Bedoeling (uitleg van de eigenaar):** het gaat om standen van apparaten. Tik je op verwarmen, dan tonen we pas dat hij verwarmt als de entiteit dat zegt. Het is geen reden om gegevens weg te laten die een integratie wel geeft,
 zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij voorlopig is.
+**De sensor is leidend** (eigenaar, 22-12-2026): een blok of tegel toont wat zijn eigen bron meldt. Geen gegevens uit andere bronnen samenvoegen, afleiden of zelf onthouden om een lege sensor aan te vullen; dat is niet de kern van HA.
 - `entity.state` en `attributes` zijn altijd echt. Wat gevraagd maar niet bevestigd is, staat apart in
   `entity._requested` (`src/hass/requested.js`) en geeft alleen een "onderweg"-signaal (`.is-pending`,
   streepje op een schuif). Uitzondering: de waarde onder je vinger, en de ingestelde doeltemperatuur,
