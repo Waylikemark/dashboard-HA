@@ -179,6 +179,28 @@ export const segmentAt = (segments, t) => segments.find((s) => t >= s.from && t 
 // ---- Thermostat: measured temperature, set temperature, when it was heating ----
 const num = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
+// The period moves on while you look: from `start`, beginning with what was the case at that moment.
+export function since(points, start) {
+  const before = points.filter((p) => p.t <= start).at(-1);
+  return [...(before ? [{ ...before, t: start }] : []), ...points.filter((p) => p.t > start)];
+}
+
+// The state of now as a point of the history, to add to what was loaded. Same form as parseHistory or (climate) parseClimate gives.
+export function pointOf(e, climate) {
+  const t = Date.parse(e.last_updated ?? e.last_changed);
+  if (!Number.isFinite(t)) return null;
+  return climate ? climatePoint(t, e.state, e.attributes) : { t, s: String(e.state) };
+}
+function climatePoint(t, state, known) {
+  const unavailable = state === "unavailable" || state === "unknown";
+  return {
+    t, state,
+    current: unavailable ? null : num(known.current_temperature),
+    target: unavailable ? null : num(known.temperature),
+    action: unavailable ? null : known.hvac_action ?? null,
+  };
+}
+
 // [{ t, state, current, target, action }] sorted. Here the time of the last update counts (`lu`), because most records are
 // changes of an attribute while the state (heat) stays the same. A record without attributes keeps what was known before.
 export function parseClimate(raw, start) {
@@ -189,14 +211,7 @@ export function parseClimate(raw, start) {
   let known = {};
   return list.map((p, i) => {
     if (p.a) known = p.a;
-    const unavailable = p.state === "unavailable" || p.state === "unknown";
-    return {
-      t: i === 0 && p.t < start ? start : p.t,
-      state: p.state,
-      current: unavailable ? null : num(known.current_temperature),
-      target: unavailable ? null : num(known.temperature),
-      action: unavailable ? null : known.hvac_action ?? null,
-    };
+    return climatePoint(i === 0 && p.t < start ? start : p.t, p.state, known);
   });
 }
 

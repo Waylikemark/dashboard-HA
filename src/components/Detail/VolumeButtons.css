@@ -1,0 +1,5 @@
+.volume-buttons { display: flex; gap: 8px; }
+.volume-buttons button { display: flex; align-items: center; justify-content: center; gap: 4px; width: 76px; height: 44px; border: 0; border-radius: 15px; background: var(--pressed); color: var(--label); font: inherit; font-size: 20px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease; }
+.volume-buttons button:active { transform: scale(0.94); }
+.volume-buttons button.is-failed { background: rgba(255, 69, 58, 0.28); color: var(--red); }
+.volume-buttons button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

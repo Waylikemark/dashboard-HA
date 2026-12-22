@@ -21,6 +21,16 @@ describe("sessions of the next race", () => {
     expect(phases("2026-09-12T14:30:00Z")).toEqual(["first_practice:past", "qualifying:now", "race:next"]);
     expect(phases("2026-09-11T20:00:00Z", { practice: false })).toEqual(["qualifying:next", "race:later"]);
   });
+  it("what F1 Sensor reports wins from the estimated length", () => {
+    const at = (now, phase, name = null) => phases(now, { practice: false, session: { phase, name } });
+    expect(at("2026-09-13T15:40:00Z", "suspended", "Race")).toEqual(["qualifying:past", "race:now"]); // red flag: two hours have passed
+    expect(at("2026-09-13T15:40:00Z", "live")).toEqual(["qualifying:past", "race:now"]);
+    expect(at("2026-09-13T15:40:00Z", null)).toEqual(["qualifying:past", "race:past"]); // nothing reported: the estimate
+    expect(at("2026-09-12T14:45:00Z", "finished", "Qualifying")).toEqual(["qualifying:past", "race:next"]); // done early
+    expect(at("2026-09-12T14:45:00Z", "ended")).toEqual(["qualifying:past", "race:next"]);
+    expect(at("2026-09-12T14:45:00Z", "pre", "Qualifying")).toEqual(["qualifying:now", "race:next"]); // late start: by the schedule
+    expect(at("2026-09-10T12:00:00Z", "live", "Race")).toEqual(["qualifying:next", "race:later"]); // a replay of an old race
+  });
   it("shows a provisional time, marked as such", () => {
     const opener = { race_name: "Opener", race_date: "2027-03-14", race_start_utc: "2027-03-14T15:00:00Z", race_start_estimated: true };
     const [s] = sessionsOf(opener, new Date(2026, 11, 22, 15));

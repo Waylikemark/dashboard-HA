@@ -8,11 +8,11 @@ import { badgesOf, itemText, nameOf, showsName, subtitleOf } from "../../setting
 import { useSettings } from "../../settings/store.js";
 
 // Weather in the subtitle. Not reachable is said so, never left out or guessed (hard rule: only facts).
-// Nothing at all only when Home Assistant has no weather entity.
+// The one you chose is gone: that is said too, never another one in its place. Nothing at all only when you chose none and there is none.
 function WeatherItem({ item }) {
   const { hass } = useHass();
   const w = weather(hass, item.entity);
-  if (!w) return null;
+  if (!w) return item.entity ? <span><CloudSlash size={18} weight="fill" /> Weer niet gevonden</span> : null;
   if (w.state === "unavailable" || w.state === "unknown") {
     return <span><CloudSlash size={18} weight="fill" /> Weer niet bereikbaar</span>;
   }

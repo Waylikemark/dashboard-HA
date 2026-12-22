@@ -34,6 +34,12 @@ export const coverCan = (e) => ({ open: can(e, 1), close: can(e, 2), position: c
 export const vacuumCan = (e) => ({ pause: can(e, 4), stop: can(e, 8), return_to_base: can(e, 16), start: can(e, 8192) });
 export const mediaCan = (e) => ({ volume: can(e, 4), next: can(e, 32), power: can(e, 128) && can(e, 256) });
 
+// Is a media player on? As in Home Assistant: stand-by and unknown (an Apple TV that is still being connected to) are not "on".
+export const isPlayerOn = (e) => !["off", "standby", "unknown", "unavailable"].includes(e.state);
+// Louder and softer without knowing how loud: a player that reports no level gets − and + instead of a slider (an Apple TV on a tv, often).
+// Only while it is on: a player that is off reports no level either.
+export const stepsVolume = (e) => can(e, 1024) && e.attributes.volume_level == null && isPlayerOn(e);
+
 // ---- Lamps ----
 // On is at least 1%, as in Home Assistant: 0% would say it is off. On without a brightness counts as full, on purpose (choice of the owner):
 // an empty slider would contradict "on", and in a group where only a lamp without a dimmer is on, that lamp does burn at full.
@@ -97,6 +103,7 @@ const ACTION_COLOR = { heating: "orange", cooling: "blue" };
 // hvac_action, we show the mode as a mode, without color.
 export function thermostatNow(e) {
   if (isUnavailable(e)) return { heating: false, color: "gray", text: "Niet bereikbaar" };
+  if (e.state === "unknown") return { heating: false, color: "gray", text: "Onbekend" };
   const action = e.attributes.hvac_action;
   return {
     heating: action === "heating",
@@ -172,5 +179,6 @@ export const WEATHER_TEXT = {
   rainy: "Regen", snowy: "Sneeuw", "snowy-rainy": "Natte sneeuw", sunny: "Zonnig", windy: "Winderig",
   "windy-variant": "Winderig",
 };
-export const weather = (hass, selected) => hass.states[selected] ?? entitiesIn(hass, "weather")[0];
+// Chosen: only that one, never another in its place. Not chosen ("Automatisch"): the first one there is.
+export const weather = (hass, selected) => (selected ? hass.states[selected] : entitiesIn(hass, "weather")[0]);
 export const firstName = (hass) => hass.user?.name?.split(" ")[0] || "";

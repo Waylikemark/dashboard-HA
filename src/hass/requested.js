@@ -9,7 +9,7 @@
 // or when it takes too long. Nothing needs to be rolled back: the real state was there all along.
 
 import { appOf } from "./appletv.js";
-import { sameColor } from "./selectors.js";
+import { isPlayerOn, sameColor } from "./selectors.js";
 
 const domainOf = (id) => id.split(".")[0];
 
@@ -29,7 +29,7 @@ const REACHED = {
   color: (e, w) => e.state === "on" && e.attributes.color_mode !== "color_temp" && Array.isArray(e.attributes.hs_color) && sameColor(e.attributes.hs_color, w),
   effect: (e, w) => e.attributes.effect === w,
   source: (e, w) => appOf(e) === w,
-  power: (e, w) => (e.state !== "off") === w,
+  power: (e, w) => isPlayerOn(e) === w,
   temperature: (e, w) => Math.abs((e.attributes.temperature ?? NaN) - w) < 0.05,
   mode: (e, w) => e.state === w,
   position: (e, w) =>

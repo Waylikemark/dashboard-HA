@@ -10,7 +10,7 @@ import RaceControl from "./RaceControl.jsx";
 import Segmented from "../controls/Segmented/Segmented.jsx";
 import { Head, Problem, Stale } from "./parts.jsx";
 import { TOP, blockName } from "../../f1/blocks.js";
-import { countdown, countryOf, sessionsOf } from "../../f1/race.js";
+import { RUNNING, countdown, countryOf, sessionsOf } from "../../f1/race.js";
 import { KINDS, kindOf, rowsOf } from "../../f1/standings.js";
 
 // A block with data of F1 Sensor, full width between the tiles. If something is wrong, only this block says so.
@@ -31,8 +31,8 @@ function NextRace({ block }) {
   const problem = problemText(f1, "Geen race bekend");
   if (problem) return <Problem block={block} text={problem} />;
   const race = f1.data;
-  const all = sessionsOf(race, now);
-  const shown = sessionsOf(race, now, { practice: !block.noPractice });
+  const all = sessionsOf(race, now, { session });
+  const shown = sessionsOf(race, now, { practice: !block.noPractice, session });
   // While something is planned to be going on, that is what matters; otherwise count to the first one to come.
   const current = shown.find((s) => s.phase === "now") ?? shown.find((s) => s.phase === "next");
   const { flag, name } = countryOf(race);
@@ -43,7 +43,7 @@ function NextRace({ block }) {
           <strong>{race.race_name}</strong>
           <span>{[race.circuit_name, name && `${flag} ${name}`.trim()].filter(Boolean).join(" · ")}</span>
         </span>
-        {["live", "suspended", "break"].includes(session.phase) ? (
+        {RUNNING.includes(session.phase) ? (
           <span className="f1-count"><strong>{PHASES[session.phase]}</strong><span>{SESSION_NAMES[session.name] ?? "Sessie"}</span></span>
         ) : current && (
           <span className="f1-count">

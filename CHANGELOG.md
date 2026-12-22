@@ -3,6 +3,21 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.15.0 (22 december 2026)
+
+### Nieuw
+- **Volume zachter en harder** in het detailblad van een mediaspeler die niet meldt hoe hard hij staat, zoals een Apple TV aan een tv. Meldt hij dat wel, dan blijft het de schuif (#44).
+
+### Opgelost
+- **Weer:** bestaat de weerdienst die je koos niet meer, dan staat er "Weer niet gevonden". Eerst kwam er ongemerkt een andere dienst voor in de plaats (#44).
+- **Aan-knop van een mediaspeler:** is niet meer blauw als de stand onbekend of stand-by is. Tikken zet hem dan aan, zoals in Home Assistant (#44).
+- **F1, volgende race:** een sessie die uitloopt blijft blauw zolang F1 Sensor meldt dat hij bezig is, en wordt grijs zodra hij is afgevlagd. Eerst telde alleen een geschatte duur (#44).
+- **Script:** na het tikken staat er "Gestart" in plaats van "Uitgevoerd", want het script kan nog bezig zijn (#44).
+- **Geschiedenis in het detailblad** loopt door zolang het blad openstaat, in plaats van te stoppen bij het moment van openen (#44).
+- **Schakelaar met onbekende stand:** toont twee knoppen, Aan en Uit, in plaats van een schakelaar die op uit staat (#44).
+- **Thermostaat met onbekende stand:** toont "Onbekend" in plaats van "Stand: unknown" (#44).
+- **Race control:** meldt het als de baanstatus niet bijgewerkt kon worden (#44).
+
 ## 1.14.1 (22 december 2026)
 
 ### Opgelost

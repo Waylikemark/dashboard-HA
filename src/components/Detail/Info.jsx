@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import Segmented from "../controls/Segmented/Segmented.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
+import { useWoke } from "../../hass/useWoke.js";
 import { detailRows } from "../../hass/content.js";
 import { ACTION_TEXT, HVAC_TEXT, domainOf, formatNumber, statusText } from "../../hass/selectors.js";
-import { at, average, climateSeries, fetchActivity, fetchClimate, fetchHistory, hasActivity, hasAverage, historyKind, linePath, numbers, segmentAt, shares, stats, thin, timeline, tone, trendRuns } from "./history.js";
+import { at, average, climateSeries, fetchActivity, fetchClimate, fetchHistory, hasActivity, hasAverage, historyKind, linePath, numbers, pointOf, since, segmentAt, shares, stats, thin, timeline, tone, trendRuns } from "./history.js";
 import { timeTicks, unitSuffix, valueTicks } from "./axis.js";
 import { isStreamer, streamerPast } from "../../hass/appletv.js";
 import { useSettings } from "../../settings/store.js";
@@ -17,6 +18,7 @@ const HOUR = 3600_000;
 export function stateLabel(hass, e, state) {
   if (state == null) return "Geen gegevens";
   if (state === "unavailable") return "Niet bereikbaar";
+  if (state === "unknown") return "Onbekend";
   if (domainOf(e.entity_id) === "climate") return HVAC_TEXT[state] ?? state;
   if (domainOf(e.entity_id) === "media_player" && isStreamer(hass, e) && streamerPast(state)) return streamerPast(state);
   return statusText(hass, { ...e, state, attributes: { ...e.attributes, brightness: undefined, current_position: undefined } });
@@ -258,14 +260,29 @@ function ClimateGraph({ points, start, end, now }) {
   );
 }
 
+// What was reported since `key` (the moment of loading).
+function useAdded(e, climate, key) {
+  const [state, setState] = useState({ key, points: [] });
+  const points = state.key === key ? state.points : [];
+  useEffect(() => {
+    const p = pointOf(e, climate);
+    if (p) setState((s) => (s.key !== key ? { key, points: [p] } : p.t > (s.points.at(-1)?.t ?? 0) ? { key, points: [...s.points, p] } : s));
+  }, [e.entity_id, e.state, e.last_updated, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return points;
+}
+
 function History({ e, kind, now, mode }) {
   const { hass } = useHass();
   const [hours, setHours] = useState(24);
-  // The period ends at the moment of loading; it is not shifted every half minute. A graph is loaded once, states again when they change.
-  const refresh = kind === "timeline" ? e.last_changed : 0;
-  const { start, end } = useMemo(() => ({ start: Date.now() - hours * HOUR, end: Date.now() }), [hours, e.entity_id, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Loaded once (and again after the phone was asleep); after that every new report is added and the period moves on, so "nu" stays now.
+  const woke = useWoke();
+  const loaded = useMemo(() => Date.now(), [hours, e.entity_id, woke]); // eslint-disable-line react-hooks/exhaustive-deps
   const load = kind === "climate" ? fetchClimate : fetchHistory;
-  const { data, failed, loading } = useRemote(() => load(hass, e.entity_id, start, end), [start, end, e.entity_id]);
+  const { data: past, failed, loading } = useRemote(() => load(hass, e.entity_id, loaded - hours * HOUR, loaded), [loaded, hours, e.entity_id]);
+  const added = useAdded(e, kind === "climate", loaded);
+  const latest = past?.at(-1)?.t ?? 0;
+  const end = Math.max(now.getTime(), loaded, added.at(-1)?.t ?? 0), start = end - hours * HOUR;
+  const data = past && since([...past, ...added.filter((p) => p.t > latest)], start);
   const series = data && kind === "graph" ? numbers(data) : null;
   return (
     <Section title="Geschiedenis">

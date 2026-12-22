@@ -64,6 +64,13 @@ describe("only facts", () => {
   it("no weather entity in Home Assistant: nothing, no made-up weather", () => {
     expect(html(house(), <Subtitle tab={{ subtitle: [{ id: "w", type: "weather" }] }} index={1} />)).not.toContain("Weer");
   });
+  it("the chosen weather entity is gone: says so, and never shows another one", () => {
+    const other = house(make("weather.other", "sunny", { temperature: 21 }));
+    const out = html(other, <Subtitle tab={{ subtitle: [{ id: "w", type: "weather", entity: "weather.gone" }] }} index={1} />);
+    expect(out).toContain("Weer niet gevonden");
+    expect(out).not.toContain("21°");
+    expect(html(other, <Subtitle tab={{ subtitle: [{ id: "w", type: "weather" }] }} index={1} />)).toContain("21°"); // automatic
+  });
   it("an unreachable sensor shows Niet bereikbaar, a missing one Niet gevonden", () => {
     const out = html(house(make("sensor.t", "unavailable")), <Subtitle tab={tab} index={1} />);
     expect(out).toContain("Niet bereikbaar");

@@ -31,10 +31,15 @@ function debounce(key, ms, fn) {
 }
 
 export function toggle(hass, e) {
+  if (!ON_OFF_DOMAINS.includes(domainOf(e.entity_id))) return call(hass, "homeassistant", "toggle", { entity_id: e.entity_id });
+  return turn(hass, e, !(e._requested?.on ?? isOn(e))); // second tap while the first is pending: reverse that one
+}
+
+// On or off, whatever it is now.
+export function turn(hass, e, on) {
   const id = e.entity_id;
-  const domain = domainOf(id);
-  if (!ON_OFF_DOMAINS.includes(domain)) return call(hass, "homeassistant", "toggle", { entity_id: id });
-  const on = !(e._requested?.on ?? isOn(e)); // second tap while the first is pending: reverse that one
+  const own = domainOf(id);
+  const domain = ON_OFF_DOMAINS.includes(own) ? own : "homeassistant";
   expectState(id, "on", on);
   return call(hass, domain, on ? "turn_on" : "turn_off", { entity_id: id }, () => forget(id, "on"));
 }
@@ -130,6 +135,9 @@ export function setVolume(hass, e, pct) {
   expectState(id, "volume", p);
   return call(hass, "media_player", "volume_set", { entity_id: id, volume_level: p / 100 }, () => forget(id, "volume"));
 }
+
+// One step louder or softer. Nothing to wait for: the player does not say how loud it is.
+export const stepVolume = (hass, e, up) => call(hass, "media_player", up ? "volume_up" : "volume_down", { entity_id: e.entity_id });
 
 // Cover with buttons: "open", "close" or "stop".
 export function moveCover(hass, e, command) {

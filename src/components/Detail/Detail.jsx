@@ -21,12 +21,13 @@ import DocumentSheet from "./DocumentSheet.jsx";
 import Info from "./Info.jsx";
 import PersonMap from "./PersonMap.jsx";
 import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js";
-import { effectText,
-  HVAC_TEXT, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, thermostatNow, momentText,
+import {
+  HVAC_TEXT, effectText, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, isPlayerOn, stepsVolume, thermostatNow, momentText,
 } from "../../hass/selectors.js";
 import RemotePad from "./RemotePad.jsx";
+import VolumeButtons from "./VolumeButtons.jsx";
 import { appOf, remoteOf, sourcesOf } from "../../hass/appletv.js";
-import { setPower, selectSource, selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
+import { setPower, selectSource, selectOption, moveCover, toggle, turn, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
 const DetailContext = createContext({ open: () => {}, openDocument: () => {} });
 export const useDetail = () => useContext(DetailContext);
@@ -341,6 +342,15 @@ function DetailControls({ e, label, icon, color, coverType, tile }) {
   if (kind === "toggle") {
     const light = domainOf(e.entity_id) === "light";
     if (light && canDim(e)) return <LampControls e={e} label={label} />;
+    // Not known whether it is on: two buttons instead of a switch that would have to be in one of both positions, as in Home Assistant.
+    if (e.state === "unknown") {
+      return (
+        <div className={`detail-buttons ${e._requested?.on != null ? "is-pending" : ""}`} role="group" aria-label={label}>
+          <button type="button" onClick={() => turn(hass, e, true)}>Aan</button>
+          <button type="button" onClick={() => turn(hass, e, false)}>Uit</button>
+        </div>
+      );
+    }
     return (
       <div className="detail-control" style={light ? lampStyle(e) : { "--color": `var(--${color ?? "green"})` }}>
         <TallSwitch on={isOn(e)} pending={e._requested?.on != null} label={label} icon={icon} onChange={() => toggle(hass, e)} />
@@ -453,22 +463,23 @@ function LampControls({ e, label }) {
   );
 }
 
-// Media player: volume; for a streaming box also apps, wake/sleep, remote and typing (only what Home Assistant offers).
+// Media player: volume (a slider, or − and + when it does not say how loud it is); for a streaming box also apps, wake/sleep, remote and typing (only what Home Assistant offers).
 function MediaControls({ e, tile }) {
   const { hass } = useHass();
   const power = mediaCan(e).power;
   const volume = mediaCan(e).volume && e.attributes.volume_level != null;
   const sources = sourcesOf(e);
   const remote = remoteOf(hass, e, tile);
-  if (!power && !volume && !sources.length && !remote) return null;
+  const steps = stepsVolume(e);
+  if (!power && !volume && !steps && !sources.length && !remote) return null;
   const app = appOf(e);
   return (
     <>
       {power && (
         <div className="round-buttons" style={{ "--light": "var(--blue)", "--on-light": "#fff" }}>
           <RoundButton
-            icon={Power} role="switch" label={e.state === "off" ? "Aan" : "Uit"} selected={e.state !== "off"} pending={e._requested?.power != null}
-            onClick={() => setPower(hass, e, e.state === "off")}
+            icon={Power} role="switch" label={isPlayerOn(e) ? "Uit" : "Aan"} selected={isPlayerOn(e)} pending={e._requested?.power != null}
+            onClick={() => setPower(hass, e, !isPlayerOn(e))}
           />
         </div>
       )}
@@ -491,6 +502,7 @@ function MediaControls({ e, tile }) {
           </span>
         </label>
       )}
+      {steps && <VolumeButtons e={e} />}
       {remote && <RemotePad e={e} remote={remote} />}
     </>
   );

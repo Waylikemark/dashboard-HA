@@ -9,7 +9,7 @@ import { sizeOf } from "./size.js";
 import { controlLayout } from "./controls.js";
 import { useTileActions } from "./tapActions.js";
 import Control from "./Control.jsx";
-import { domainOf, formatNumber, brightnessPct, isOn, isAlarm, isUnavailable, lampStyle, entityName, kindOf, statusText, thermostatNow, mediaCan } from "../../hass/selectors.js";
+import { domainOf, formatNumber, brightnessPct, isOn, isAlarm, isPlayerOn, isUnavailable, lampStyle, entityName, kindOf, statusText, thermostatNow, mediaCan } from "../../hass/selectors.js";
 import { isStreamer } from "../../hass/appletv.js";
 import { setPower, playPause, moveCover, sendVacuum, toggle, execute } from "../../hass/actions.js";
 
@@ -104,7 +104,9 @@ function SwitchTile(props) {
   return <Card {...props} filled={on} on={on} className={on ? "is-on" : ""} pending={Boolean(e._requested)} onToggle={() => toggle(hass, e)} />;
 }
 
-// Script, button or scene. The check mark only appears once Home Assistant has accepted the command.
+// Script, button or scene. The check mark only appears once Home Assistant has accepted the command. A script has only just begun by then
+// (after this it says "Bezig" for as long as it runs).
+const DONE_TEXT = { script: "Gestart" };
 function ActionTile(props) {
   const { hass } = useHass();
   const { e, tile } = props;
@@ -134,7 +136,7 @@ function ActionTile(props) {
   return (
     <Card
       {...props} filled className={phase ? `is-${phase}` : ""} pending={phase === "busy"} onToggle={run}
-      message={{ confirm: "Tik nogmaals", busy: "Versturen…", done: "Uitgevoerd", error: "Mislukt" }[phase]}
+      message={{ confirm: "Tik nogmaals", busy: "Versturen…", done: DONE_TEXT[domainOf(e.entity_id)] ?? "Uitgevoerd", error: "Mislukt" }[phase]}
       status={isUnavailable(e) ? "Niet bereikbaar" : running ? "Bezig" : null}
       icon={phase === "done" ? Check : phase === "error" ? X : undefined}
     />
@@ -170,17 +172,16 @@ function ThermostatTile(props) {
 
 // Media player: cover art, title and artist while something plays. If it does not play the state is in front ("Gepauzeerd · …"), so a title
 // without a word means it plays. Nothing going on: only the name and the state, even if the player still reports its last title.
-const NOTHING_ON = ["idle", "standby", "off", "unknown", "unavailable"];
 function MediaTile(props) {
   const { hass } = useHass();
   const { e, label } = props;
   const a = e.attributes;
-  const title = !NOTHING_ON.includes(e.state) && a.media_title;
+  const title = isPlayerOn(e) && e.state !== "idle" && a.media_title;
   const streamer = isStreamer(hass, e); // its text is "Aan · …" (selectors.js), the name stays the name
   const Fallback = entityIcon(e.entity_id, e, props.tile?.icon, label); // the chosen icon; music notes by default
   return (
     <Card
-      {...props} label={title && !streamer ? title : label} onToggle={() => (e.state === "off" && mediaCan(e).power ? setPower(hass, e, true) : playPause(hass, e))}
+      {...props} label={title && !streamer ? title : label} onToggle={() => (!isPlayerOn(e) && mediaCan(e).power ? setPower(hass, e, true) : playPause(hass, e))}
       status={title && !streamer ? [e.state !== "playing" && statusText(hass, e), a.media_artist, label].filter(Boolean).join(" · ") : undefined}
       image={<span className="tile-art">{a.entity_picture && title ? <img src={a.entity_picture} alt="" /> : <Fallback size={22} weight="fill" />}</span>}
     />

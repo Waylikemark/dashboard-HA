@@ -48,7 +48,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   `tab.subtitle` en `tab.badges`, logica in `settings/header.js`, weergave in `components/TabHeader/`. Niet gekozen (`undefined`) is iets
   anders dan leeg (`[]`): het eerste tabblad toont dan datum, weer en personen (met de oude instellingen `weather` en `hiddenPeople` uit
   `store.js` als begin), andere tabbladen niets. Alleen feiten: weer dat `unavailable` of `unknown` is, toont "Weer niet bereikbaar"
-  (nooit weglaten of een oude temperatuur); alleen als HA geen enkele weer-entiteit heeft, staat er niets. Waarde niet bereikbaar =
+  (nooit weglaten of een oude temperatuur); een gekozen weer-entiteit die niet meer bestaat = "Weer niet gevonden" (nooit een andere in de plaats); alleen bij Automatisch zonder enkele weer-entiteit staat er niets. Waarde niet bereikbaar =
   "Niet bereikbaar", onbekende entiteit = "Niet gevonden".
   Elke entiteit in de ondertitel of badges heeft dezelfde opties als een tegel: naam, wat er staat (`content`: stand, laatst veranderd,
   attributen... via `contentOptions` en `contentText`; `itemText` in `header.js`), icoon en verwijderen
@@ -66,7 +66,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - F1 (`src/f1/`, `components/F1/`, `pages/SettingsF1Page.jsx`): blokken met gegevens van de integratie F1 Sensor (Nicxe/f1_sensor). Bewust geen fork en niets overgenomen: alleen lezen en in onze stijl tonen. Een blok staat tussen de tegels als
   `{ id, f1: soort, ...opties }` (`isF1` in `layout.js`, soorten in `f1/blocks.js`), heeft geen `entity` en is altijd volle breedte. Gegevens komen uit hun gedocumenteerde data-aansluiting (`f1_sensor/entities`, `f1_sensor/data/subscribe`,
   protocol 1, vanaf 6.1), dus niet uit entiteiten: namen en gekozen sensoren maken niet uit. **Alles wat we gebruiken staat in `f1/contract.js`**: gebruik je iets nieuws, zet het daar bij, want nieuwe versies vergelijken we met die lijst
-  (met de hand, als de eigenaar erom vraagt; bewust geen automatische controle). Nagekeken met een nieuwere versie? Pas dan `CHECKED_VERSION` aan. Past er iets niet, dan zegt alleen dat blok het (`problemText`). Een voorlopige racetijd (`race_start_estimated`) tonen we gewoon, met "De racetijd is voorlopig" eronder. "Nu gepland" = volgens het schema; "Bezig" alleen als F1 Sensor het meldt.
+  (met de hand, als de eigenaar erom vraagt; bewust geen automatische controle). Nagekeken met een nieuwere versie? Pas dan `CHECKED_VERSION` aan. Past er iets niet, dan zegt alleen dat blok het (`problemText`). Een voorlopige racetijd (`race_start_estimated`) tonen we gewoon, met "De racetijd is voorlopig" eronder. "Nu gepland" = volgens het schema; "Bezig" alleen als F1 Sensor het meldt. F1 Sensor geeft geen eindtijd, dus de duur is een schatting (`sessionsOf`); wat `session_status` meldt (bezig of afgelopen) gaat daar altijd voor.
   WK-stand: `teams`, of `both` = schakelaar in de kaart (`teams` is dan het begin; de schakelaar zelf wordt niet bewaard). In Toevoegen één kaart, daarna kiezen op de instelpagina.
   Teamkleuren staan in `f1/standings.js` (de stand bevat ze niet). Demo: `?f1=opener|stale|blocked|unavailable|missing|changed|pre|live` (`live` = nagemaakte race).
   Omschakelen tijdens een sessie: per blok `when` ("live", "idle" of niets = altijd), gefilterd in `Group.jsx`; geen aparte instelling per tabblad. `useSession` (`f1/session.js`): wat `session_status` meldt telt (ongeveer een uur voor tot een kwartier na de sessie, ook
@@ -117,7 +117,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Mediaspeler: `Streamer` (`icons/media.jsx`, id `streamer`) voor streamingkastjes; automatisch bij "Apple TV", "AppleTV" of "ATV" in de naam. Eigen tekening, geen merkafbeelding: de set Custom Brand Icons (`phu:`) is CC BY-NC-SA (niet commercieel, naamsvermelding) en is dus niet overgenomen.
 - Standaard: tikken = schakelen/uitvoeren; lang indrukken of rechtsklikken = detailblad (`components/Detail/`).
 - Detailblad in de stijl van de Woning-app (bewuste keuze): één groot staand vlak (`.tall`, maten in `tokens.css`).
-  Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`. Geen iOS-schuifschakelaartje of greepjes in
+  Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`, bij een onbekende stand twee knoppen Aan en Uit (zoals HA). Geen iOS-schuifschakelaartje of greepjes in
   tegels of detailblad; het kleine `Switch` is alleen voor instelschermen.
 - Detailblad heeft twee standen (`Detail/detents.js`, getest in `tests/detail-sheet.test.js`): half (alleen de bediening) en bijna
   volledig (daaronder meer info, scrollbaar). Omhoog slepen aan het streepje of de titel (of in half op een lege plek), omlaag
@@ -133,7 +133,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Persoon: kaart met de locatie bovenaan het detailblad (`Detail/PersonMap.jsx`, rekenwerk in `hass/location.js`), al te zien in de halve stand. Geen kaartbibliotheek: losse
   plaatjes (tegels) van OpenStreetMap die HA zelf ophaalt en doorgeeft (`/api/map_tiles/raster`, met een tijdelijke code uit `map_tiles/access_token`), dus de telefoon vraagt de locatie nooit bij een
   kaartdienst op. Aanwezig in HA 2026.9 en later (ouder niet nagekeken), geen gedocumenteerde interface: ontbreekt hij, dan staat er "Kaart niet beschikbaar". Locatie = laatst gemelde coördinaten,
-  anders de zone waarin de persoon is (`in_zones`), anders "Locatie niet bekend". Blauwe cirkel = onnauwkeurigheid van de gps. Slepen over de kaart verschuift de kaart, niet het blad
+  anders de zone waarin de persoon is (`in_zones`; zoals HA, bewust zonder vermelding), anders "Locatie niet bekend". Blauwe cirkel = onnauwkeurigheid van de gps. Slepen over de kaart verschuift de kaart, niet het blad
   (`.person-map` staat in `OWN_GESTURE`; het blad sleep je aan de titel of het streepje), knijpen of + en − zoomt. Zolang je niet sleept volgt de kaart de persoon; daarna brengt de knop linksonder je terug.
   Kaartstijl (keuze linksboven, per apparaat bewaard in `calm-dashboard-map`): Automatisch, Licht, Donker, Rustig. HA geeft maar één kaart door (licht, geen satelliet); de andere zijn CSS-filters. "© OpenStreetMap" is verplicht. Demo: getekende nepkaart, `?nomap` = HA zonder kaartdienst. Niet getest in een echte HA.
 - Info in het detailblad (`Detail/Info.jsx`, gegevens in `Detail/history.js`) hangt van de entiteit af. `historyKind`: cijfers
@@ -144,6 +144,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   `history/history_during_period` en `logbook/get_events` via `hass.callWS`; lukt dat niet, dan staat er "niet beschikbaar",
   nooit iets verzonnen. Perioden: 6 u / 24 u / 7 d.
   Gemiddelde (`average`): gewogen naar tijd zoals de statistieken van HA; tijd zonder gegevens telt niet mee. Geen gemiddelde bij een meterstand (`state_class` total of total_increasing) of een richting in graden (`hasAverage`).
+  Zolang het blad openstaat loopt de geschiedenis door: nieuwe meldingen komen erbij (`useAdded`) en de periode schuift mee; na meer dan 5 minuten slapen opnieuw laden (`hass/useWoke.js`, ook voor de tegel).
   Labels (`Axes` in `Info.jsx`, ronde waarden en tijden uit `Detail/axis.js`): waarden links, tijden onder, dunne hulplijnen; alleen in het detailblad, niet in tegels. Uit te zetten bij Instellingen ›
   Weergave › Grafieken (`appearance.graphLabels`, per weergave, standaard aan); uit = ook geen tijden onder de kleurenbalk. De lijn komt uit `trendRuns`: loopt door tot nu, met een gat waar niets gemeld is.
   Tekenen (tegel, detailblad en gemeten temperatuur): `linePath` houdt de lijn vlak tot de volgende melding en gaat dan met een zachte bocht (hoogstens 7 van 300 breed) naar de nieuwe waarde, nooit eroverheen. Geen schuine of vloeiende lijn tússen metingen: die verzint waarden.
@@ -173,7 +174,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Rolluik en garagedeur in het detailblad: ook een doek dat van boven hangt (met lamellen), want ze gaan van boven naar beneden dicht:
   de schuif toont het gesloten deel (`100 - positie`, label "Gesloten"), naar beneden slepen = sluiten. Gordijn, poort, deur en raam
   blijven onder = 0, boven = 100.
-- Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt.
+- Lampkleur: `controls/Color/` (dimmer, kleurenwiel, stalen, kleurbalk). Een bolletje of ring alleen als de lamp die kleur meldt. Meldt hij geen kleur, dan is de tegel warm geel, zoals het standaardgeel van HA (bewust).
 - Tabbalk (`components/TabBar/`): de lens (actieve tabblad) is vast te pakken en te slepen, zoals in iOS. De lens volgt je vinger, het
   tabblad eronder kleurt mee, en bij loslaten glijdt hij naar het dichtstbijzijnde tabblad en wordt dat gekozen. Rekenwerk staat in
   `TabBar/drag.js` (getest in `tests/tabbar-drag.test.js`). Alleen het actieve tabblad heeft `touch-action: none`; de andere tabbladen
@@ -197,12 +198,12 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   (alleen `:focus-visible` met het toetsenbord). Staat de gemelde waarde niet in de lijst, dan toont de knop hem toch, zonder vinkje. Niets gemeld = "Kies een app/effect"; "Geen effect" alleen als de lamp `off` als effect meldt. In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
 - Streamingkastje (Apple TV, `hass/appletv.js`, `Detail/RemotePad.jsx`, `MediaControls` in `Detail.jsx`): bij een mediaspeler toont het detailblad
   alleen wat HA aanbiedt. **Aan/uit** = één ronde knop op de stand van HA (`setPower`: `media_player.turn_on`/`turn_off`, die schakelt de Apple TV
-  echt; onderweg-signaal `power`): `off` is uit, élke andere stand (idle, playing, paused, buffering) is aan. Let op: HA meldt `off` ook als
+  echt; onderweg-signaal `power`): `isPlayerOn`: idle, playing, paused, buffering en on zijn aan; off, stand-by en onbekend niet (zoals HA), dan zet de knop hem aan. Let op: HA meldt `off` ook als
   de Apple TV slaapt maar zijn HomePods nog muziek spelen; wat HA meldt, tonen we. Tekst (`streamerStatus`, alleen voor streamingkastjes, herkend op
   naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source`, anders `app_name` (`appOf`; een Apple TV meldt alleen `app_name`): "Aan · Netflix"), "Aan · <titel>"
   als er iets speelt, "Aan · <titel> · Gepauzeerd". In de geschiedenis alleen de stand (`streamerPast`: Uit, Aan, Speelt, Gepauzeerd), nooit de titel of app van nu. Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
   "Aan of uit" (`power`, `tapActions.js`); bij een streamingkastje is "Op icoon tikken" standaard "Aan of uit" (`powerDefault`), de rest blijft zoals bij andere
-  spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source`
+  spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (een schuif als hij een stand meldt; anders, als hij het kan en aan is, − en + (`VolumeButtons.jsx`, `stepsVolume`), zonder stand); **App** = `source_list` met `media_player.select_source`
   (`selectSource`, onderweg-signaal `source`); en als er een `remote.*`-entiteit is: een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`),
   Beginscherm (`home`) en Afspelen/pauzeren via `remote.send_command`. De knoppen staan uit ("Zet hem aan om te bedienen") zolang de speler of de
   remote `off` meldt. De remote is een commando-entiteit: er staat nooit een stand van de Apple TV zelf, een geweigerd commando kleurt de knop
@@ -223,8 +224,8 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
 **De sensor is leidend** (eigenaar, 22-12-2026): een blok of tegel toont wat zijn eigen bron meldt. Geen gegevens uit andere bronnen samenvoegen, afleiden of zelf onthouden om een lege sensor aan te vullen; dat is niet de kern van HA.
 - `entity.state` en `attributes` zijn altijd echt. Wat gevraagd maar niet bevestigd is, staat apart in
   `entity._requested` (`src/hass/requested.js`) en geeft alleen een "onderweg"-signaal (`.is-pending`,
-  streepje op een schuif). Uitzondering: de waarde onder je vinger, en de ingestelde doeltemperatuur,
-  die zacht knippert tot hij bevestigd is.
+  streepje op een schuif). Uitzondering: de waarde onder je vinger, en wat je met − en + instelt (doeltemperatuur, tv-vertraging van F1):
+  dat knippert zacht tot het bevestigd is (akkoord van de eigenaar).
 - Thermostaat: kleur en tekst via `thermostatNow()` in `selectors.js`, alleen op `hvac_action`.
 - Vinkje na scène/script/knop pas als HA de opdracht heeft aangenomen; bij een fout een kruisje.
 - Nieuwe bediening: voeg een geval toe aan `tests/facts.test.jsx`.
@@ -236,7 +237,7 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
   (heat = oranje, cool = blauw, off = grijs), los van de kaartkleur.
 - **Doeltemperatuur met −/+:** vaste kolombreedtes en cijfers van gelijke breedte, anders verspringen de knoppen
   bij 19,5 vs 20. Wijzigingen debouncen (700 ms) en lokaal tonen tot de service-call klaar is.
-- **Knop/script:** zichtbare bevestiging zodra HA de opdracht heeft aangenomen (groene check, "Uitgevoerd", kort trillen). Knoppen/scripts
+- **Knop/script:** zichtbare bevestiging zodra HA de opdracht heeft aangenomen (groene check, "Uitgevoerd", bij een script "Gestart" want dan is het pas begonnen, kort trillen). Knoppen/scripts
   tonen geen zinloze status.
 - **Entiteit-bewuste opties:** toon alleen instellingen die voor die entiteit kunnen werken
   (dimmer alleen bij dimbare lamp, knoppen bij cover/vacuum, tijdweergave bij timestamp-sensoren).
@@ -260,14 +261,8 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      4. Dit dashboard via de zijbalk openen: het blijft staan.
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
-   - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     8. [ ] Gekozen weer-entiteit bestaat niet meer: er komt ongemerkt een andere (`weather`).
-     9. [ ] Aan-knop mediaspeler: stand-by en onbekend tellen als aan.
-     10. [ ] F1: een sessie wordt grijs na een geschatte duur, ook als F1 Sensor "Bezig" meldt.
-     11. [ ] Bewust anders, wel bevestigen: tv-vertraging toont knipperend de gevraagde waarde; "Uitgevoerd" = opdracht aangenomen, niet klaar.
-     12. [ ] Klein: schakelaar "onbekend" staat in het detailblad op uit; thermostaat toont "Stand: unknown"; open grafiek loopt niet door terwijl er "nu" staat;
-         race control meldt niet dat de baanstatus verouderd is; lamp zonder kleur wordt warm geel; persoon zonder gps staat midden in zijn zone zonder vermelding.
-4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: number/lock/fan-bediening, meerdere
+4. [ ] Later: knoppen vorige en volgende in het detailblad van een mediaspeler (`media_previous_track`, `media_next_track`), naast afspelen/pauzeren.
+5. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: number/lock/fan-bediening, meerdere
    voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
 
 ## Uitrollen naar Home Assistant
