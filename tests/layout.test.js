@@ -18,11 +18,11 @@ beforeEach(() => save(hass, () => ({ tabs: structuredClone(DEMO_TABS) })));
 describe("demo layout", () => {
   const tiles = DEMO_TABS.flatMap((t) => t.groups.flatMap((g) => g.tiles)).flatMap((x) => x.members ?? [x]);
   it("has a tab per room, starting with home", () => {
-    expect(DEMO_TABS.map((t) => t.name)).toEqual(["Thuis", "Woonkamer", "Keuken", "Slaapkamer", "Bijkeuken", "Stofzuiger"]);
+    expect(DEMO_TABS.map((t) => t.name)).toEqual(["Thuis", "Woonkamer", "Keuken", "Slaapkamer", "Bijkeuken", "Stofzuiger", "F1"]);
   });
   it("only uses known icons and entities from the demo home", () => {
     for (const x of [...DEMO_TABS, ...tiles]) if (x.icon) expect(iconById(x.icon), x.icon).toBeTruthy();
-    for (const x of tiles) if (!I.isHeading(x)) expect(initialStates[x.entity], x.entity).toBeTruthy();
+    for (const x of tiles) if (!I.isHeading(x) && !I.isF1(x)) expect(initialStates[x.entity], x.entity).toBeTruthy();
   });
 });
 
