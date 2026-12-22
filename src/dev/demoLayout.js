@@ -23,6 +23,7 @@ export const DEMO_TABS = [
           t("script.demo_garagepoort", "Garagepoort", { icon: "garage", columns: 12 }),
         ],
       },
+      { id: "weather", name: "Weer", tiles: [t("sensor.demo_buiten_temperature", "Buiten", { icon: "thermometer", columns: 12, rows: 2, graphHours: 12 })] },
       { id: "system", name: "Systeem", tiles: [t("sensor.demo_home_assistant_status", "Home Assistant", { icon: "server", columns: 12 }), t("sensor.demo_server_status", "Server", { icon: "server", columns: 12 })] },
     ],
   },

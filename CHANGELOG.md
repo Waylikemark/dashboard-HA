@@ -3,6 +3,18 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.8.0 (22 december 2026)
+
+### Nieuw
+- **Grafiek in een tegel:** bij metingen zoals temperatuur of vermogen toont de tegel het verloop van de laatste 6, 12 of 24 uur of 7 dagen. Aan te zetten per tegel bij Formaat; de kleur kies je bij Uiterlijk (#35).
+
+### Gewijzigd
+- Een tegel van een meting die al twee of meer rijen hoog was, toont nu vanzelf de grafiek (#35).
+- Een nieuwe groep heeft geen kopje tot je er een invult, in plaats van "Nieuwe groep" (#35).
+
+### Opgelost
+- De naam van een nieuw tabblad kun je meteen intypen; "Nieuw" hoef je niet meer eerst weg te halen (#35).
+
 ## 1.7.1 (22 december 2026)
 
 ### Opgelost

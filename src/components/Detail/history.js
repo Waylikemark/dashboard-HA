@@ -74,6 +74,28 @@ export function downsample(series, n = 90) {
   });
 }
 
+// The line of a small graph (in a tile): [[{ t, v }]], one list per stretch in which the entity really reported numbers. A gap (unavailable)
+// stays a gap. A value holds until something else was reported, so the last one runs on to `end`. At most about `n` points in total.
+export function trendRuns(points, start, end, n = 60) {
+  const runs = [];
+  let run = null;
+  const before = points.filter((p) => p.t <= start).at(-1);
+  for (const p of [...(before ? [{ ...before, t: start }] : []), ...points.filter((p) => p.t > start && p.t <= end)]) {
+    const v = Number.parseFloat(p.s);
+    if (Number.isFinite(v)) {
+      if (!run) runs.push((run = []));
+      run.push({ t: p.t, v });
+    } else if (run) {
+      run.push({ t: p.t, v: run.at(-1).v });
+      run = null;
+    }
+  }
+  if (run && run.at(-1).t < end) run.push({ t: end, v: run.at(-1).v });
+  const total = runs.reduce((sum, r) => sum + r.length, 0);
+  // Keep the first and last point as they are: that is where the line starts and what it is now.
+  return runs.map((r) => (r.length < 4 ? r : [r[0], ...downsample(r.slice(1, -1), Math.max(2, Math.round((n * r.length) / total))), r.at(-1)]));
+}
+
 export function stats(series) {
   if (!series.length) return null;
   let min = Infinity, max = -Infinity, sum = 0;

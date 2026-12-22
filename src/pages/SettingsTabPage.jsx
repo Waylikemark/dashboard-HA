@@ -7,7 +7,7 @@ import Switch from "../components/controls/Switch/Switch.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
 import { badgesOf, greets, subtitleOf } from "../settings/header.js";
-import { addGroup, inOrder, tabsFrom, removeTab, updateTab } from "../settings/layout.js";
+import { NEW_TAB, addGroup, inOrder, tabsFrom, removeTab, updateTab } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { DangerButton, IconPicker, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
 
@@ -63,7 +63,7 @@ export default function SettingsTabPage({ tabId }) {
             />
           </Section>
           <Section title="Naam en icoon">
-            <FieldRow icon={TextAa} label="Naam" value={tab.name} placeholder="Naam" onChange={(t) => t && update({ name: t })} />
+            <FieldRow icon={TextAa} label="Naam" value={tab.name === NEW_TAB ? "" : tab.name} placeholder={NEW_TAB} onChange={(t) => t && update({ name: t })} />
             <IconPicker selected={tab.icon} onChange={(icon) => update({ icon })} />
           </Section>
           {values.appearance.background === "tab" && (

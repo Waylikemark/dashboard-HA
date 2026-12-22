@@ -19,9 +19,11 @@ export const setTabOrder = (hass, ids) => updateTabs(hass, (tabs) => inOrder(tab
 export const updateTab = (hass, tabId, fn) => updateTabs(hass, (tabs) => updateById(tabs, tabId, fn));
 export const removeTab = (hass, tabId) =>
   updateTabs(hass, (tabs) => (tabs.length > 1 ? without(tabs, tabId) : tabs)); // one always remains
+// The name of a tab until you give it one. The name field shows it as an example, so you can type right away.
+export const NEW_TAB = "Nieuw";
 export function addTab(hass) {
   const id = newId();
-  updateTabs(hass, (tabs) => [...tabs, { id, name: "Nieuw", icon: "squares", groups: [] }]);
+  updateTabs(hass, (tabs) => [...tabs, { id, name: NEW_TAB, icon: "squares", groups: [] }]);
   return id;
 }
 
@@ -36,7 +38,7 @@ export const removeGroup = (hass, tabId, groupId) =>
   updateTab(hass, tabId, (t) => ({ ...t, groups: without(t.groups, groupId) }));
 export function addGroup(hass, tabId) {
   const id = newId();
-  updateTab(hass, tabId, (t) => ({ ...t, groups: [...t.groups, { id, name: "Nieuwe groep", tiles: [] }] }));
+  updateTab(hass, tabId, (t) => ({ ...t, groups: [...t.groups, { id, name: "", tiles: [] }] }));
   return id;
 }
 

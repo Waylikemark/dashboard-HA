@@ -64,6 +64,7 @@ const LIST = [
   e("light.demo_kledingkast", "off", { friendly_name: "Kledingkast", ...ONOFF }, S),
   e("cover.demo_slaapkamer", "closed", { friendly_name: "Slaapkamer rolluik", current_position: 0, ...COVER }, S),
   e("input_button.demo_airco_stand", "unknown", { friendly_name: "Airco stand" }, S),
+  e("sensor.demo_buiten_temperature", "6.2", { friendly_name: "Buitentemperatuur", state_class: "measurement", ...TEMP }),
   e("sensor.demo_sensor_slaapkamer_temperature", "18.9", { friendly_name: "Slaapkamer temperatuur", ...TEMP }, S),
   // Utility room
   e("switch.demo_wasmachine_power", "off", { friendly_name: "Wasmachine" }, B),
