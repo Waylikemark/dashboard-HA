@@ -3,6 +3,12 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.7.1 (22 december 2026)
+
+### Opgelost
+- **Wie ziet wat:** een account terugzetten van een dashboard van Home Assistant naar een weergave werkt nu ook. Een scherm dat al open staat, wisselt meestal meteen (#34).
+- De keuze wordt niet meer vastgezet in het profiel van het account; wat versie 1.7.0 daar had ingesteld, wordt opgeruimd zodra dat account dit dashboard opent (#34).
+
 ## 1.7.0 (22 december 2026)
 
 Alles sinds de eerste versie; het nummer was tot nu toe niet opgehoogd (PR #1 tot en met #33).

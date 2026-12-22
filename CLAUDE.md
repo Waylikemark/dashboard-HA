@@ -77,8 +77,11 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   (`calm-dashboard-settings`, tot het account bekend is). "Wie ziet wat" (één lijst, geen losse startpagina-schakelaars meer): per account een weergave van dit dashboard OF een
   dashboard van HA zelf (`nativeDashboards` uit `hass.panels`). Zo'n HA-dashboard staat in `start: { <HA-gebruiker-id>: <pad> }`. HA laat een beheerder de startpagina van een ander account niet
   wijzigen (`frontend/set_user_data` geldt alleen voor wie ingelogd is), en dit dashboard staat niet in de keuzelijst in Profiel. Daarom (`settings/defaultPanel.js`): HA opent voor iedereen met dit dashboard
-  (`default_panel` in de systeemdata; staat dat niet zo, dan toont de pagina een knop), en het account voert zijn keuze zelf één keer uit (`carryOutStart`): eigen `default_panel` zetten en erheen gaan.
-  Wat al uitgevoerd is, staat in de gebruikersdata `calm_dashboard.start`, dus een latere eigen keuze in Profiel blijft staan. Terug naar een weergave werkt pas als dat account dit dashboard één keer opent. Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
+  (`default_panel` in de systeemdata; staat dat niet zo, dan toont de pagina een knop), en dit dashboard gaat bij het openen meteen door naar het gekozen HA-dashboard. Bewust NIET in het profiel van het account
+  vastleggen (deed 1.7.0): dat is alleen vanuit dat account terug te draaien, dus terugzetten werkte niet; `forgetOldStart` ruimt het op. Alleen doorsturen als HA met zijn startpagina of dit dashboard geladen is
+  (`launchedAt`, adres waarmee de pagina geladen is), niet via de zijbalk. Eén luisteraar (`listen`) blijft actief zolang HA geladen is, ook op een HA-dashboard, en wisselt meteen, maar alleen een scherm dat de
+  vorige keuze toont (`nextPlace`). Grens: is HA rechtstreeks op een HA-dashboard geladen (pagina ververst, of de app opent de laatste pagina), dan draait onze code niet en wisselt het pas bij de volgende keer
+  openen; op te lossen met `frontend: extra_module_url` in `ha/calm_dashboard.yaml` (moet met de hand gekopieerd worden, nog niet gedaan). Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
   Niet getest: een echte HA met een tablet-account (de demo bootst het na: `?tablet` is het account zonder beheerrechten); het account moet in `hass.user.id` staan.
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
 - Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),
@@ -210,14 +213,14 @@ Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel
 1. [x] Basis, tabbladen, tegels, instellingen via de GUI, gegroepeerde kaarten, lampkleur, weergave.
 2. [x] Back-up van de indeling als tekst.
 3. [ ] Proef in een echte Home Assistant (app, Safari, Edge).
-   - [ ] **"Wie ziet wat" (PR #28) nog goed testen door de eigenaar; kan nog wijzigen.** Tot nu toe alleen in de demo (Chromium) en met `npm test` gecontroleerd. Na te lopen in een echte HA, met een account zonder beheerrechten:
-     1. Weergave van dit dashboard gekozen: HA opent met dit dashboard, in die weergave.
-     2. HA-dashboard gekozen: bij de eerste keer openen gaat het account er vanzelf heen, daarna opent HA er rechtstreeks mee.
-     3. Dit dashboard daarna via de zijbalk openen: het blijft staan en stuurt niet opnieuw door.
-     4. Terug naar een weergave: werkt nadat het account dit dashboard één keer zelf heeft geopend. Is dat te onhandig (muurtablet, kiosk zonder zijbalk)?
-     5. Zelf iets kiezen in Profiel: die keuze blijft staan.
-     6. De keuzelijst toont de juiste HA-dashboards met de juiste namen; die voor beheerders staan niet bij gewone accounts.
-     7. Hetzelfde in de HA-app (iOS en Android) en Safari, ook als de app nog op de achtergrond open stond.
+   - [ ] **"Wie ziet wat" opnieuw testen door de eigenaar.** Eerste test (1.7.0, 22-12-2026, tablet-account): naar een HA-dashboard werkte, terug naar een weergave niet. In 1.7.1 anders opgezet; tot nu toe
+     alleen in de demo (Chromium) en met `npm test` gecontroleerd. Na te lopen in een echte HA:
+     1. Tablet staat aan op een HA-dashboard, kies een weergave: wisselt meteen, en Profiel staat op Automatisch.
+     2. En andersom: van weergave naar HA-dashboard.
+     3. HA of de app helemaal sluiten en openen: meteen de gekozen plek, zonder dat dit dashboard eerst flitst.
+     4. Dit dashboard via de zijbalk openen: het blijft staan.
+     5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
+     6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
 4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: grafiekje in een tegel (de grafiek bestaat nu wel in het detailblad), number/lock/fan-bediening, meerdere
    voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
 

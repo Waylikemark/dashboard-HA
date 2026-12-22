@@ -221,6 +221,14 @@ function setSystemData({ key, value }) {
   return new Promise((r) => setTimeout(() => r(null), 120));
 }
 
+// Another tab (another account) changed something: Home Assistant would tell this one too.
+window.addEventListener("storage", (ev) => {
+  if (ev.key !== STORAGE_KEY || !ev.newValue) return;
+  Object.assign(systemStore, JSON.parse(ev.newValue));
+  for (const [key, callbacks] of subscribers) callbacks.forEach((cb) => cb({ value: systemStore[key] ?? null }));
+  update();
+});
+
 // Home Assistant user data, per account, kept in this browser.
 const USER_KEY = `calm-mock-user-data-${USER.id}`;
 const userStore = (() => {
@@ -337,7 +345,16 @@ function hassUrl(path) {
 }
 
 // As in Home Assistant: the address determines the route (prefix "" instead of "/calm").
+const elsewhere = document.createElement("p"); // stands in for a page of Home Assistant itself
+const parent = el.parentNode;
 function update() {
+  const page = panels[location.pathname.split("/")[1]];
+  const away = page && page.url_path !== "calm";
+  elsewhere.textContent = away ? `Home Assistant: ${page.title}` : "";
+  // Home Assistant removes our element when another page is shown, and creates it again later.
+  if (away) { el.remove(); parent.append(elsewhere); return; }
+  elsewhere.remove();
+  if (!el.isConnected) parent.append(el);
   el.narrow = window.innerWidth < 870;
   el.route = { prefix: "", path: location.pathname === "/" ? "" : location.pathname };
   el.panel = { url_path: "calm" };

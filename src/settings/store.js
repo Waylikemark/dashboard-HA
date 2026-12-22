@@ -3,7 +3,7 @@ import { isBadge, isSubtitleItem } from "./header.js";
 
 // The settings are stored in Home Assistant itself ("frontend system data", since HA 2025.12):
 // everyone in the house reads them, only administrators may change them.
-const STORAGE_KEY = "calm_dashboard";
+export const STORAGE_KEY = "calm_dashboard";
 
 const list = (v) => (Array.isArray(v) ? v : []);
 const hasId = (x) => x && typeof x.id === "string";
