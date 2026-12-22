@@ -76,7 +76,7 @@ describe("changing the layout", () => {
     expect(sizeOf({ entity: "light.a", columns: 5, rows: 99 })).toEqual({ columns: 6, rows: 6 });
   });
   it("appearance: glass and automatic by default; nonsense falls back", () => {
-    expect(sanitize({ appearance: { mode: "x" } }).appearance).toEqual({ mode: "auto", background: "tab", glass: true });
+    expect(sanitize({ appearance: { mode: "x" } }).appearance).toEqual({ mode: "auto", background: "tab", glass: true, graphLabels: true });
   });
   it("condition: resume only while paused", () => {
     const resume = DEMO_TABS[2].groups[2].tiles.at(-1);

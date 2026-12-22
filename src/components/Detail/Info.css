@@ -13,7 +13,6 @@
 .timeline > span { position: absolute; top: 0; bottom: 0; }
 .is-unavailable { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0 3px, transparent 3px 6px); }
 .timeline .is-no-data, .legend .is-no-data { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0 3px, transparent 3px 6px); }
-.timeline-axis { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; color: var(--label-2); font-variant-numeric: tabular-nums; }
 .legend { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; border-radius: 16px; background: var(--pressed); }
 .legend li, .activity li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; font-size: 16px; }
 .legend li + li, .activity li + li { border-top: 0.5px solid var(--label-3); }
@@ -23,6 +22,19 @@
 .graph { display: block; width: 100%; height: 110px; border-radius: 16px; background: var(--pressed); overflow: hidden; }
 .graph-line { fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .graph-fill { fill: var(--blue); opacity: 0.14; }
+/* Labels around a graph: values on the left, times below. The graph itself gets the room that is left. */
+.axes { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; font-size: 11px; line-height: 14px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.axes.has-values { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
+.axes-y { position: relative; display: grid; justify-items: end; white-space: nowrap; }
+.axes-y .axes-width { visibility: hidden; height: 0; }
+.axes-y span:not(.axes-width) { position: absolute; right: 0; transform: translateY(-50%); }
+.axes-plot { position: relative; min-width: 0; }
+.axes-lines { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; pointer-events: none; }
+.axes-lines i { position: absolute; left: 0; right: 0; height: 0.5px; background: var(--label-3); opacity: 0.7; }
+.axes-lines i.is-time { top: 0; bottom: 0; right: auto; width: 0.5px; height: auto; }
+.axes-x { grid-column: -2; position: relative; height: 14px; white-space: nowrap; }
+.axes-x span { position: absolute; transform: translateX(-50%); }
+.axes-x .is-now { right: 0; transform: none; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 0; }
 .stats div { padding: 10px 12px; border-radius: 14px; background: var(--pressed); }
 .stats dt { font-size: 12px; color: var(--label-2); }
@@ -39,13 +51,9 @@
 .detail-list .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; align-self: center; }
 
 /* Thermostat graph: measured line, stepped set temperature, band when heating. */
-.graph-wrap { position: relative; }
 .graph-heating { fill: var(--orange); opacity: 0.22; }
 .graph-cooling { fill: var(--teal); opacity: 0.22; }
 .graph-target { fill: none; stroke: var(--label-2); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
-.graph-y { position: absolute; left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--sheet); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--label-2); pointer-events: none; }
-.graph-y-top { top: 6px; }
-.graph-y-bottom { bottom: 6px; }
 .legend i.key-line { width: 18px; height: 3px; border-radius: 2px; background: var(--blue); }
 .legend i.key-steps { width: 18px; height: 0; border-radius: 0; border-top: 2px dashed var(--label-2); }
 .legend i.key-heating { width: 18px; height: 12px; border-radius: 3px; background: var(--orange); opacity: 0.5; }

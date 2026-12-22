@@ -4,7 +4,9 @@ import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
 import { detailRows } from "../../hass/content.js";
 import { ACTION_TEXT, HVAC_TEXT, domainOf, formatNumber, statusText } from "../../hass/selectors.js";
-import { at, climateSeries, downsample, fetchActivity, fetchClimate, fetchHistory, hasActivity, historyKind, numbers, segmentAt, shares, stats, timeline, tone } from "./history.js";
+import { at, climateSeries, downsample, fetchActivity, fetchClimate, fetchHistory, hasActivity, historyKind, numbers, segmentAt, shares, stats, timeline, tone, trendRuns } from "./history.js";
+import { timeTicks, unitSuffix, valueTicks } from "./axis.js";
+import { useSettings } from "../../settings/store.js";
 import Scrub from "./Scrub.jsx";
 
 const RANGES = [{ value: 6, label: "6 u" }, { value: 24, label: "24 u" }, { value: 168, label: "7 d" }];
@@ -50,6 +52,39 @@ function Section({ title, aside, children }) {
   );
 }
 
+// The labels around a graph: values on the left, times below, with thin lines through the graph. They can be turned off (settings › appearance).
+// yTicks: [{ y (0 = top, 1 = bottom), text }], leave out for a bar without values.
+function Axes({ start, end, yTicks = [], children }) {
+  const { graphLabels } = useSettings().values.appearance;
+  if (!graphLabels) return children;
+  // Not where a label would stick out on the left or run into "nu".
+  const xTicks = timeTicks(start, end).map((k) => ({ ...k, x: (k.t - start) / (end - start) })).filter((k) => k.x > 0.04 && k.x < 0.88);
+  return (
+    <div className={`axes ${yTicks.length ? "has-values" : ""}`}>
+      {yTicks.length > 0 && (
+        <div className="axes-y" aria-hidden>
+          {/* Invisible: together these make the column as wide as the longest label. */}
+          {yTicks.map((k) => <span key={k.text} className="axes-width">{k.text}</span>)}
+          {yTicks.map((k) => <span key={`y${k.text}`} style={{ top: `${k.y * 100}%` }}>{k.text}</span>)}
+        </div>
+      )}
+      <div className="axes-plot">
+        {children}
+        {yTicks.length > 0 && (
+          <div className="axes-lines" aria-hidden>
+            {yTicks.map((k) => <i key={k.text} style={{ top: `${k.y * 100}%` }} />)}
+            {xTicks.map((k) => <i key={k.t} className="is-time" style={{ left: `${k.x * 100}%` }} />)}
+          </div>
+        )}
+      </div>
+      <div className="axes-x" aria-hidden>
+        {xTicks.map((k) => <span key={k.t} style={{ left: `${k.x * 100}%` }}>{k.text}</span>)}
+        <span className="is-now">nu</span>
+      </div>
+    </div>
+  );
+}
+
 // Bar of colours like the history of HA: every state a colour, below it how much of the time.
 function Timeline({ hass, e, segments, start, end, now }) {
   const domain = domainOf(e.entity_id);
@@ -57,6 +92,7 @@ function Timeline({ hass, e, segments, start, end, now }) {
   const range = end - start;
   return (
     <>
+      <Axes start={start} end={end}>
       <Scrub
         start={start} end={end} time={(t) => dayTime(t, now)}
         describe={(t) => {
@@ -75,7 +111,7 @@ function Timeline({ hass, e, segments, start, end, now }) {
           ))}
         </div>
       </Scrub>
-      <div className="timeline-axis"><span>{dayTime(start, now)}</span><span>nu</span></div>
+      </Axes>
       <ul className="legend">
         {legend.map((x) => (
           <li key={x.state}><i style={{ background: `var(--${tone(x.state, domain)})` }} className={`${x.state === "unavailable" ? "is-unavailable" : ""} ${x.state == null ? "is-no-data" : ""}`} />{stateLabel(hass, e, x.state)}<b>{percent(x.share)}</b></li>
@@ -86,7 +122,7 @@ function Timeline({ hass, e, segments, start, end, now }) {
 }
 
 // Line of a number over time, with lowest, average and highest below it.
-function Graph({ hass, e, series, allSeries, historyPoints, start, end, now }) {
+function Graph({ hass, e, allSeries, historyPoints, start, end, now }) {
   const s = stats(allSeries);
   if (!s) return <p className="detail-empty">Geen metingen in deze periode.</p>;
   const unit = e.attributes.unit_of_measurement ?? "";
@@ -94,10 +130,14 @@ function Graph({ hass, e, series, allSeries, historyPoints, start, end, now }) {
   const lo = s.min - pad, hi = s.max + pad;
   const x = (t) => ((t - start) / (end - start)) * 300;
   const y = (v) => 80 - ((v - lo) / (hi - lo)) * 80;
-  const points = series.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`);
+  // A value holds until something else is reported, so the line runs on to now; a stretch without reports stays a gap.
+  const runs = trendRuns(historyPoints, start, end, 90);
+  const suffix = unitSuffix(unit);
+  const yTicks = valueTicks(lo, hi).map((k) => ({ y: y(k.v) / 80, text: k.text + suffix }));
   const text = (n) => `${formatNumber(n, Math.abs(n) >= 100 ? 0 : 1)}${unit ? ` ${unit}` : ""}`;
   return (
     <>
+      <Axes start={start} end={end} yTicks={yTicks}>
       <Scrub
         start={start} end={end} time={(t) => dayTime(t, now)}
         describe={(t) => {
@@ -110,11 +150,18 @@ function Graph({ hass, e, series, allSeries, historyPoints, start, end, now }) {
         }}
       >
         <svg className="graph" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={`Laagste ${text(s.min)}, hoogste ${text(s.max)}`}>
-          <polygon points={`${x(series[0].t).toFixed(1)},80 ${points.join(" ")} ${x(series.at(-1).t).toFixed(1)},80`} className="graph-fill" />
-          <polyline points={points.join(" ")} className="graph-line" vectorEffect="non-scaling-stroke" />
+          {runs.map((run) => {
+            const line = run.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+            return (
+              <g key={run[0].t}>
+                <polygon points={`${x(run[0].t).toFixed(1)},80 ${line} ${x(run.at(-1).t).toFixed(1)},80`} className="graph-fill" />
+                <polyline points={line} className="graph-line" vectorEffect="non-scaling-stroke" />
+              </g>
+            );
+          })}
         </svg>
       </Scrub>
-      <div className="timeline-axis"><span>{dayTime(start, now)}</span><span>nu</span></div>
+      </Axes>
       <dl className="stats">
         <div><dt>Laagste</dt><dd>{text(s.min)}</dd></div>
         <div><dt>Gemiddeld</dt><dd>{text(s.avg)}</dd></div>
@@ -162,6 +209,7 @@ function ClimateGraph({ points, start, end, now }) {
   const band = (list, className) => list.map((r) => <rect key={r.from} className={className} x={x(r.from)} width={Math.max(0.6, x(r.to) - x(r.from))} y="0" height="80" />);
   return (
     <>
+      <Axes start={start} end={end} yTicks={valueTicks(lo, hi).map((k) => ({ y: y(k.v) / 80, text: `${k.text}°` }))}>
       <Scrub
         start={start} end={end} time={(t) => dayTime(t, now)}
         describe={(t) => {
@@ -181,18 +229,14 @@ function ClimateGraph({ points, start, end, now }) {
           };
         }}
       >
-        <div className="graph-wrap">
           <svg className="graph" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={s ? `Gemeten tussen ${degrees(s.min)} en ${degrees(s.max)}` : "Temperatuur"}>
             {band(heating, "graph-heating")}
             {band(cooling, "graph-cooling")}
             {steps.map((path, i) => <path key={i} d={path} className="graph-target" vectorEffect="non-scaling-stroke" />)}
             {lines.map((line, i) => <polyline key={i} points={line} className="graph-line" vectorEffect="non-scaling-stroke" />)}
           </svg>
-          <span className="graph-y graph-y-top">{degrees(hi0)}</span>
-          <span className="graph-y graph-y-bottom">{degrees(lo0)}</span>
-        </div>
       </Scrub>
-      <div className="timeline-axis"><span>{dayTime(start, now)}</span><span>nu</span></div>
+      </Axes>
       <ul className="legend">
         {validCurrent.length > 0 && <li><i className="key-line" />Gemeten temperatuur</li>}
         {validTarget.length > 0 && <li><i className="key-steps" />Ingestelde temperatuur</li>}
@@ -226,7 +270,7 @@ function History({ e, kind, now, mode }) {
         : !data ? <div className="detail-skeleton" aria-busy={loading} />
         : !data.length ? <p className="detail-empty">Geen geschiedenis in deze periode.</p>
         : kind === "climate" ? <ClimateGraph points={data} start={start} end={end} now={now} />
-        : kind === "graph" ? <Graph hass={hass} e={e} series={downsample(series)} allSeries={series} historyPoints={data} start={start} end={end} now={now} />
+        : kind === "graph" ? <Graph hass={hass} e={e} allSeries={series} historyPoints={data} start={start} end={end} now={now} />
         : <Timeline hass={hass} e={e} segments={timeline(data, start, end)} start={start} end={end} now={now} />}
     </Section>
   );

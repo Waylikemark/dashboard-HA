@@ -1,4 +1,4 @@
-import { Drop } from "@phosphor-icons/react";
+import { ChartLine, Drop } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import Glass from "../components/Glass/Glass.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
@@ -9,7 +9,7 @@ import { useHass } from "../hass/HassContext.jsx";
 import { save, useSettings } from "../settings/store.js";
 import { SettingsScreen } from "./parts.jsx";
 
-// Gear › appearance: light or dark, background and the tab bar.
+// Gear › appearance: light or dark, background, the tab bar and the graphs.
 export default function SettingsAppearancePage() {
   const { hass } = useHass();
   const { values, all } = useSettings();
@@ -40,6 +40,11 @@ export default function SettingsAppearancePage() {
       <Section title="Tabbalk" note="Uit: een rustige, bijna dichte balk.">
         <ListGroup
           rows={[{ icon: Drop, tone: "blue", label: "Liquid glass", value: <Switch checked={appearance.glass} label="Liquid glass" onChange={(glass) => patch({ glass })} /> }]}
+        />
+      </Section>
+      <Section title="Grafieken" note="De waarden links en de tijden onder een grafiek in het detailblad.">
+        <ListGroup
+          rows={[{ icon: ChartLine, tone: "indigo", label: "Labels tonen", value: <Switch checked={appearance.graphLabels} label="Labels bij grafieken tonen" onChange={(graphLabels) => patch({ graphLabels })} /> }]}
         />
       </Section>
     </SettingsScreen>
