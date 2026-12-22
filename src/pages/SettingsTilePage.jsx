@@ -20,7 +20,8 @@ import { useGoBack, useNavigate } from "../hass/navigation.js";
 import { domainOf, entityName, mediaCan } from "../hass/selectors.js";
 import { contentOptions } from "../hass/content.js";
 import { entityIcon } from "../icons/index.js";
-import { splitBundle, withOption, tileName, inOrder, tabsFrom, moveTile, removeTile, updateTile } from "../settings/layout.js";
+import SettingsHeadingPage from "./SettingsHeadingPage.jsx";
+import { isHeading, splitBundle, withOption, tileName, inOrder, tabsFrom, moveTile, removeTile, updateTile } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { SizeFields, DangerButton, IconPicker, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
 
@@ -32,6 +33,7 @@ export default function SettingsTilePage({ tabId, groupId, tileId }) {
   const tile = tabs.find((t) => t.id === tabId)?.groups.find((g) => g.id === groupId)?.tiles.find((x) => x.id === tileId);
   const e = tile && hass.states[tile.entity];
   const [part, setPart] = useState("size");
+  if (isHeading(tile)) return <SettingsHeadingPage heading={tile} ids={{ tabId, groupId, tileId }} />;
   const update = (fn) => updateTile(hass, tabId, groupId, tileId, fn);
   const props = { hass, tile, e, tabs, values, ids: { tabId, groupId, tileId }, update, set: (key, value) => update((x) => withOption(x, key, value)) };
   const parts = [

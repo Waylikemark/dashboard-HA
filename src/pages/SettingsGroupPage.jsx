@@ -1,11 +1,11 @@
-import { CaretRight, Plus, Stack, TextAa } from "@phosphor-icons/react";
+import { ArrowLineUp, CaretRight, Plus, Stack, TextAa, TextH } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
 import { entityIcon } from "../icons/index.js";
-import { tileName, addBundle, inOrder, tabsFrom, removeGroup, updateGroup } from "../settings/layout.js";
+import { tileName, addBundle, addHeading, inOrder, isHeading, mergeWithPrevious, tabsFrom, removeGroup, updateGroup } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { SizeFields, DangerButton, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
 
@@ -16,17 +16,28 @@ export default function SettingsGroupPage({ tabId, groupId }) {
   const back = useGoBack(settingsPath(tabId));
   const tab = tabsFrom(useSettings().values).find((t) => t.id === tabId);
   const group = tab?.groups.find((g) => g.id === groupId);
+  const previous = tab?.groups[tab.groups.indexOf(group) - 1];
+  const onlyTiles = group?.tiles.filter((x) => !isHeading(x)) ?? [];
   return (
     <SettingsScreen title={group?.name || "Groep"} subtitle={tab?.name} backTo={settingsPath(tabId)} exists={Boolean(group)}>
       {group && (
         <>
-          <Section title="Tegels" note="Tik op een tegel voor naam, icoon en opties. Sleep aan het greepje voor de volgorde.">
+          <Section title="Tegels" note="Tik op een tegel of titel om hem aan te passen. Sleep aan het greepje voor de volgorde.">
             {group.tiles.length > 0 && (
               <SortableList
                 items={group.tiles.map((x) => ({ ...x, e: x.members ?? hass.states[x.entity], label: tileName(hass, x) }))}
                 onReorder={(ids) => updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: inOrder(g.tiles, ids) }))}
                 onSelect={(x) => navigate(settingsPath(tabId, groupId, x.id))}
-                renderRow={(x) => (
+                renderRow={(x) => isHeading(x) ? (
+                  <>
+                    <RowIcon icon={TextH} tone="purple" />
+                    <span className={`list-row-label ${x.heading ? "is-heading" : "is-dim"}`}>
+                      {x.heading || "Zonder tekst"}
+                      <small className="settings-sub">{x.sub ? "Ondertitel" : "Titel"}</small>
+                    </span>
+                    <CaretRight size={14} weight="bold" className="list-row-chevron" />
+                  </>
+                ) : (
                   <>
                     <RowIcon icon={x.members ? Stack : entityIcon(x.entity, x.e, x.icon, undefined, x.coverType)} tone={x.members ? "indigo" : x.e ? "blue" : "gray"} />
                     <span className={`list-row-label ${x.e ? "" : "is-dim"}`}>
@@ -41,18 +52,35 @@ export default function SettingsGroupPage({ tabId, groupId }) {
             <ListGroup
               rows={[
                 { icon: Plus, tone: "green", label: "Tegels toevoegen", onClick: () => navigate(settingsPath(tabId, groupId, "new")) },
+                { icon: TextH, tone: "purple", label: "Titel toevoegen", onClick: () => navigate(settingsPath(tabId, groupId, addHeading(hass, tabId, groupId))) },
                 { icon: Stack, tone: "indigo", label: "Gegroepeerde kaart maken", onClick: () => navigate(settingsPath(tabId, groupId, addBundle(hass, tabId, groupId))) },
               ]}
             />
           </Section>
-          {group.tiles.length > 1 && (
+          {onlyTiles.length > 1 && (
             <Section title="Formaat van alle tegels" note="Hoger toont meer bediening. Per tegel aanpassen kan ook: tik hierboven op een tegel.">
-              <SizeFields tiles={group.tiles} onChange={(part) => updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: g.tiles.map((x) => ({ ...x, ...part })) }))} />
+              <SizeFields tiles={onlyTiles} onChange={(part) => updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: g.tiles.map((x) => (isHeading(x) ? x : { ...x, ...part })) }))} />
             </Section>
           )}
           <Section title="Naam" note="Laat leeg voor een groep zonder kopje.">
             <FieldRow icon={TextAa} label="Naam" value={group.name} placeholder="Geen kopje" onChange={(t) => updateGroup(hass, tabId, groupId, (g) => ({ ...g, name: t }))} />
           </Section>
+          {previous && (
+            <Section
+              title="Samenvoegen"
+              note={`Op een breed scherm staan groepen naast elkaar. Na samenvoegen staan deze tegels onder die van ${previous.name ? `"${previous.name}"` : "de groep erboven"}${group.name ? `, met "${group.name}" als titel. Losmaken kan via die titel.` : "."}`}
+            >
+              <ListGroup
+                rows={[{
+                  icon: ArrowLineUp, tone: "blue", label: "Samenvoegen met de groep erboven",
+                  onClick: () => {
+                    back();
+                    mergeWithPrevious(hass, tabId, groupId);
+                  },
+                }]}
+              />
+            </Section>
+          )}
           <Section note="De apparaten zelf blijven gewoon in Home Assistant bestaan.">
             <DangerButton
               label="Groep verwijderen"

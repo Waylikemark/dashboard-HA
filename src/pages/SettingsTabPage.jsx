@@ -7,7 +7,7 @@ import Switch from "../components/controls/Switch/Switch.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
 import { badgesOf, greets, subtitleOf } from "../settings/header.js";
-import { NEW_TAB, addGroup, inOrder, tabsFrom, removeTab, updateTab } from "../settings/layout.js";
+import { NEW_TAB, addGroup, inOrder, isHeading, tabsFrom, removeTab, updateTab } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { DangerButton, IconPicker, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
 
@@ -34,7 +34,7 @@ export default function SettingsTabPage({ tabId }) {
                   <>
                     <RowIcon icon={SquaresFour} tone="indigo" />
                     <span className="list-row-label">{g.label}</span>
-                    <span className="list-row-value">{g.tiles.length}</span>
+                    <span className="list-row-value">{g.tiles.filter((x) => !isHeading(x)).length}</span>
                     <CaretRight size={14} weight="bold" className="list-row-chevron" />
                   </>
                 )}

@@ -8,10 +8,11 @@ export const STORAGE_KEY = "calm_dashboard";
 const list = (v) => (Array.isArray(v) ? v : []);
 const hasId = (x) => x && typeof x.id === "string";
 
-// A tile is one entity, or a bundle with members.
+// A tile is one entity, or a bundle with members. Between the tiles of a group there can be titles: { id, heading, sub? }.
 const isTile = (x) => hasId(x) && typeof x.entity === "string";
 function sanitizeTile(x) {
   if (hasId(x) && Array.isArray(x.members)) return { ...x, members: x.members.filter(isTile) };
+  if (hasId(x) && typeof x.heading === "string") return { id: x.id, heading: x.heading, ...(x.sub === true && { sub: true }) };
   return isTile(x) ? x : null;
 }
 

@@ -3,6 +3,12 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.10.0 (22 december 2026)
+
+### Nieuw
+- **Titels en ondertitels binnen een groep**, zoals in Home Assistant: Instellingen › tabblad › groep › Titel toevoegen. Je versleept ze tussen de tegels. Zijn alle tegels eronder verborgen, dan verdwijnt de titel ook (#37).
+- **Samenvoegen met de groep erboven:** zo zet je op een breed scherm groepen onder elkaar in één kolom. De naam van de groep blijft als titel staan en alle instellingen van de tegels blijven bewaard. Losmaken kan met "Eigen groep maken" bij de titel (#37).
+
 ## 1.9.0 (22 december 2026)
 
 ### Nieuw

@@ -59,6 +59,10 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Begroeting ("Goedemorgen, ..."): titel van het eerste tabblad, standaard aan. Uit te zetten bij Instellingen › eerste tabblad › Begroeting (`tab.greeting = false`, `greets` in `settings/header.js`,
   dus per weergave); dan staat de naam van het tabblad er, zoals bij de andere tabbladen.
 - Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
+- Titels binnen een groep: tussen de tegels in `group.tiles` kan een item `{ id, heading, sub? }` staan (`isHeading` in `layout.js`; `sub` = ondertitel, kleiner). Alles wat over `group.tiles` loopt moet dus rekening
+  houden met items zonder `entity`. `sectionsOf` verdeelt de groep in stukken: een titel zonder zichtbare tegels eronder (tot de volgende titel, ondertitels tellen mee) of zonder tekst wordt niet getoond.
+  Elke groep is op een breed scherm een eigen kolom; "Samenvoegen met de groep erboven" (`mergeWithPrevious`) zet hem in dezelfde kolom met zijn naam als titel, "Eigen groep maken" (`splitAtHeading`) is de weg terug.
+  Instelpagina: `SettingsHeadingPage.jsx`, zelfde route als een tegel.
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
 - Weergave (Instellingen › Weergave, geldt voor de weergave die je bekijkt, zie hieronder): licht/donker/automatisch, achtergrond (standaard een kleur
   per tabblad, of effen), liquid glass aan/uit. Kleuren staan in `styles/tokens.css` (`data-mode="dark"`).

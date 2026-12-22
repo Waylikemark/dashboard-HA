@@ -22,7 +22,7 @@ describe("demo layout", () => {
   });
   it("only uses known icons and entities from the demo home", () => {
     for (const x of [...DEMO_TABS, ...tiles]) if (x.icon) expect(iconById(x.icon), x.icon).toBeTruthy();
-    for (const x of tiles) expect(initialStates[x.entity], x.entity).toBeTruthy();
+    for (const x of tiles) if (!I.isHeading(x)) expect(initialStates[x.entity], x.entity).toBeTruthy();
   });
 });
 
@@ -79,7 +79,7 @@ describe("changing the layout", () => {
     expect(sanitize({ appearance: { mode: "x" } }).appearance).toEqual({ mode: "auto", background: "tab", glass: true, graphLabels: true });
   });
   it("condition: resume only while paused", () => {
-    const resume = DEMO_TABS[2].groups[2].tiles.at(-1);
+    const resume = DEMO_TABS[2].groups[1].tiles.at(-1);
     expect(I.shouldShow(hass, resume)).toBe(false);
     expect(I.shouldShow({ states: { "sensor.demo_oven_operation_state": { state: "pause" } } }, resume)).toBe(true);
   });
