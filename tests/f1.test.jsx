@@ -20,12 +20,15 @@ describe("sessions of the next race", () => {
     expect(phases("2026-09-12T14:30:00Z")).toEqual(["first_practice:past", "qualifying:now", "race:next"]);
     expect(phases("2026-09-11T20:00:00Z", { practice: false })).toEqual(["qualifying:next", "race:later"]);
   });
-  it("never shows a time that F1 Sensor estimated itself", () => {
+  it("shows a provisional time, marked as such", () => {
     const opener = { race_name: "Opener", race_date: "2027-03-14", race_start_utc: "2027-03-14T15:00:00Z", race_start_estimated: true };
     const [s] = sessionsOf(opener, new Date(2026, 11, 22, 15));
-    expect(s.start).toBeNull();
-    expect(s.phase).toBe("next");
+    expect(s).toMatchObject({ start: new Date("2027-03-14T15:00:00Z"), estimated: true, phase: "next" });
     expect(countdown(s, new Date(2026, 11, 22, 15))).toBe("82 dagen");
+  });
+  it("counts in days when only the date is known", () => {
+    const [s] = sessionsOf({ race_name: "X", race_date: "2027-03-14", race_start_utc: null }, new Date(2027, 2, 1));
+    expect(s.start).toBeNull();
     expect(countdown(s, new Date(2027, 2, 13, 23))).toBe("Morgen");
     expect(countdown(s, new Date(2027, 2, 14, 9))).toBe("Vandaag");
   });

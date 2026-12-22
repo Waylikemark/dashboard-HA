@@ -15,12 +15,12 @@ const valid = (v) => {
   return d && !isNaN(d) ? d : null;
 };
 
-// In order of time. start: null when only the date is known. estimated: a time that F1 Sensor made up itself to have something to count to.
+// In order of time. start: null when only the date is known. estimated: a provisional time from F1 Sensor, because the official one is not known yet.
 // phase: "past" | "now" (planned to be going on; whether it really is, is not known here) | "next" (the first one to come) | "later"
 export function sessionsOf(race, now, { practice = true } = {}) {
   const all = SESSIONS.map(([key, label, minutes, isPractice]) => {
     const estimated = key === "race" && race.race_start_estimated === true;
-    const start = estimated ? null : valid(race[`${key}_start_utc`]);
+    const start = valid(race[`${key}_start_utc`]);
     const date = start ?? valid(race[`${key}_date`] && `${race[`${key}_date`]}T00:00:00`);
     return { key, label, minutes, isPractice, start, date, estimated };
   })

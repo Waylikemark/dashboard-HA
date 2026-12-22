@@ -59,7 +59,11 @@ function NextRace({ block }) {
           </li>
         ))}
       </ul>
-      {all.length === 1 && <p className="f1-note">De andere sessies zijn nog niet bekend.</p>}
+      {(all.length === 1 || all.some((s) => s.estimated)) && (
+        <p className="f1-note">
+          {[all.some((s) => s.estimated) && "De racetijd is voorlopig.", all.length === 1 && "De andere sessies zijn nog niet bekend."].filter(Boolean).join(" ")}
+        </p>
+      )}
       <Stale {...f1} />
     </div>
   );

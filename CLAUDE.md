@@ -65,8 +65,8 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   Instelpagina: `SettingsHeadingPage.jsx`, zelfde route als een tegel.
 - F1 (`src/f1/`, `components/F1/`, `pages/SettingsF1Page.jsx`): blokken met gegevens van de integratie F1 Sensor (Nicxe/f1_sensor). Bewust geen fork en niets overgenomen: alleen lezen en in onze stijl tonen. Een blok staat tussen de tegels als
   `{ id, f1: soort, ...opties }` (`isF1` in `layout.js`, soorten in `f1/blocks.js`), heeft geen `entity` en is altijd volle breedte. Gegevens komen uit hun gedocumenteerde data-aansluiting (`f1_sensor/entities`, `f1_sensor/data/subscribe`,
-  protocol 1, vanaf 6.1), dus niet uit entiteiten: namen en gekozen sensoren maken niet uit. **Alles wat we gebruiken staat in `f1/contract.js`**: gebruik je iets nieuws, zet het daar bij, want een wekelijkse controle vergelijkt nieuwe versies
-  met die lijst. Nagekeken met een nieuwere versie? Pas dan `CHECKED_VERSION` aan. Past er iets niet, dan zegt alleen dat blok het (`problemText`). Een geschatte racetijd (`race_start_estimated`) tonen we niet. "Nu gepland" = volgens het schema;
+  protocol 1, vanaf 6.1), dus niet uit entiteiten: namen en gekozen sensoren maken niet uit. **Alles wat we gebruiken staat in `f1/contract.js`**: gebruik je iets nieuws, zet het daar bij, want nieuwe versies vergelijken we met die lijst
+  (met de hand, als de eigenaar erom vraagt; bewust geen automatische controle). Nagekeken met een nieuwere versie? Pas dan `CHECKED_VERSION` aan. Past er iets niet, dan zegt alleen dat blok het (`problemText`). Een voorlopige racetijd (`race_start_estimated`) tonen we gewoon, met "De racetijd is voorlopig" eronder. "Nu gepland" = volgens het schema;
   of een sessie echt bezig is, weten we pas met deel 2. Teamkleuren staan in `f1/standings.js` (de stand bevat ze niet). Demo: `?f1=opener|stale|blocked|unavailable|missing|changed`.
   Afgesproken vervolg: deel 2 = race control, onderzoeken en straffen, tv-vertraging, en een tabblad dat tijdens een sessie vanzelf omschakelt (uit te zetten); deel 3 = FIA-documenten, pdf in het detailblad in een `iframe` rechtstreeks van
   fia.com (door de eigenaar getest op iPhone en tablet met de Webpagina-kaart: werkt). Teamradio voorlopig niet: vraagt ongeveer elke 30 dagen opnieuw inloggen met een browserextensie; zelf laten inloggen met een wachtwoord doen we niet.
@@ -200,6 +200,8 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 
 ## Harde regel: alleen feiten
 Toon nooit een stand die Home Assistant nog niet heeft gemeld (Sjoerds origineel deed dat wel).
+**Bedoeling (uitleg van de eigenaar):** het gaat om standen van apparaten. Tik je op verwarmen, dan tonen we pas dat hij verwarmt als de entiteit dat zegt. Het is geen reden om gegevens weg te laten die een integratie wel geeft,
+zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij voorlopig is.
 - `entity.state` en `attributes` zijn altijd echt. Wat gevraagd maar niet bevestigd is, staat apart in
   `entity._requested` (`src/hass/requested.js`) en geeft alleen een "onderweg"-signaal (`.is-pending`,
   streepje op een schuif). Uitzondering: de waarde onder je vinger, en de ingestelde doeltemperatuur,
