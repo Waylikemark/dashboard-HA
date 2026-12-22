@@ -3,6 +3,11 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.15.1 (22 december 2026)
+
+### Opgelost
+- **Apparaten die hun stand niet terugmelden** (zoals sommige 433MHz-schakelaars) tonen in het detailblad twee knoppen, Aan en Uit, in plaats van een schakelaar. Zo kun je altijd beide kiezen, ook als Home Assistant de stand verkeerd aanneemt (#45).
+
 ## 1.15.0 (22 december 2026)
 
 ### Nieuw

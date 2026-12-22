@@ -117,7 +117,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Mediaspeler: `Streamer` (`icons/media.jsx`, id `streamer`) voor streamingkastjes; automatisch bij "Apple TV", "AppleTV" of "ATV" in de naam. Eigen tekening, geen merkafbeelding: de set Custom Brand Icons (`phu:`) is CC BY-NC-SA (niet commercieel, naamsvermelding) en is dus niet overgenomen.
 - Standaard: tikken = schakelen/uitvoeren; lang indrukken of rechtsklikken = detailblad (`components/Detail/`).
 - Detailblad in de stijl van de Woning-app (bewuste keuze): één groot staand vlak (`.tall`, maten in `tokens.css`).
-  Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`, bij een onbekende stand twee knoppen Aan en Uit (zoals HA). Geen iOS-schuifschakelaartje of greepjes in
+  Dimbaar, rolluik, volume = `LevelSlider` staand; alleen aan/uit = `controls/TallSwitch/`, bij een onbekende of aangenomen stand (`assumed_state`: apparaat meldt niets terug, bijv. 433 MHz) twee knoppen Aan en Uit (`Detail/OnOffButtons.jsx`, zoals HA; ook de aan/uit-knop van een mediaspeler). Geen iOS-schuifschakelaartje of greepjes in
   tegels of detailblad; het kleine `Switch` is alleen voor instelschermen.
 - Detailblad heeft twee standen (`Detail/detents.js`, getest in `tests/detail-sheet.test.js`): half (alleen de bediening) en bijna
   volledig (daaronder meer info, scrollbaar). Omhoog slepen aan het streepje of de titel (of in half op een lege plek), omlaag

@@ -47,7 +47,7 @@ const LIST = [
   e("sensor.demo_aquarium_heater_power", "98.4", { friendly_name: "Aquarium verwarming vermogen", device_class: "power", unit_of_measurement: "W" }, W),
   e("switch.demo_aquarium_heater", "on", { friendly_name: "Aquarium verwarming" }, W),
   e("binary_sensor.demo_aquarium_water_sensor_water_leak", "off", { friendly_name: "Aquarium lekkage", device_class: "moisture" }, W),
-  e("switch.demo_co2_diffuser", "off", { friendly_name: "CO₂-diffuser" }, W),
+  e("switch.demo_co2_diffuser", "off", { friendly_name: "CO₂-diffuser", assumed_state: true }, W),
   // Kitchen
   e("light.demo_keukenkastjes", "on", { friendly_name: "Keukenkastjes", brightness: 204, ...DIM }, K),
   e("switch.demo_vaatwasser_power", "on", { friendly_name: "Vaatwasser" }, K),
