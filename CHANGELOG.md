@@ -3,6 +3,14 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.9.0 (22 december 2026)
+
+### Nieuw
+- **Labels bij grafieken** in het detailblad: waarden links en tijden eronder, met dunne hulplijnen. Uit te zetten bij Instellingen › Weergave › Grafieken (#36).
+
+### Opgelost
+- De grafiek in het detailblad stopte bij de laatste meting; hij loopt nu door tot nu. Was een sensor onbereikbaar, dan blijft er een gat in de lijn (#36).
+
 ## 1.8.0 (22 december 2026)
 
 ### Nieuw
