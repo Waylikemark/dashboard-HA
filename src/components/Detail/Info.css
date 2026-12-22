@@ -6,6 +6,9 @@
 .detail-aside { font-size: 13px; color: var(--label-2); }
 .detail-empty { margin: 0; padding: 14px 4px; font-size: 15px; color: var(--label-2); }
 .detail-skeleton { height: 64px; border-radius: 16px; background: var(--pressed); animation: detail-pulse 1.2s ease-in-out infinite; }
+.detail-skeleton.is-graph { height: 201px; } /* as high as the graph with its labels and the row of numbers */
+.detail-history { display: flex; flex-direction: column; gap: 10px; transition: opacity 0.2s ease; }
+.detail-history.is-refreshing { opacity: 0.45; transition-delay: 0.25s; } /* only visible when loading takes long */
 @keyframes detail-pulse { 50% { opacity: 0.5; } }
 .detail-range .segmented { max-width: 100%; }
 

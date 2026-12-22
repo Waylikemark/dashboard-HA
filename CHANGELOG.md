@@ -3,6 +3,11 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.15.2 (22 december 2026)
+
+### Opgelost
+- **Detailblad verspringt niet meer** als je bij de geschiedenis wisselt tussen 6 u, 24 u en 7 d. De vorige grafiek blijft staan tot de nieuwe er is. Ook de lijst met activiteit knippert niet meer als een apparaat verandert (#46).
+
 ## 1.15.1 (22 december 2026)
 
 ### Opgelost
