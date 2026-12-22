@@ -98,14 +98,29 @@ export function trendRuns(points, start, end, n = 60) {
 
 export function stats(series) {
   if (!series.length) return null;
-  let min = Infinity, max = -Infinity, sum = 0;
+  let min = Infinity, max = -Infinity;
   for (const { v } of series) {
     min = Math.min(min, v);
     max = Math.max(max, v);
-    sum += v;
   }
-  return { min, max, avg: sum / series.length };
+  return { min, max };
 }
+
+// The average over time, as in the statistics of Home Assistant: every value counts for as long as it was the last one reported, not once
+// per report. points: [{ t, v }] sorted; v null = nothing known from then on (unavailable), and that time does not count.
+export function average(points, end) {
+  let sum = 0, time = 0;
+  points.forEach(({ t, v }, i) => {
+    const lasted = Math.min(points[i + 1]?.t ?? end, end) - t;
+    if (!Number.isFinite(v) || lasted <= 0) return;
+    sum += v * lasted;
+    time += lasted;
+  });
+  return time ? sum / time : null;
+}
+// Home Assistant itself says which sensors are a meter (kWh, gas, water): it only goes up, so an average says nothing. The same for a
+// direction in degrees, where 359° and 1° are next to each other.
+export const hasAverage = (e) => !["total", "total_increasing", "measurement_angle"].includes(e.attributes.state_class);
 
 // Logbook: newest first, only what has a time.
 export function activityRows(raw, limit = 15) {

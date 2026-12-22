@@ -4,7 +4,7 @@ import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
 import { detailRows } from "../../hass/content.js";
 import { ACTION_TEXT, HVAC_TEXT, domainOf, formatNumber, statusText } from "../../hass/selectors.js";
-import { at, climateSeries, downsample, fetchActivity, fetchClimate, fetchHistory, hasActivity, historyKind, numbers, segmentAt, shares, stats, timeline, tone, trendRuns } from "./history.js";
+import { at, average, climateSeries, downsample, fetchActivity, fetchClimate, fetchHistory, hasActivity, hasAverage, historyKind, numbers, segmentAt, shares, stats, timeline, tone, trendRuns } from "./history.js";
 import { timeTicks, unitSuffix, valueTicks } from "./axis.js";
 import { useSettings } from "../../settings/store.js";
 import Scrub from "./Scrub.jsx";
@@ -125,6 +125,7 @@ function Timeline({ hass, e, segments, start, end, now }) {
 function Graph({ hass, e, allSeries, historyPoints, start, end, now }) {
   const s = stats(allSeries);
   if (!s) return <p className="detail-empty">Geen metingen in deze periode.</p>;
+  const avg = hasAverage(e) ? average(historyPoints.map((p) => ({ t: p.t, v: Number.parseFloat(p.s) })), end) : null;
   const unit = e.attributes.unit_of_measurement ?? "";
   const pad = (s.max - s.min) * 0.1 || Math.abs(s.max) * 0.05 || 1;
   const lo = s.min - pad, hi = s.max + pad;
@@ -164,7 +165,7 @@ function Graph({ hass, e, allSeries, historyPoints, start, end, now }) {
       </Axes>
       <dl className="stats">
         <div><dt>Laagste</dt><dd>{text(s.min)}</dd></div>
-        <div><dt>Gemiddeld</dt><dd>{text(s.avg)}</dd></div>
+        {avg != null && <div><dt>Gemiddeld</dt><dd>{text(avg)}</dd></div>}
         <div><dt>Hoogste</dt><dd>{text(s.max)}</dd></div>
       </dl>
     </>
@@ -179,6 +180,7 @@ function ClimateGraph({ points, start, end, now }) {
   const validTarget = target.filter((p) => p.v != null);
   const all = [...validCurrent, ...validTarget];
   const s = stats(validCurrent);
+  const avg = average(current.filter((p) => !p.projected), end);
   if (!all.length) return <p className="detail-empty">Geen temperaturen in deze periode.</p>;
   const lo0 = Math.min(...all.map((p) => p.v)), hi0 = Math.max(...all.map((p) => p.v));
   const pad = (hi0 - lo0) * 0.12 || 1;
@@ -246,7 +248,7 @@ function ClimateGraph({ points, start, end, now }) {
       {s && (
         <dl className="stats">
           <div><dt>Laagste</dt><dd>{degrees(s.min)}</dd></div>
-          <div><dt>Gemiddeld</dt><dd>{degrees(s.avg)}</dd></div>
+          {avg != null && <div><dt>Gemiddeld</dt><dd>{degrees(avg)}</dd></div>}
           <div><dt>Hoogste</dt><dd>{degrees(s.max)}</dd></div>
         </dl>
       )}

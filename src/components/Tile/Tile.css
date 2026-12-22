@@ -21,7 +21,8 @@
 .tile:has(> .tile-head:active) { transform: scale(0.97); }
 .tile:has(> .tile-head:focus-visible), .tile button:not(.tile-head):focus-visible, .bundle-head .tile-head:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .tile-head:focus-visible { outline: none; }
-.tile-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 11px 12px; }
+/* The text is centred, so this small padding only matters for three lines of text: those must fit in one row (64px), a tile never grows with its text. */
+.tile-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 5px 12px; }
 .tile-head { border: 0; background: none; text-align: left; cursor: pointer; border-radius: inherit; }
 
 .tile-icon {
@@ -50,7 +51,8 @@
 
 /* Taller tiles: text on top, controls below. Without controls: icon on top, text below. */
 .tile.is-tall { flex-direction: column; align-items: stretch; }
-.tile.is-tall > .tile-in { flex: none; }
+.tile.is-tall > .tile-in { flex: none; padding-block: 11px; }
+.tile.is-tall:not(.is-bare):not(.is-narrow) > .tile-in { padding-bottom: 9px; } /* room for a name of two lines */
 .tile.is-tall.is-bare > .tile-in { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; }
 .tile.is-tall .tile-text { max-width: 100%; }
 .tile-in { align-self: stretch; }

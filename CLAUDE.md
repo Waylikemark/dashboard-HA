@@ -58,7 +58,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   dezelfde componenten als op de pagina zelf (`Badge` en `SubtitleItem` in `TabHeader`).
 - Begroeting ("Goedemorgen, ..."): titel van het eerste tabblad, standaard aan. Uit te zetten bij Instellingen › eerste tabblad › Begroeting (`tab.greeting = false`, `greets` in `settings/header.js`,
   dus per weergave); dan staat de naam van het tabblad er, zoals bij de andere tabbladen.
-- Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
+- Alle tegels delen één opbouw (`Card` in `Tile.jsx`). **Een tegel wordt nooit hoger door zijn tekst** (eigenaar): één rij = 64 px, ook met een naam van twee regels. Past tekst niet, dan breekt hij af naar een tweede regel of loopt hij voorbij (`components/RunningText/`, nu in de gegroepeerde kaart).
 - Titels binnen een groep: tussen de tegels in `group.tiles` kan een item `{ id, heading, sub? }` staan (`isHeading` in `layout.js`; `sub` = ondertitel, kleiner). Alles wat over `group.tiles` loopt moet dus rekening
   houden met items zonder `entity`. `sectionsOf` verdeelt de groep in stukken: een titel zonder zichtbare tegels eronder (tot de volgende titel, ondertitels tellen mee) of zonder tekst wordt niet getoond.
   Elke groep is op een breed scherm een eigen kolom; "Samenvoegen met de groep erboven" (`mergeWithPrevious`) zet hem in dezelfde kolom met zijn naam als titel, "Eigen groep maken" (`splitAtHeading`) is de weg terug.
@@ -142,6 +142,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   activiteit. Details (`detailRows` in `hass/content.js`): eerst wat bij dat soort apparaat hoort, daarna de rest. Alles komt uit
   `history/history_during_period` en `logbook/get_events` via `hass.callWS`; lukt dat niet, dan staat er "niet beschikbaar",
   nooit iets verzonnen. Perioden: 6 u / 24 u / 7 d.
+  Gemiddelde (`average`): gewogen naar tijd zoals de statistieken van HA; tijd zonder gegevens telt niet mee. Geen gemiddelde bij een meterstand (`state_class` total of total_increasing) of een richting in graden (`hasAverage`).
   Labels (`Axes` in `Info.jsx`, ronde waarden en tijden uit `Detail/axis.js`): waarden links, tijden onder, dunne hulplijnen; alleen in het detailblad, niet in tegels. Uit te zetten bij Instellingen ›
   Weergave › Grafieken (`appearance.graphLabels`, per weergave, standaard aan); uit = ook geen tijden onder de kleurenbalk. De lijn komt uit `trendRuns`: loopt door tot nu, met een gat waar niets gemeld is.
   Thermostaat (`historyKind` = "climate"): één grafiek zoals in HA: gemeten temperatuur (lijn), ingestelde temperatuur (trapjes) en
@@ -257,7 +258,6 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
    - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     2. [ ] Gemiddelde bij grafieken telt meldingen in plaats van tijd (`stats`, ook thermostaat).
      3. [ ] Korte pieken vallen weg uit de getekende lijn (`downsample`).
      4. [ ] Geschiedenis van een streamingkastje toont de titel of app van nu bij oude standen (`stateLabel`).
      5. [ ] Speaker op pauze of inactief: de tegel toont alleen titel en artiest, niet de stand (`MediaTile`).

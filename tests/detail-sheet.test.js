@@ -1,7 +1,7 @@
 // The detail sheet: its two heights, and which info belongs to which entity.
 import { describe, expect, it } from "vitest";
 import { mediumHeight, progress, settle, velocityOf, visual } from "../src/components/Detail/detents.js";
-import { activityRows, at, climateSeries, downsample, hasActivity, historyKind, numbers, parseClimate, parseHistory, segmentAt, shares, stats, timeline, tone } from "../src/components/Detail/history.js";
+import { activityRows, at, climateSeries, downsample, hasActivity, historyKind, numbers, parseClimate, parseHistory, segmentAt, shares, average, hasAverage, stats, timeline, tone } from "../src/components/Detail/history.js";
 
 const make = (entity_id, state = "on", attributes = {}) => ({ entity_id, state, attributes });
 
@@ -96,14 +96,26 @@ describe("reading history", () => {
   it("numbers: ignores what is not a number and thins out", () => {
     const series = numbers([{ t: 1, s: "20" }, { t: 2, s: "unavailable" }, { t: 3, s: "22.5" }]);
     expect(series).toEqual([{ t: 1, v: 20 }, { t: 3, v: 22.5 }]);
-    expect(stats(series)).toEqual({ min: 20, max: 22.5, avg: 21.25 });
+    expect(stats(series)).toEqual({ min: 20, max: 22.5 });
     expect(stats([])).toBeNull();
     const withPeak = Array.from({ length: 101 }, (_, i) => ({ t: i, v: i === 50 ? 1000 : 0 }));
-    expect(stats(withPeak)).toEqual({ min: 0, max: 1000, avg: 1000 / 101 });
-    expect(stats(downsample(withPeak))).not.toEqual(stats(withPeak));
+    expect(stats(withPeak)).toEqual({ min: 0, max: 1000 });
     const many = Array.from({ length: 500 }, (_, i) => ({ t: i, v: i }));
     expect(downsample(many, 50)).toHaveLength(50);
     expect(downsample(many.slice(0, 10), 50)).toHaveLength(10);
+  });
+  it("the average counts how long a value lasted, not how often it was reported", () => {
+    const HOUR = 3600_000;
+    // a washing machine: 23 hours off (one report), then an hour of 2000 W with a report every minute
+    const wash = [{ t: 0, v: 0 }, ...Array.from({ length: 60 }, (_, i) => ({ t: 23 * HOUR + i * 60_000, v: 2000 }))];
+    expect(average(wash, 24 * HOUR)).toBeCloseTo(2000 / 24);
+    expect(average([{ t: 0, v: 10 }, { t: HOUR, v: null }, { t: 9 * HOUR, v: 20 }], 10 * HOUR)).toBe(15); // unavailable: does not count
+    expect(average([{ t: 0, v: NaN }], HOUR)).toBeNull();
+    expect(average([], HOUR)).toBeNull();
+  });
+  it("a meter or a direction has no average", () => {
+    const e = (state_class) => ({ attributes: { state_class } });
+    expect(["measurement", undefined, "total", "total_increasing", "measurement_angle"].map((c) => hasAverage(e(c)))).toEqual([true, true, false, false, false]);
   });
   it("logbook: newest first, in milliseconds, limited", () => {
     const rows = activityRows([{ when: 100, state: "on" }, { when: 300, state: "off" }, { when: 200 }, { state: "x" }], 2);

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CaretDown, Power } from "@phosphor-icons/react";
 import { TileText, sizeClasses } from "../Tile/Tile.jsx";
 import { Buttons, coverButtons } from "../Tile/Control.jsx";
+import RunningText from "../RunningText/RunningText.jsx";
 import { FULL_WIDTH } from "../Tile/size.js";
 import { Tiles } from "../Group/Group.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
@@ -66,7 +67,7 @@ export default function Bundle({ tile, size }) {
     >
       <div className="bundle-head">
         <button type="button" className="tile-in tile-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <TileText icon={Icon} name={label} status={text} filled={active.length > 0} />
+          <TileText icon={Icon} name={label} status={<RunningText text={text} />} filled={active.length > 0} />
           <CaretDown size={15} weight="bold" className="bundle-caret" />
         </button>
         {fits && kind === "cover" && (

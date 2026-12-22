@@ -7,6 +7,8 @@ Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit
 
 ### Opgelost
 - **Gegroepeerde kaart:** een apparaat waarvan de stand onbekend is, telt niet meer als dicht of uit. "Alles dicht" staat er alleen als het voor alles geldt; anders zie je bijvoorbeeld "2 dicht · 1 onbekend". Beweegt er een rolluik, dan staat er "Gaat open" of "Gaat dicht" (#43).
+- **Gemiddelde onder grafieken:** telt nu hoelang een waarde gold, in plaats van hoe vaak hij gemeld werd. Bij meterstanden (kWh, gas, water) en windrichting staat er geen gemiddelde meer, want dat zegt daar niets (#43).
+- **Tegels blijven even hoog:** een lange naam maakt een tegel van één rij niet meer hoger (#43).
 
 ## 1.14.0 (22 december 2026)
 
