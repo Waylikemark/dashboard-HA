@@ -3,6 +3,14 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.14.0 (22 december 2026)
+
+### Nieuw
+- **WK-stand met een schakelaar:** coureurs en teams in één kaart. Je kiest zelf met welke van de twee hij begint (#42).
+
+### Veranderd
+- Bij Toevoegen staat nog maar één kaart "WK-stand". Daarna kies je: coureurs, teams of beide. Kaarten die je al had, blijven zoals ze zijn (#42).
+
 ## 1.13.1 (22 december 2026)
 
 ### Opgelost

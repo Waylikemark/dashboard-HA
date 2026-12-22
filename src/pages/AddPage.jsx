@@ -23,7 +23,7 @@ import { DangerButton, SettingsScreen, settingsPath } from "./parts.jsx";
 
 const useGroup = (tabId, groupId) => tabsFrom(useSettings().values).find((t) => t.id === tabId)?.groups.find((g) => g.id === groupId);
 
-// What is not one device. add(hass, tabId, groupId): puts it in the group; an id in return means it still has to be filled in.
+// What is not one device. add(hass, tabId, groupId): puts it in the group; an id in return means there is still something to fill in or choose.
 // Live blocks have invented examples (there is no session most of the time) and start with "during a session".
 const f1 = (options, example) => ({ name: blockName(options), section: "Formule 1", words: "f1 formule race", example: example ?? <F1Block block={{ id: "example", ...options }} />, add: (...to) => void addF1(...to, options) });
 const LAYOUT = [
@@ -40,7 +40,9 @@ const F1 = [
   f1({ f1: "investigations", when: "live" }, <InvestigationsView block={{ f1: "investigations" }} data={sample.investigations} drivers={sample.drivers} />),
   f1({ f1: "documents" }, <DocumentsView block={{ f1: "documents" }} data={sample.documents} />),
   f1({ f1: "delay", when: "live" }),
-  f1({ f1: "next_race" }), f1({ f1: "standings" }), f1({ f1: "standings", teams: true }),
+  f1({ f1: "next_race" }),
+  // One card for drivers, teams or both: after adding it you choose on its own page.
+  { ...f1({ f1: "standings", both: true }), words: "f1 formule race coureurs teams constructeurs", add: (...to) => addF1(...to, { f1: "standings", both: true }) },
 ];
 
 function Blocks({ blocks, onPick }) {
@@ -72,7 +74,7 @@ export default function AddPage({ tabId, groupId }) {
   const blocks = [...LAYOUT, ...(hasF1(hass) ? F1 : [])].filter((b) => matches(query, `${b.name} ${b.section} ${b.words}`));
   const pick = (block) => {
     const id = block.add(hass, tabId, groupId);
-    if (id) navigate(settingsPath(tabId, groupId, id), { replace: true }); // text or devices still have to be filled in
+    if (id) navigate(settingsPath(tabId, groupId, id), { replace: true }); // its own page, to fill in or choose
     else back();
   };
   return (

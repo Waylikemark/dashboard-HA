@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RETRY_MS, openDataset, problemText } from "../src/f1/connection.js";
 import { DATASETS, compareVersions, fits, hasF1 } from "../src/f1/contract.js";
 import { countdown, countryOf, sessionsOf } from "../src/f1/race.js";
-import { rowsOf } from "../src/f1/standings.js";
+import { blockName } from "../src/f1/blocks.js";
+import { kindOf, rowsOf } from "../src/f1/standings.js";
 import { sanitize } from "../src/settings/store.js";
 import { isF1, tileEntities } from "../src/settings/layout.js";
 
@@ -125,6 +126,11 @@ describe("connection with F1 Sensor", () => {
     expect([compareVersions("6.3.2", "6.10.0"), compareVersions("7.0.0-beta.3", "6.3.2"), compareVersions("6.1.0", "6.1.0")]).toEqual([-1, 1, 0]);
     expect([hasF1({ config: { components: ["f1_sensor"] } }), hasF1({})]).toEqual([true, false]);
   });
+});
+
+it("the standings: one kind, or both with a switch", () => {
+  expect([{}, { teams: true }, { both: true }, { both: true, teams: true }].map((x) => blockName({ f1: "standings", ...x }))).toEqual(["WK-stand coureurs", "WK-stand teams", "WK-stand", "WK-stand"]);
+  expect([{}, { both: true }, { both: true, teams: true }].map(kindOf)).toEqual(["drivers", "drivers", "teams"]); // what it starts with
 });
 
 it("a block survives storing and has no entities", () => {

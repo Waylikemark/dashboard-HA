@@ -5,6 +5,9 @@ const COLORS = {
 };
 export const teamColor = (id) => COLORS[id] ?? "var(--gray)";
 
+export const KINDS = [{ value: "drivers", label: "Coureurs" }, { value: "teams", label: "Teams" }];
+export const kindOf = (block) => (block.teams ? "teams" : "drivers");
+
 // Rows for the block. Drivers can have had several teams in a season: the last one is the current one.
 export function rowsOf(kind, data) {
   const list = data?.[kind === "teams" ? "constructor_standings" : "driver_standings"];
