@@ -3,6 +3,9 @@ import { forgetOldStart, launchedAt, nativeDashboards, nextPlace, openEveryoneWi
 import { sanitizeAll, saveAll, allSettings } from "../src/settings/store.js";
 import { assignNative, assignView } from "../src/settings/views.js";
 import { exportSettings, importSettings } from "../src/settings/backup.js";
+import { loadSettings } from "./loaded.js";
+
+loadSettings();
 
 const panels = {
   home: { url_path: "home", component_name: "home", title: "home" },

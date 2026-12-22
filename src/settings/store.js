@@ -102,7 +102,7 @@ function writeCache(all, viewId) {
 // state.all: every view and who sees which. state.values: the view that is shown (same shape as
 // before views existed, plus id and name), so the rest of the app just reads "the settings".
 // status: "loading" | "ready" | "too-old" (HA older than 2025.12) | "error"
-// known: there are settings to show (from Home Assistant or from the device).
+// known: there are settings to show (from Home Assistant or from the device). loaded: they came from Home Assistant, so they can be changed.
 function derive(s) {
   const viewId = pickViewId(s.all, s);
   return { ...s, viewId, values: s.all.views.find((v) => v.id === viewId) };
@@ -110,7 +110,7 @@ function derive(s) {
 const cache = readCache();
 let state = derive({
   all: sanitizeAll(cache), userId: null, preview: null, hint: typeof cache?.viewId === "string" ? cache.viewId : null,
-  status: "loading", error: null, known: cache !== null,
+  status: "loading", error: null, known: cache !== null, loaded: false,
 });
 const listeners = new Set();
 function patch(part) {
@@ -143,14 +143,23 @@ export function useSettingsSync(hass) {
   useEffect(() => {
     setUserId(userId);
   }, [userId]);
-  useEffect(() => {
-    if (!connection) return;
-    let stop;
-    let cancelled = false;
+  useEffect(() => (connection ? followSettings(connection) : undefined), [connection]);
+}
+
+const NO_ANSWER_MS = 3000;
+const RETRY_MS = 10_000;
+
+// Receives the settings now and after every change, until the returned function is called. Keeps trying if Home Assistant refuses.
+export function followSettings(connection) {
+  let stop, retry;
+  let cancelled = false;
+  patch({ loaded: false, status: "loading", error: null });
+  const subscribeNow = () =>
     connection
       .subscribeMessage((ev) => {
+        if (cancelled) return;
         const all = sanitizeAll(ev?.value);
-        patch({ all, status: "ready", error: null, known: true });
+        patch({ all, status: "ready", error: null, known: true, loaded: true });
         writeCache(all, state.viewId);
       }, {
         type: "frontend/subscribe_system_data",
@@ -158,24 +167,30 @@ export function useSettingsSync(hass) {
       })
       .then((unsub) => (cancelled ? unsub() : (stop = unsub)))
       .catch((err) => {
+        if (cancelled) return;
         console.warn("Loading settings failed", err);
         patch({ status: isTooOld(err) ? "too-old" : "error", error: err?.message ?? String(err), known: true });
+        if (!isTooOld(err)) retry = setTimeout(subscribeNow, RETRY_MS);
       });
-    // No answer? Then show the defaults after 3 seconds anyway.
-    const timer = setTimeout(() => {
-      if (state.status === "loading") patch({ status: "error", error: "geen antwoord van Home Assistant", known: true });
-    }, 3000);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-      stop?.();
-    };
-  }, [connection]);
+  subscribeNow();
+  // No answer? Then show what we know anyway. Changing it has to wait, see saveAll.
+  const timer = setTimeout(() => {
+    if (state.status === "loading") patch({ status: "error", error: "geen antwoord van Home Assistant", known: true });
+  }, NO_ANSWER_MS);
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+    clearTimeout(retry);
+    stop?.();
+  };
 }
 
 // Changes everything at once (views, assignments) and stores it in Home Assistant.
 // update: function that receives all settings and returns the new ones.
+// Not before they were loaded: until then we only have the copy on this device (perhaps old) or nothing at all, and saving that would
+// overwrite the real layout of everyone in the house.
 export async function saveAll(hass, update) {
+  if (!state.loaded) return console.warn("Not saved: the settings have not been loaded yet");
   const previous = state.all;
   const next = sanitizeAll(update(structuredClone(previous)));
   patch({ all: next }); // show right away, do not wait for Home Assistant

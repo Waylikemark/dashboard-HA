@@ -59,6 +59,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Begroeting ("Goedemorgen, ..."): titel van het eerste tabblad, standaard aan. Uit te zetten bij Instellingen › eerste tabblad › Begroeting (`tab.greeting = false`, `greets` in `settings/header.js`,
   dus per weergave); dan staat de naam van het tabblad er, zoals bij de andere tabbladen.
 - Alle tegels delen één opbouw (`Card` in `Tile.jsx`). **Een tegel wordt nooit hoger door zijn tekst** (eigenaar): één rij = 64 px, ook met een naam van twee regels. Past tekst niet, dan breekt hij af naar een tweede regel of loopt hij voorbij (`components/RunningText/`, nu in de gegroepeerde kaart).
+- Fouten opvangen (`components/Guard/Guard.jsx`): zonder Guard haalt React bij één fout het hele dashboard weg. Er zit er een om elke tegel, elk F1-blok, elke groep, elk onderdeel van ondertitel en badges, het detailblad, elke pagina
+  en het geheel (`panel.jsx`). Een nieuw soort onderdeel op een tabblad: ook een Guard eromheen. De vervangende tekst ("Kan niet getoond worden") gebruikt niets van de entiteit, want die kan de oorzaak zijn. Opnieuw proberen: als de entiteit of de instelling verandert (`watch`) en elke halve minuut.
+- Bewaren kan pas als de indeling van HA binnen is (`loaded` in `settings/store.js`, bewaakt in `saveAll`): anders overschrijft een lege of oude kopie de echte indeling van iedereen. Laden mislukt = elke 10 s opnieuw. Tests die iets bewaren roepen eerst `loadSettings()` aan (`tests/loaded.js`).
 - Titels binnen een groep: tussen de tegels in `group.tiles` kan een item `{ id, heading, sub? }` staan (`isHeading` in `layout.js`; `sub` = ondertitel, kleiner). Alles wat over `group.tiles` loopt moet dus rekening
   houden met items zonder `entity`. `sectionsOf` verdeelt de groep in stukken: een titel zonder zichtbare tegels eronder (tot de volgende titel, ondertitels tellen mee) of zonder tekst wordt niet getoond.
   Elke groep is op een breed scherm een eigen kolom; "Samenvoegen met de groep erboven" (`mergeWithPrevious`) zet hem in dezelfde kolom met zijn naam als titel, "Eigen groep maken" (`splitAtHeading`) is de weg terug.
@@ -274,4 +277,4 @@ Het seintje komt bewust niet uit een Actions-stap: die servers worden door Cloud
 Wijzigt `ha/`, dan moeten die bestanden in HA opnieuw met de hand gekopieerd worden.
 
 Draaien: `npm run dev` (demohuis, of je eigen huis uit `local/mockHome.js`; `?demo` = altijd demohuis, `?error` = HA weigert alles,
-`?alarm`, `?fast`, `?guest`, `?tablet`, `?nomap`, `?f1=...`, `?old` = HA zonder opslag), `npm test`, `npm run build`.
+`?alarm`, `?fast`, `?guest`, `?tablet`, `?nomap`, `?f1=...`, `?old` = HA zonder opslag, `?noload` = indeling laden mislukt), `npm test`, `npm run build`.

@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import Guard, { AppProblem } from "./components/Guard/Guard.jsx";
 import { HassProvider } from "./hass/HassContext.jsx";
 import { resetEdges } from "./hass/edges.js";
 
@@ -63,7 +64,9 @@ class CalmDashboard extends HTMLElement {
       <HassProvider
         value={{ hass: this._hass, narrow: this._narrow, route: this._route, panel: this._panel, element: this }}
       >
-        <App />
+        <Guard name="the dashboard" fallback={AppProblem}>
+          <App />
+        </Guard>
       </HassProvider>
     );
   }

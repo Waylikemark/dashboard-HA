@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Flame, Snowflake, X } from "@phosphor-icons/react";
 import Bundle from "../Bundle/Bundle.jsx";
+import Guard, { PROBLEM } from "../Guard/Guard.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
 import { contentText } from "../../hass/content.js";
@@ -19,22 +20,35 @@ const colorStyle = (tile) => ({ "--color": `var(--${tile.color ?? COLOR[domainOf
 export const sizeClasses = ({ columns, rows }) =>
   [rows > 1 && "is-tall", columns <= 4 && "is-narrow", columns <= 4 && rows === 1 && "is-small"].filter(Boolean).join(" ");
 
+// Text instead of the tile itself. Uses nothing of the entity: that may be what went wrong.
+function EmptyTile({ tile, status }) {
+  return (
+    <div className={`tile is-bare is-unavailable ${sizeClasses(sizeOf(tile))}`}>
+      <span className="tile-in">
+        <TileText icon={entityIcon(tile.entity ?? "group.x", null, tile.icon)} name={tile.name || tile.entity || "Gegroepeerde kaart"} status={status} />
+      </span>
+    </div>
+  );
+}
+
+// A tile that cannot be drawn says so; the others are not affected.
+export default function Tile({ tile }) {
+  const { hass } = useHass();
+  return (
+    <Guard name={tile.entity} watch={[tile, hass.states[tile.entity]]} fallback={<EmptyTile tile={tile} status={PROBLEM} />}>
+      <TileOf tile={tile} />
+    </Guard>
+  );
+}
+
 // One tile on a tab. The entity decides what it looks like, size.js how large it is,
 // controls.js what is in it and tapActions.js what happens when you touch it.
-export default function Tile({ tile }) {
+function TileOf({ tile }) {
   const { hass } = useHass();
   const size = sizeOf(tile);
   if (tile.members) return <Bundle tile={tile} size={size} />;
   const e = hass.states[tile.entity];
-  if (!e) {
-    return (
-      <div className={`tile is-bare is-unavailable ${sizeClasses(size)}`}>
-        <span className="tile-in">
-          <TileText icon={entityIcon(tile.entity, null, tile.icon)} name={tile.name ?? tile.entity} status="Niet gevonden" />
-        </span>
-      </div>
-    );
-  }
+  if (!e) return <EmptyTile tile={tile} status="Niet gevonden" />;
   const props = { e, tile, label: tile.name || entityName(e) };
   if (domainOf(tile.entity) === "light") return <LampTile {...props} />;
   switch (kindOf(tile.entity)) {

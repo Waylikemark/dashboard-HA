@@ -4,6 +4,7 @@ import TopBar from "../components/TopBar/TopBar.jsx";
 import Background, { colorOfTab } from "../components/Background/Background.jsx";
 import TabBar from "../components/TabBar/TabBar.jsx";
 import { useGlassRefresh } from "../components/Glass/useGlassRefresh.js";
+import Guard from "../components/Guard/Guard.jsx";
 import Group from "../components/Group/Group.jsx";
 import SidebarButton from "../components/SidebarButton/SidebarButton.jsx";
 import GlassButton from "../components/GlassButton/GlassButton.jsx";
@@ -140,18 +141,24 @@ function Greeting({ tabs, tab }) {
   const now = useNow();
   // Sensors that are on any of the tabs, with the name of that tab.
   const tabOf = new Map(tabs.flatMap((t) => t.groups.flatMap((g) => g.tiles.flatMap(tileEntities).map((id) => [id, t.name]))));
-  const alarms = [...tabOf.keys()].map((id) => hass.states[id]).filter((e) => e && isAlarm(e));
   const who = firstName(hass);
   return (
     <header className={`page-hero ${greets(tab, 0) ? "greeting" : ""}`}>
       <h1>{greets(tab, 0) ? <>{greetingFor(now)}{who && `, ${who}`}</> : tab.name}</h1>
       <Subtitle tab={tab} index={0} />
       <Badges tab={tab} index={0} />
-      {alarms.map((e) => (
-        <div key={e.entity_id} className="alarm" role="alert">
-          <WarningCircle size={26} weight="fill" /> <span><b>{statusText(hass, e)}</b> {entityName(e)} · {tabOf.get(e.entity_id)}</span>
-        </div>
-      ))}
+      {/* Each on its own: a sensor that goes wrong may not hide the alarm of another one. */}
+      {[...tabOf].map(([id, name]) => <Guard key={id} name={id} watch={[hass.states[id]]}><Alarm e={hass.states[id]} tabName={name} /></Guard>)}
     </header>
+  );
+}
+
+function Alarm({ e, tabName }) {
+  const { hass } = useHass();
+  if (!e || !isAlarm(e)) return null;
+  return (
+    <div className="alarm" role="alert">
+      <WarningCircle size={26} weight="fill" /> <span><b>{statusText(hass, e)}</b> {entityName(e)} · {tabName}</span>
+    </div>
   );
 }

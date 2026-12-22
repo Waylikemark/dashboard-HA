@@ -186,6 +186,8 @@ function callService(domain, service, data = {}) {
 // Imitation of Home Assistant's shared storage ("frontend system data"), kept in this browser.
 // ?old in the address pretends Home Assistant is older than 2025.12 (then this storage does not exist).
 const OLD = new URLSearchParams(location.search).has("old");
+// ?noload: loading the settings fails, saving would work.
+const NO_LAYOUT = new URLSearchParams(location.search).has("noload");
 const STORAGE_KEY = "calm-mock-system-data";
 const INITIAL_STORAGE = { calm_dashboard: layout };
 const systemStore = (() => {
@@ -203,6 +205,7 @@ const connection = {
     if (msg.type.startsWith("f1_sensor/")) return f1Subscribe(callback, msg);
     if (OLD) return tooOld();
     if (msg.type !== "frontend/subscribe_system_data") return Promise.reject(new Error("not simulated"));
+    if (NO_LAYOUT) return Promise.reject(new Error("simulated error"));
     if (!subscribers.has(msg.key)) subscribers.set(msg.key, new Set());
     subscribers.get(msg.key).add(callback);
     setTimeout(() => callback({ value: systemStore[msg.key] ?? null }), 200);

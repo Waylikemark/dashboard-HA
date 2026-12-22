@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { ArrowDown, ArrowUp, ArrowsVertical, Check, Palette, Power, SpeakerHigh, Stop, Sun, Thermometer, X } from "@phosphor-icons/react";
 import Glass from "../Glass/Glass.jsx";
 import GlassButton from "../GlassButton/GlassButton.jsx";
+import Guard, { SheetProblem } from "../Guard/Guard.jsx";
 import LevelSlider from "../controls/LevelSlider/LevelSlider.jsx";
 import { coverKindOf } from "../../hass/covers.js";
 import { coverArrows } from "../Tile/Control.jsx";
@@ -41,8 +42,8 @@ export function DetailProvider({ children }) {
   return (
     <DetailContext.Provider value={api}>
       {children}
-      {tile && <Sheet tile={tile} close={() => setTile(null)} />}
-      {doc && <DocumentSheet doc={doc} close={() => setDoc(null)} />}
+      {tile && <Guard name="the detail sheet" watch={[tile]} fallback={<SheetProblem close={() => setTile(null)} />}><Sheet tile={tile} close={() => setTile(null)} /></Guard>}
+      {doc && <Guard name="the document" watch={[doc]} fallback={<SheetProblem close={() => setDoc(null)} />}><DocumentSheet doc={doc} close={() => setDoc(null)} /></Guard>}
     </DetailContext.Provider>
   );
 }

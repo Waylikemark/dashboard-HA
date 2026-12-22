@@ -21,13 +21,41 @@ import { domainOf, entityName, mediaCan } from "../hass/selectors.js";
 import { contentOptions } from "../hass/content.js";
 import { entityIcon } from "../icons/index.js";
 import SettingsF1Page from "./SettingsF1Page.jsx";
+import Guard from "../components/Guard/Guard.jsx";
 import SettingsHeadingPage from "./SettingsHeadingPage.jsx";
 import { isF1, isHeading, splitBundle, withOption, tileName, inOrder, tabsFrom, moveTile, removeTile, updateTile } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { SizeFields, DangerButton, IconPicker, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
 
+// If the options of a tile cannot be shown, you can still remove it.
+export default function SettingsTilePage(props) {
+  const { hass } = useHass();
+  const { tabId, groupId, tileId } = props;
+  const back = useGoBack(settingsPath(tabId, groupId));
+  return (
+    <Guard
+      name="the options of a tile" watch={[useSettings().values]}
+      fallback={(
+        <SettingsScreen title="Tegel" backTo={settingsPath(tabId, groupId)}>
+          <Section note="De opties van deze tegel kunnen niet getoond worden. Het apparaat zelf blijft gewoon in Home Assistant bestaan.">
+            <DangerButton
+              label="Tegel weghalen"
+              onClick={() => {
+                back();
+                removeTile(hass, tabId, groupId, tileId);
+              }}
+            />
+          </Section>
+        </SettingsScreen>
+      )}
+    >
+      <TileOptions {...props} />
+    </Guard>
+  );
+}
+
 // Gear › tab › group › a tile. Only options that do something for this entity.
-export default function SettingsTilePage({ tabId, groupId, tileId }) {
+function TileOptions({ tabId, groupId, tileId }) {
   const { hass } = useHass();
   const { values } = useSettings();
   const tabs = tabsFrom(values);

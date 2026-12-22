@@ -1,4 +1,5 @@
 import { CloudSlash } from "@phosphor-icons/react";
+import Guard, { PROBLEM } from "../Guard/Guard.jsx";
 import { useDetail } from "../Detail/Detail.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
 import { dateText, useNow } from "../../hass/useNow.js";
@@ -40,13 +41,14 @@ export function SubtitleItem({ item, now }) {
 
 // The line under the title of a tab: date, weather and values of entities.
 export function Subtitle({ tab, index }) {
+  const { hass } = useHass();
   const { values } = useSettings();
   const now = useNow();
   const items = subtitleOf(tab, index, values);
   if (!items.length) return null;
   return (
     <p className="greeting-date">
-      {items.map((item) => <SubtitleItem key={item.id} item={item} now={now} />)}
+      {items.map((item) => <Guard key={item.id} name={item.entity} watch={[item, hass.states[item.entity]]} fallback={<span>{item.name && `${item.name} `}{PROBLEM}</span>}><SubtitleItem item={item} now={now} /></Guard>)}
     </p>
   );
 }
@@ -80,7 +82,7 @@ export function Badges({ tab, index }) {
   if (!items.length) return null;
   return (
     <ul className="people">
-      {items.map((item) => <Badge key={item.id} item={item} now={now} />)}
+      {items.map((item) => <Guard key={item.id} name={item.entity} watch={[item, hass.states[item.entity]]} fallback={<li className="is-entity"><button type="button" disabled><span>{item.name || item.entity}</span><small>{PROBLEM}</small></button></li>}><Badge item={item} now={now} /></Guard>)}
     </ul>
   );
 }
