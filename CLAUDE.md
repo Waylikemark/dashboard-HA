@@ -215,7 +215,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   hetzelfde apparaat (`hass.entities[...].device_id`), nooit raden op naam (`tile.remote = "none"`: bewust geen; Instellingen › tegel › Uiterlijk ›
   Afstandsbediening). Typen (`apple_tv.set_keyboard_text`) staat alleen als er een `binary_sensor` met "keyboard" in de id op hetzelfde apparaat is
   EN de `config_entry_id` op te halen is (`config/entity_registry/get`, alleen beheerders); het veld is uit zolang het toetsenbord niet in beeld is.
-  Knoppen getest op een echte Apple TV door de eigenaar (23-12-2026); typen nog niet. De demo (`demo_apple_tv`) bootst het na. Het tekstveld heeft `user-select: text` (de rest van het blad niet),
+  Knoppen en typen getest op een echte Apple TV door de eigenaar (23-12-2026). De demo (`demo_apple_tv`) bootst het na. Het tekstveld heeft `user-select: text` (de rest van het blad niet),
   anders werkt typen op iOS niet.
 - Back-up (`settings/backup.js`, Instellingen › Back-up): alle instellingen als tekst bewaren en terugzetten.
 - Alle tabbladen staan naast elkaar in een scroll-snap-baan (`pages/TabsPage.jsx`); instelschermen schuiven eroverheen. Instelschermen (`Page.css`) scrollen nooit zijwaarts (`overflow-x: hidden`): de formaatgreep van een tegel op volle breedte steekt 18 px buiten de tegel en maakte de pagina 2 px te breed.
@@ -266,8 +266,7 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
 4. [ ] Later: knoppen vorige en volgende in het detailblad van een mediaspeler (`media_previous_track`, `media_next_track`), naast afspelen/pauzeren.
-5. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: number/lock/fan-bediening, meerdere
-   voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
+5. [ ] Later, geen haast: meerdere voorwaarden per tegel (nu één, `showIf`).
 
 ## Uitrollen naar Home Assistant
 Push naar `main` → GitHub Actions test en bouwt → tak `ha` (alleen gebouwde bestanden) → GitHub-webhook naar HA
