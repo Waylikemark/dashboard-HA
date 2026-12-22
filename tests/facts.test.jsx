@@ -144,17 +144,32 @@ describe("status text", () => {
 });
 
 describe("a bundle only summarizes facts", () => {
-  const now = (...states) => {
-    const list = states.map((s, i) => make(`cover.r${i}`, s));
+  const summaryOf = (domain, states) => {
+    const list = states.map((s, i) => make(`${domain}.r${i}`, s));
     return bundleNow(house(...list), list.map((e) => ({ id: e.entity_id, entity: e.entity_id }))).text;
   };
   it.each([
     [["open", "open"], "Alles open"],
     [["closed", "closed"], "Alles dicht"],
     [["open", "closed", "closed"], "1 van 3 open"],
-    [["open", "unavailable"], "Alles open · 1 niet bereikbaar"],
     [["unavailable"], "Niet bereikbaar"],
-  ])("%s", (states, text) => expect(now(...states)).toBe(text));
+    // "Alles" only if it is true for all of them; unknown is never closed
+    [["open", "unavailable"], "1 open · 1 niet bereikbaar"],
+    [["closed", "closed", "unknown"], "2 dicht · 1 onbekend"],
+    [["open", "closed", "unknown"], "1 open · 1 dicht · 1 onbekend"],
+    [["unknown", "unknown"], "Onbekend"],
+    [["unknown", "unavailable"], "1 onbekend · 1 niet bereikbaar"],
+    [["closing", "closing"], "Gaat dicht"],
+    [["closing", "closed", "unknown"], "Gaat dicht · 1 onbekend"],
+    [["opening", "closing"], "Gaat open"],
+  ])("covers: %s", (states, text) => expect(summaryOf("cover", states)).toBe(text));
+  it.each([
+    [["on", "on"], "Alles aan"],
+    [["off", "off"], "Alles uit"],
+    [["on", "off"], "1 van 2 aan"],
+    [["off", "unknown"], "1 uit · 1 onbekend"],
+    [["unknown"], "Onbekend"],
+  ])("lamps: %s", (states, text) => expect(summaryOf("light", states)).toBe(text));
 });
 
 describe("color of a lamp", () => {

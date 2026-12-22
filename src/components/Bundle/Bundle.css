@@ -14,3 +14,5 @@
 .bundle.is-small .bundle-head > .tile-in { align-items: center; gap: 2px; padding: 5px 4px; text-align: center; }
 .bundle.is-narrow .bundle-caret { display: none; }
 .tile-buttons [role="switch"][aria-checked="true"] { background: var(--light, var(--color)); color: var(--on-light, #fff); }
+/* What is unknown or unreachable comes last in the summary and must stay readable, so it may take a second line. */
+.bundle:not(.is-small) > .bundle-head .tile-status { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }

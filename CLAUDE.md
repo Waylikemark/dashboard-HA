@@ -85,6 +85,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   Staat het apparaat al in de groep, dan wisselt een andere vorm alleen `columns`, `rows`, `controls` en `inline`. `EntityRooms` (`PickPage.jsx`) is dezelfde lijst voor badges, voorwaarden en leden van een gegroepeerde kaart, daar met vinkjes.
 - Iconen voor racen (`icons/race.jsx`: `race-car`, `helmet`): eigen tekeningen; het officiële F1-logo is een merk en nemen we niet over.
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
+  Samenvatting (`summary` in `Bundle.jsx`): "Alles dicht" alleen als het voor elk lid geldt; anders tellen ("2 dicht · 1 onbekend"). Onbekend is nooit dicht of uit. Beweegt er een, dan "Gaat open" of "Gaat dicht" (zoals een covergroep van HA).
 - Weergave (Instellingen › Weergave, geldt voor de weergave die je bekijkt, zie hieronder): licht/donker/automatisch, achtergrond (standaard een kleur
   per tabblad, of effen), liquid glass aan/uit. Kleuren staan in `styles/tokens.css` (`data-mode="dark"`).
 - Weergaven (`settings/views.js`, Instellingen › Weergaven, `pages/SettingsViewsPage.jsx` en `SettingsViewPage.jsx`): meerdere indelingen naast elkaar, bijvoorbeeld
@@ -255,8 +256,7 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      4. Dit dashboard via de zijbalk openen: het blijft staan.
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
-   - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Zet het besluit erachter en vink af.
-     1. [ ] Gegroepeerde kaart: "onbekend" telt als dicht/uit, "gaat dicht" telt als open (`bundleNow`).
+   - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
      2. [ ] Gemiddelde bij grafieken telt meldingen in plaats van tijd (`stats`, ook thermostaat).
      3. [ ] Korte pieken vallen weg uit de getekende lijn (`downsample`).
      4. [ ] Geschiedenis van een streamingkastje toont de titel of app van nu bij oude standen (`stateLabel`).

@@ -3,6 +3,11 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.14.1 (22 december 2026)
+
+### Opgelost
+- **Gegroepeerde kaart:** een apparaat waarvan de stand onbekend is, telt niet meer als dicht of uit. "Alles dicht" staat er alleen als het voor alles geldt; anders zie je bijvoorbeeld "2 dicht · 1 onbekend". Beweegt er een rolluik, dan staat er "Gaat open" of "Gaat dicht" (#43).
+
 ## 1.14.0 (22 december 2026)
 
 ### Nieuw
