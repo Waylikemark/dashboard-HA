@@ -202,7 +202,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source`, anders `app_name` (`appOf`; een Apple TV meldt alleen `app_name`): "Aan · Netflix"), "Aan · <titel>"
   als er iets speelt, "Aan · <titel> · Gepauzeerd". In de geschiedenis alleen de stand (`streamerPast`: Uit, Aan, Speelt, Gepauzeerd), nooit de titel of app van nu. Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
   "Aan of uit" (`power`, `tapActions.js`); bij een streamingkastje is "Op icoon tikken" standaard "Aan of uit" (`powerDefault`), de rest blijft zoals bij andere
-  spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source`
+  spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (een schuif als hij een stand meldt; anders, als hij het kan en aan is, − en + (`VolumeButtons.jsx`, `stepsVolume`), zonder stand); **App** = `source_list` met `media_player.select_source`
   (`selectSource`, onderweg-signaal `source`); en als er een `remote.*`-entiteit is: een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`),
   Beginscherm (`home`) en Afspelen/pauzeren via `remote.send_command`. De knoppen staan uit ("Zet hem aan om te bedienen") zolang de speler of de
   remote `off` meldt. De remote is een commando-entiteit: er staat nooit een stand van de Apple TV zelf, een geweigerd commando kleurt de knop
@@ -267,7 +267,8 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      11. [ ] Bewust anders, wel bevestigen: tv-vertraging toont knipperend de gevraagde waarde; "Uitgevoerd" = opdracht aangenomen, niet klaar.
      12. [ ] Klein: schakelaar "onbekend" staat in het detailblad op uit; thermostaat toont "Stand: unknown"; open grafiek loopt niet door terwijl er "nu" staat;
          race control meldt niet dat de baanstatus verouderd is; lamp zonder kleur wordt warm geel; persoon zonder gps staat midden in zijn zone zonder vermelding.
-4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: number/lock/fan-bediening, meerdere
+4. [ ] Later: knoppen vorige en volgende in het detailblad van een mediaspeler (`media_previous_track`, `media_next_track`), naast afspelen/pauzeren.
+5. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: number/lock/fan-bediening, meerdere
    voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
 
 ## Uitrollen naar Home Assistant

@@ -34,6 +34,10 @@ export const coverCan = (e) => ({ open: can(e, 1), close: can(e, 2), position: c
 export const vacuumCan = (e) => ({ pause: can(e, 4), stop: can(e, 8), return_to_base: can(e, 16), start: can(e, 8192) });
 export const mediaCan = (e) => ({ volume: can(e, 4), next: can(e, 32), power: can(e, 128) && can(e, 256) });
 
+// Louder and softer without knowing how loud: a player that reports no level gets − and + instead of a slider (an Apple TV on a tv, often).
+// Only while it is on: a player that is off reports no level either.
+export const stepsVolume = (e) => can(e, 1024) && e.attributes.volume_level == null && !["off", "standby", "unknown", "unavailable"].includes(e.state);
+
 // ---- Lamps ----
 // On is at least 1%, as in Home Assistant: 0% would say it is off. On without a brightness counts as full, on purpose (choice of the owner):
 // an empty slider would contradict "on", and in a group where only a lamp without a dimmer is on, that lamp does burn at full.

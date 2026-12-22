@@ -4,9 +4,9 @@ import { HassProvider } from "../src/hass/HassContext.jsx";
 import RemotePad from "../src/components/Detail/RemotePad.jsx";
 import { NO_REMOTE, appOf, isStreamer, keyboardOf, remoteOf, sourcesOf, streamerStatus } from "../src/hass/appletv.js";
 import { stateLabel } from "../src/components/Detail/Info.jsx";
-import { selectSource, sendRemote, setPower } from "../src/hass/actions.js";
+import { selectSource, sendRemote, setPower, stepVolume } from "../src/hass/actions.js";
 import { settle, withRequested } from "../src/hass/requested.js";
-import { effectText, statusText } from "../src/hass/selectors.js";
+import { effectText, statusText, stepsVolume } from "../src/hass/selectors.js";
 
 const make = (entity_id, state, attributes = {}) => ({ entity_id, state, attributes });
 const player = make("media_player.atv", "paused", { source: "TV", source_list: ["TV", "Netflix"] });
@@ -134,4 +134,13 @@ it("the app: as source, or as app_name like an Apple TV reports it; a choice is 
 });
 it("a list never claims there is no effect unless the lamp says so", () => {
   expect(["Haardvuur", "off", null, undefined].map(effectText)).toEqual(["Haardvuur", "Geen effect", "Kies een effect", "Kies een effect"]);
+});
+
+it("volume − and + only when the player can do that, is on and does not say how loud it is", async () => {
+  const p = (state, features, volume_level) => make("media_player.v", state, { supported_features: features, volume_level });
+  expect([p("playing", 1024), p("idle", 1024 | 4), p("playing", 1024, 0.3), p("playing", 4), p("off", 1024), p("unavailable", 1024)].map(stepsVolume)).toEqual([true, true, false, false, false, false]);
+  const hass = { callService: vi.fn(() => Promise.resolve()) };
+  await stepVolume(hass, p("playing", 1024), true);
+  await stepVolume(hass, p("playing", 1024), false);
+  expect(hass.callService.mock.calls).toEqual([["media_player", "volume_up", { entity_id: "media_player.v" }], ["media_player", "volume_down", { entity_id: "media_player.v" }]]);
 });

@@ -3,6 +3,11 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.15.0 (22 december 2026)
+
+### Nieuw
+- **Volume zachter en harder** in het detailblad van een mediaspeler die niet meldt hoe hard hij staat, zoals een Apple TV aan een tv. Meldt hij dat wel, dan blijft het de schuif (#44).
+
 ## 1.14.1 (22 december 2026)
 
 ### Opgelost

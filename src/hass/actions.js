@@ -131,6 +131,9 @@ export function setVolume(hass, e, pct) {
   return call(hass, "media_player", "volume_set", { entity_id: id, volume_level: p / 100 }, () => forget(id, "volume"));
 }
 
+// One step louder or softer. Nothing to wait for: the player does not say how loud it is.
+export const stepVolume = (hass, e, up) => call(hass, "media_player", up ? "volume_up" : "volume_down", { entity_id: e.entity_id });
+
 // Cover with buttons: "open", "close" or "stop".
 export function moveCover(hass, e, command) {
   const id = e.entity_id;

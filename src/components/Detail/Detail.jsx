@@ -21,10 +21,11 @@ import DocumentSheet from "./DocumentSheet.jsx";
 import Info from "./Info.jsx";
 import PersonMap from "./PersonMap.jsx";
 import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js";
-import { effectText,
-  HVAC_TEXT, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, thermostatNow, momentText,
+import {
+  HVAC_TEXT, effectText, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, stepsVolume, thermostatNow, momentText,
 } from "../../hass/selectors.js";
 import RemotePad from "./RemotePad.jsx";
+import VolumeButtons from "./VolumeButtons.jsx";
 import { appOf, remoteOf, sourcesOf } from "../../hass/appletv.js";
 import { setPower, selectSource, selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
@@ -453,14 +454,15 @@ function LampControls({ e, label }) {
   );
 }
 
-// Media player: volume; for a streaming box also apps, wake/sleep, remote and typing (only what Home Assistant offers).
+// Media player: volume (a slider, or − and + when it does not say how loud it is); for a streaming box also apps, wake/sleep, remote and typing (only what Home Assistant offers).
 function MediaControls({ e, tile }) {
   const { hass } = useHass();
   const power = mediaCan(e).power;
   const volume = mediaCan(e).volume && e.attributes.volume_level != null;
   const sources = sourcesOf(e);
   const remote = remoteOf(hass, e, tile);
-  if (!power && !volume && !sources.length && !remote) return null;
+  const steps = stepsVolume(e);
+  if (!power && !volume && !steps && !sources.length && !remote) return null;
   const app = appOf(e);
   return (
     <>
@@ -491,6 +493,7 @@ function MediaControls({ e, tile }) {
           </span>
         </label>
       )}
+      {steps && <VolumeButtons e={e} />}
       {remote && <RemotePad e={e} remote={remote} />}
     </>
   );
