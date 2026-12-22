@@ -7,6 +7,7 @@ import { navigateTo, useNavigate } from "../hass/navigation.js";
 import { iconById } from "../icons/index.js";
 import { resetSettings, setPreview, useSettings } from "../settings/store.js";
 import { addTab, tabsFrom, setTabOrder } from "../settings/layout.js";
+import { VERSION } from "../version.js";
 import { assignedTo } from "../settings/views.js";
 import { DangerButton, SettingsScreen, RowIcon, settingsPath } from "./parts.jsx";
 
@@ -54,7 +55,7 @@ export default function SettingsPage() {
           rows={[
             { icon: Gear, tone: "gray", label: "Instellingen van Home Assistant", onClick: () => navigateTo("/config") },
             { icon: UserCircle, tone: "orange", label: "Profiel", onClick: () => navigateTo("/profile") },
-            { icon: Info, tone: "green", label: "Versie van dit dashboard", value: __VERSION__ },
+            { icon: Info, tone: "green", label: "Versie van dit dashboard", value: VERSION },
           ]}
         />
       </Section>
