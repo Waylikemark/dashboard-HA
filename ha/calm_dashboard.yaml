@@ -10,6 +10,8 @@ panel_custom:
 
 shell_command:
   calm_dashboard_update: python3 /config/calm-dashboard/update.py
+  # Fetches a pdf of the FIA for the dashboard (F1).
+  calm_dashboard_pdf: python3 /config/calm-dashboard/pdf.py "{{ url }}"
 
 # Can also be started by hand, for example as a tile on the dashboard.
 script:

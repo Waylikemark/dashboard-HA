@@ -3,6 +3,12 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.13.1 (22 december 2026)
+
+### Opgelost
+- **FIA-documenten:** je ziet nu alle pagina's, passend op de breedte van je scherm. Zoomen kan met twee vingers, dubbeltikken of de knoppen − en + (#41).
+  Hiervoor moet je **eenmalig bestanden kopiëren naar Home Assistant**: zie "FIA-documenten" in de README. Zonder die stap blijft de oude weergave.
+
 ## 1.13.0 (22 december 2026)
 
 ### Nieuw

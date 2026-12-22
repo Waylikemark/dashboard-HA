@@ -31,6 +31,7 @@ Het dashboard komt naast je bestaande dashboards te staan.
 1. **Bestanden in Home Assistant** (met File editor, Studio Code Server of Samba):
    - `ha/update.py` naar `/config/calm-dashboard/update.py`
    - `ha/calm_dashboard.yaml` naar `/config/packages/calm_dashboard.yaml`
+   - `ha/pdf.py` naar `/config/calm-dashboard/pdf.py` (alleen nodig voor de FIA-documenten van F1)
    - een lege map `/config/www`, als die er nog niet is
 2. **Webhookcode.** Verzin een lange, willekeurige code (bijvoorbeeld met `openssl rand -hex 32`) en zet in `/config/secrets.yaml`:
 
@@ -48,6 +49,17 @@ Het dashboard komt naast je bestaande dashboards te staan.
 4. Controleer de configuratie en herstart Home Assistant. Na het opstarten haalt hij het dashboard op en staat
    **Dashboard** in de zijbalk.
 5. Open het dashboard en voeg via het tandwiel rechtsboven je tabbladen en tegels toe. Dat kan alleen als beheerder.
+
+## FIA-documenten
+
+Een iPhone toont van een pdf op een andere site alleen de eerste pagina. Daarom haalt Home Assistant de pdf op bij de FIA en tekent het
+dashboard de pagina's zelf. Had je het dashboard al vóór versie 1.13.1, dan doe je dit één keer:
+
+1. Kopieer deze drie bestanden opnieuw naar Home Assistant: `ha/update.py` en `ha/pdf.py` naar `/config/calm-dashboard/`, en
+   `ha/calm_dashboard.yaml` naar `/config/packages/`.
+2. Start Home Assistant opnieuw. Bij het opstarten haalt het ook het extra bestand op waarmee het dashboard pdf's kan tekenen.
+
+`pdf.py` haalt alleen pdf's van fia.com op.
 
 ## Weergaven en accounts
 

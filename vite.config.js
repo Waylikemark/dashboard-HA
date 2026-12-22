@@ -1,13 +1,15 @@
 import { createHash } from "node:crypto";
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Builds three files into dist/. Copy all three to /config/www/ in Home Assistant:
+// Builds these files into dist/. Copy all of them to /config/www/ in Home Assistant:
 //   calm-dashboard.js                small loader (the file you name in configuration.yaml)
 //   calm-dashboard-app-<version>.js  the dashboard itself
 //   calm-dashboard-version.txt       version number of the dashboard
+//   calm-dashboard-pdf-<code>.js     for showing pdfs, only loaded when needed (vite.pdf.config.js, built just before this)
+//   calm-dashboard-files.txt         names of such extra files, for ha/update.py
 //
 // Why a loader? Home Assistant lets browsers and the app keep files from /local for 31 days.
 // The loader never changes; it requests the (tiny) version number every time and then loads the
@@ -44,6 +46,8 @@ await import(new URL("calm-dashboard-app-" + version + ".js", folder).href);
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
+const pdfFile = existsSync("dist/calm-dashboard-files.txt") ? readFileSync("dist/calm-dashboard-files.txt", "utf8").trim() : "";
+
 function loader() {
   return {
     name: "calm-dashboard-loader",
@@ -62,8 +66,9 @@ function loader() {
 
 export default defineConfig({
   plugins: [react(), loader()],
-  define: { __VERSION__: JSON.stringify(pkg.version), "process.env.NODE_ENV": JSON.stringify("production") },
+  define: { __VERSION__: JSON.stringify(pkg.version), __PDF_FILE__: JSON.stringify(pdfFile), "process.env.NODE_ENV": JSON.stringify("production") },
   build: {
+    emptyOutDir: false, // the pdf file is already there; that build starts with an empty folder
     lib: {
       entry: "src/panel.jsx",
       formats: ["es"],
