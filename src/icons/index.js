@@ -2,7 +2,7 @@
 // "regular" for off/inactive, "fill" for on/active (like iOS).
 import {
   Armchair, Baby, Barbell, Bathtub, Bed, Bell, BookOpen, Broom, Car, Clock, Cloud, CloudFog, CloudLightning, CloudRain,
-  CloudSnow, CloudSun, CookingPot, Couch, Desk, Door, Drop, Fan, Fire, Fish, ForkKnife, GameController, Garage, Gauge,
+  CloudSnow, CloudSun, CookingPot, Couch, Desk, Door, Drop, Fan, Fire, Fish, FlagCheckered, ForkKnife, GameController, Garage, Gauge,
   HardDrives, House, Lightning, Lock, MapTrifold, MoonStars, MusicNotes, Pause, Plant, Play, Plug, Power,
   Robot, Rows, SpeakerHifi, Sparkle, SquaresFour, Stairs, Stop, Sun, Television, Thermometer, Toilet, Trash, TreeEvergreen,
   User, WashingMachine, Wind,
@@ -20,7 +20,7 @@ export const ICONS = [
   ["kitchen", "Keuken", CookingPot], ["food", "Eten", ForkKnife], ["bed", "Bed", Bed], ["baby", "Baby", Baby],
   ["bath", "Bad", Bathtub], ["toilet", "Toilet", Toilet], ["washer", "Wasmachine", WashingMachine], ["desk", "Bureau", Desk],
   ["book", "Boeken", BookOpen], ["game", "Spelletjes", GameController], ["sport", "Sport", Barbell], ["door", "Deur", Door],
-  ["stairs", "Trap", Stairs], ["garage", "Garage", Garage], ["car", "Auto", Car], ["plant", "Plant", Plant],
+  ["stairs", "Trap", Stairs], ["garage", "Garage", Garage], ["car", "Auto", Car], ["race", "Finishvlag", FlagCheckered], ["plant", "Plant", Plant],
   ["tree", "Boom", TreeEvergreen], ["lamp", "Lamp", Bulb], ["floor-lamp", "Vloerlamp", FloorLamp],
   ["table-lamp", "Tafellamp", TableLamp], ["pendant-lamp", "Hanglamp", PendantLamp], ["ring-lamp", "Ringlamp", RingLamp],
   ["ceiling-lamp", "Plafondlamp", CeilingLamp], ["spot", "Spot", Spot], ["led-strip", "Ledstrip", LedStrip],

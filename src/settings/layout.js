@@ -50,6 +50,12 @@ export function addHeading(hass, tabId, groupId) {
   return id;
 }
 
+// A block with F1 data between the tiles: { id, f1: kind, ...options } (kinds: f1/blocks.js).
+export const isF1 = (x) => typeof x?.f1 === "string";
+export function addF1(hass, tabId, groupId, options) {
+  updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id: newId(), ...options }] }));
+}
+
 // The group as it is shown: stretches of tiles, each with the titles above it. A title without a visible tile under it is left out;
 // a title counts everything up to the next title, so also what is under its subtitles.
 export function sectionsOf(tiles, isShown) {
@@ -107,7 +113,7 @@ export const removeTile = (hass, tabId, groupId, tileId) =>
 export const addTile = (hass, tabId, groupId, entity) =>
   updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id: newId(), entity }] }));
 // Bundle: several devices in one card.
-export const tileEntities = (tile) => (isHeading(tile) ? [] : (tile.members ?? [tile]).map((x) => x.entity));
+export const tileEntities = (tile) => (isHeading(tile) || isF1(tile) ? [] : (tile.members ?? [tile]).map((x) => x.entity));
 export const tileName = (hass, tile) =>
   tile.name || (tile.members ? "Gegroepeerde kaart" : hass.states[tile.entity]?.attributes.friendly_name || tile.entity);
 export function addBundle(hass, tabId, groupId) {

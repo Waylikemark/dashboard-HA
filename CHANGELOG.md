@@ -3,6 +3,14 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.11.0 (22 december 2026)
+
+### Nieuw
+- **F1-blokken**, met gegevens van de integratie [F1 Sensor](https://github.com/Nicxe/f1_sensor) (6.1 of nieuwer): Instellingen › tabblad › groep › F1 toevoegen. De knop staat er alleen als F1 Sensor in je Home Assistant draait (#38).
+  - **Volgende race:** aftellen en alle sessies in jouw tijd. Vrije trainingen zijn te verbergen.
+  - **WK-stand:** coureurs of teams, met een top die je zelf kiest en een knop voor de rest.
+- Icoon "Finishvlag" voor een tabblad of tegel (#38).
+
 ## 1.10.0 (22 december 2026)
 
 ### Nieuw

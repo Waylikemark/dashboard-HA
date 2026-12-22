@@ -63,6 +63,14 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   houden met items zonder `entity`. `sectionsOf` verdeelt de groep in stukken: een titel zonder zichtbare tegels eronder (tot de volgende titel, ondertitels tellen mee) of zonder tekst wordt niet getoond.
   Elke groep is op een breed scherm een eigen kolom; "Samenvoegen met de groep erboven" (`mergeWithPrevious`) zet hem in dezelfde kolom met zijn naam als titel, "Eigen groep maken" (`splitAtHeading`) is de weg terug.
   Instelpagina: `SettingsHeadingPage.jsx`, zelfde route als een tegel.
+- F1 (`src/f1/`, `components/F1/`, `pages/SettingsF1Page.jsx`): blokken met gegevens van de integratie F1 Sensor (Nicxe/f1_sensor). Bewust geen fork en niets overgenomen: alleen lezen en in onze stijl tonen. Een blok staat tussen de tegels als
+  `{ id, f1: soort, ...opties }` (`isF1` in `layout.js`, soorten in `f1/blocks.js`), heeft geen `entity` en is altijd volle breedte. Gegevens komen uit hun gedocumenteerde data-aansluiting (`f1_sensor/entities`, `f1_sensor/data/subscribe`,
+  protocol 1, vanaf 6.1), dus niet uit entiteiten: namen en gekozen sensoren maken niet uit. **Alles wat we gebruiken staat in `f1/contract.js`**: gebruik je iets nieuws, zet het daar bij, want een wekelijkse controle vergelijkt nieuwe versies
+  met die lijst. Nagekeken met een nieuwere versie? Pas dan `CHECKED_VERSION` aan. Past er iets niet, dan zegt alleen dat blok het (`problemText`). Een geschatte racetijd (`race_start_estimated`) tonen we niet. "Nu gepland" = volgens het schema;
+  of een sessie echt bezig is, weten we pas met deel 2. Teamkleuren staan in `f1/standings.js` (de stand bevat ze niet). Demo: `?f1=opener|stale|blocked|unavailable|missing|changed`.
+  Afgesproken vervolg: deel 2 = race control, onderzoeken en straffen, tv-vertraging, en een tabblad dat tijdens een sessie vanzelf omschakelt (uit te zetten); deel 3 = FIA-documenten, pdf in het detailblad in een `iframe` rechtstreeks van
+  fia.com (door de eigenaar getest op iPhone en tablet met de Webpagina-kaart: werkt). Teamradio voorlopig niet: vraagt ongeveer elke 30 dagen opnieuw inloggen met een browserextensie; zelf laten inloggen met een wachtwoord doen we niet.
+  Versie 7 van F1 Sensor (nu bèta) schrapt hun losse kaarten.
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
 - Weergave (Instellingen › Weergave, geldt voor de weergave die je bekijkt, zie hieronder): licht/donker/automatisch, achtergrond (standaard een kleur
   per tabblad, of effen), liquid glass aan/uit. Kleuren staan in `styles/tokens.css` (`data-mode="dark"`).
@@ -242,4 +250,4 @@ Het seintje komt bewust niet uit een Actions-stap: die servers worden door Cloud
 Wijzigt `ha/`, dan moeten die bestanden in HA opnieuw met de hand gekopieerd worden.
 
 Draaien: `npm run dev` (demohuis, of je eigen huis uit `local/mockHome.js`; `?demo` = altijd demohuis, `?error` = HA weigert alles,
-`?alarm`, `?fast`, `?guest`, `?tablet`, `?nomap`, `?old` = HA zonder opslag), `npm test`, `npm run build`.
+`?alarm`, `?fast`, `?guest`, `?tablet`, `?nomap`, `?f1=...`, `?old` = HA zonder opslag), `npm test`, `npm run build`.

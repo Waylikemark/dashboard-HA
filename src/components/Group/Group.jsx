@@ -1,13 +1,15 @@
+import F1Block from "../F1/F1Block.jsx";
 import Tile from "../Tile/Tile.jsx";
 import { sizeOf } from "../Tile/size.js";
 import { useHass } from "../../hass/HassContext.jsx";
-import { sectionsOf, shouldShow } from "../../settings/layout.js";
+import { isF1, sectionsOf, shouldShow } from "../../settings/layout.js";
 
 // Grid of tiles, each in its own size.
 export function Tiles({ tiles }) {
   return (
     <div className="tiles">
       {tiles.map((t) => {
+        if (isF1(t)) return <div key={t.id} className="tiles-cell" style={{ "--b": 12, "--h": 1 }}><F1Block block={t} /></div>;
         const { columns, rows } = sizeOf(t);
         return (
           <div key={t.id} className="tiles-cell" style={{ "--b": columns, "--h": rows }}>

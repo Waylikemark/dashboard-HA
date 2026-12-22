@@ -20,8 +20,9 @@ import { useGoBack, useNavigate } from "../hass/navigation.js";
 import { domainOf, entityName, mediaCan } from "../hass/selectors.js";
 import { contentOptions } from "../hass/content.js";
 import { entityIcon } from "../icons/index.js";
+import SettingsF1Page from "./SettingsF1Page.jsx";
 import SettingsHeadingPage from "./SettingsHeadingPage.jsx";
-import { isHeading, splitBundle, withOption, tileName, inOrder, tabsFrom, moveTile, removeTile, updateTile } from "../settings/layout.js";
+import { isF1, isHeading, splitBundle, withOption, tileName, inOrder, tabsFrom, moveTile, removeTile, updateTile } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { SizeFields, DangerButton, IconPicker, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
 
@@ -34,6 +35,7 @@ export default function SettingsTilePage({ tabId, groupId, tileId }) {
   const e = tile && hass.states[tile.entity];
   const [part, setPart] = useState("size");
   if (isHeading(tile)) return <SettingsHeadingPage heading={tile} ids={{ tabId, groupId, tileId }} />;
+  if (isF1(tile)) return <SettingsF1Page block={tile} ids={{ tabId, groupId, tileId }} />;
   const update = (fn) => updateTile(hass, tabId, groupId, tileId, fn);
   const props = { hass, tile, e, tabs, values, ids: { tabId, groupId, tileId }, update, set: (key, value) => update((x) => withOption(x, key, value)) };
   const parts = [
@@ -272,7 +274,7 @@ function TouchPanel({ tile, e, tabs, values, update, set }) {
 }
 
 // Where the tile is, when you see it, and removing it.
-function MorePanel({ hass, tile, tabs, ids: { tabId, groupId, tileId }, set }) {
+export function MorePanel({ hass, tile, tabs, ids: { tabId, groupId, tileId }, set }) {
   const navigate = useNavigate();
   const back = useGoBack(settingsPath(tabId, groupId));
   const condition = tile.showIf;
@@ -297,7 +299,7 @@ function MorePanel({ hass, tile, tabs, ids: { tabId, groupId, tileId }, set }) {
           }]}
         />
       </Section>
-      <Section title="Alleen tonen als" note={condition ? "De tegel verschijnt alleen zolang deze stand klopt." : "Bijvoorbeeld: ovenknoppen alleen als de oven draait."}>
+      <Section title="Alleen tonen als" note={condition ? `${isF1(tile) ? "Het blok" : "De tegel"} verschijnt alleen zolang deze stand klopt.` : "Bijvoorbeeld: ovenknoppen alleen als de oven draait."}>
         <ListGroup rows={[{ icon: Eye, tone: "blue", label: condition ? (conditionEntity ? entityName(conditionEntity) : condition.entity) : "Altijd tonen", onClick: () => navigate(settingsPath(tabId, groupId, tileId, "condition")) }]} />
         {condition && (
           <>
@@ -307,9 +309,9 @@ function MorePanel({ hass, tile, tabs, ids: { tabId, groupId, tileId }, set }) {
           </>
         )}
       </Section>
-      <Section note="Het apparaat zelf blijft gewoon in Home Assistant bestaan.">
+      <Section note={isF1(tile) ? undefined : "Het apparaat zelf blijft gewoon in Home Assistant bestaan."}>
         <DangerButton
-          label="Tegel weghalen"
+          label={isF1(tile) ? "Blok weghalen" : "Tegel weghalen"}
           onClick={() => {
             back();
             removeTile(hass, tabId, groupId, tileId);

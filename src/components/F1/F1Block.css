@@ -1,0 +1,26 @@
+/* Same surface as a tile, but with a list in it: always the full width and as high as needed. */
+.f1 { width: 100%; min-width: 0; border-radius: 20px; background: var(--tile); box-shadow: var(--tile-border); color: var(--label); padding: 14px 14px 8px; user-select: none; -webkit-user-select: none; }
+.f1-problem { display: flex; align-items: center; gap: 10px; padding: 11px 12px; }
+.f1-problem .tile-status { white-space: normal; }
+.f1-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 0 2px 8px; }
+.f1-title, .f1-count { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--label-2); }
+.f1-title strong { font-size: 17px; font-weight: 700; line-height: 1.2; color: var(--label); }
+.f1-count { flex: none; max-width: 45%; text-align: right; }
+.f1-count strong { font-size: 17px; font-weight: 700; line-height: 1.2; color: var(--blue); font-variant-numeric: tabular-nums; }
+.f1-list { list-style: none; margin: 0; padding: 0; }
+.f1-list li { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 4px 2px; font-size: 15px; border-top: 0.5px solid var(--pressed); }
+.f1-name { flex: 1; min-width: 0; font-weight: 500; }
+.f1-name small { display: block; font-size: 12px; font-weight: 400; color: var(--label-2); }
+.f1-session > :not(.f1-name) { color: var(--label-2); font-size: 14px; white-space: nowrap; }
+.f1-session .f1-time { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.f1-session.is-past > * { color: var(--label-3); }
+.f1-session.is-next > *, .f1-session.is-now > * { color: var(--blue); font-weight: 600; }
+.f1-position { width: 20px; text-align: right; font-variant-numeric: tabular-nums; color: var(--label-2); }
+.f1-team { width: 4px; height: 24px; border-radius: 2px; }
+.f1-points { font-weight: 600; font-variant-numeric: tabular-nums; }
+.f1-points small { font-size: 12px; font-weight: 400; color: var(--label-2); }
+.f1-more { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 40px; border: 0; border-top: 0.5px solid var(--pressed); background: none; color: var(--blue); font: inherit; font-size: 15px; cursor: pointer; }
+.f1-more svg { transition: transform 0.25s ease; }
+.f1-more.is-open svg { transform: rotate(180deg); }
+.f1-more:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; border-radius: 12px; }
+.f1-note { margin: 4px 2px 6px; font-size: 13px; color: var(--label-2); }

@@ -1,6 +1,7 @@
 import "../panel.jsx";
 import { hsColor } from "../hass/selectors.js";
 import * as demo from "./demoHome.js";
+import { f1Entities, f1Installed, f1Subscribe } from "./demoF1.js";
 
 // Your own home can go in local/mockHome.js (not in git, same exports as demoHome.js). ?demo skips it.
 const own = Object.values(import.meta.glob("../../local/mockHome.js", { eager: true }))[0];
@@ -198,6 +199,7 @@ const tooOld = () => Promise.reject({ code: "unknown_command", message: "Unknown
 
 const connection = {
   subscribeMessage(callback, msg) {
+    if (msg.type === "f1_sensor/data/subscribe") return f1Subscribe(callback, msg);
     if (OLD) return tooOld();
     if (msg.type !== "frontend/subscribe_system_data") return Promise.reject(new Error("not simulated"));
     if (!subscribers.has(msg.key)) subscribers.set(msg.key, new Set());
@@ -262,6 +264,8 @@ const authList = () =>
 
 function callWS(msg) {
   if (msg.type === "map_tiles/access_token") return QUERY.has("nomap") ? Promise.reject({ code: "unknown_command" }) : Promise.resolve({ token: "demo" });
+  if (msg.type === "f1_sensor/entities") return f1Entities();
+  if (msg.type === "manifest/get") return Promise.resolve({ domain: msg.integration, version: "6.3.2" });
   if (msg.type === "config/auth/list") return authList();
   if (msg.type === "frontend/set_system_data") return setSystemData(msg);
   if (msg.type === "frontend/set_user_data") return setUserData(msg);
@@ -359,7 +363,7 @@ function update() {
   el.route = { prefix: "", path: location.pathname === "/" ? "" : location.pathname };
   el.panel = { url_path: "calm" };
   el.hass = {
-    states: ALARM ? { ...states, [leakSensor]: { ...states[leakSensor], state: "on" } } : states, areas, devices, entities, user: USER, callService, callWS, connection, panels, hassUrl,
+    states: ALARM ? { ...states, [leakSensor]: { ...states[leakSensor], state: "on" } } : states, areas, devices, entities, user: USER, callService, callWS, connection, panels, hassUrl, config: { components: f1Installed ? ["f1_sensor"] : [] },
     userData: userStore.core ?? {}, systemData: systemStore.core ?? {},
   };
 }

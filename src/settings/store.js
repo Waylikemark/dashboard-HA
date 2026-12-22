@@ -13,6 +13,7 @@ const isTile = (x) => hasId(x) && typeof x.entity === "string";
 function sanitizeTile(x) {
   if (hasId(x) && Array.isArray(x.members)) return { ...x, members: x.members.filter(isTile) };
   if (hasId(x) && typeof x.heading === "string") return { id: x.id, heading: x.heading, ...(x.sub === true && { sub: true }) };
+  if (hasId(x) && typeof x.f1 === "string") return x; // a block with F1 data, see f1/blocks.js
   return isTile(x) ? x : null;
 }
 

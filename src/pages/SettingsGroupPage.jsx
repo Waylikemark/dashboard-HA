@@ -1,11 +1,13 @@
-import { ArrowLineUp, CaretRight, Plus, Stack, TextAa, TextH } from "@phosphor-icons/react";
+import { ArrowLineUp, CaretRight, FlagCheckered, Plus, Stack, TextAa, TextH } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
 import { entityIcon } from "../icons/index.js";
-import { tileName, addBundle, addHeading, inOrder, isHeading, mergeWithPrevious, tabsFrom, removeGroup, updateGroup } from "../settings/layout.js";
+import { blockIcon, blockName } from "../f1/blocks.js";
+import { hasF1 } from "../f1/contract.js";
+import { tileName, addBundle, addHeading, inOrder, isF1, isHeading, mergeWithPrevious, tabsFrom, removeGroup, updateGroup } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { SizeFields, DangerButton, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
 
@@ -17,7 +19,7 @@ export default function SettingsGroupPage({ tabId, groupId }) {
   const tab = tabsFrom(useSettings().values).find((t) => t.id === tabId);
   const group = tab?.groups.find((g) => g.id === groupId);
   const previous = tab?.groups[tab.groups.indexOf(group) - 1];
-  const onlyTiles = group?.tiles.filter((x) => !isHeading(x)) ?? [];
+  const onlyTiles = group?.tiles.filter((x) => !isHeading(x) && !isF1(x)) ?? [];
   return (
     <SettingsScreen title={group?.name || "Groep"} subtitle={tab?.name} backTo={settingsPath(tabId)} exists={Boolean(group)}>
       {group && (
@@ -37,6 +39,12 @@ export default function SettingsGroupPage({ tabId, groupId }) {
                     </span>
                     <CaretRight size={14} weight="bold" className="list-row-chevron" />
                   </>
+                ) : isF1(x) ? (
+                  <>
+                    <RowIcon icon={blockIcon(x)} tone="red" />
+                    <span className="list-row-label">{blockName(x)}<small className="settings-sub">{x.showIf ? "F1, alleen onder voorwaarde" : "F1"}</small></span>
+                    <CaretRight size={14} weight="bold" className="list-row-chevron" />
+                  </>
                 ) : (
                   <>
                     <RowIcon icon={x.members ? Stack : entityIcon(x.entity, x.e, x.icon, undefined, x.coverType)} tone={x.members ? "indigo" : x.e ? "blue" : "gray"} />
@@ -54,12 +62,13 @@ export default function SettingsGroupPage({ tabId, groupId }) {
                 { icon: Plus, tone: "green", label: "Tegels toevoegen", onClick: () => navigate(settingsPath(tabId, groupId, "new")) },
                 { icon: TextH, tone: "purple", label: "Titel toevoegen", onClick: () => navigate(settingsPath(tabId, groupId, addHeading(hass, tabId, groupId))) },
                 { icon: Stack, tone: "indigo", label: "Gegroepeerde kaart maken", onClick: () => navigate(settingsPath(tabId, groupId, addBundle(hass, tabId, groupId))) },
-              ]}
+                hasF1(hass) && { icon: FlagCheckered, tone: "red", label: "F1 toevoegen", onClick: () => navigate(settingsPath(tabId, groupId, "f1")) },
+              ].filter(Boolean)}
             />
           </Section>
           {onlyTiles.length > 1 && (
             <Section title="Formaat van alle tegels" note="Hoger toont meer bediening. Per tegel aanpassen kan ook: tik hierboven op een tegel.">
-              <SizeFields tiles={onlyTiles} onChange={(part) => updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: g.tiles.map((x) => (isHeading(x) ? x : { ...x, ...part })) }))} />
+              <SizeFields tiles={onlyTiles} onChange={(part) => updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: g.tiles.map((x) => (isHeading(x) || isF1(x) ? x : { ...x, ...part })) }))} />
             </Section>
           )}
           <Section title="Naam" note="Laat leeg voor een groep zonder kopje.">
