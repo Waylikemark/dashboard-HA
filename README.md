@@ -4,10 +4,13 @@ Een rustig dashboard in iOS-stijl als eigen pagina in Home Assistant (`panel_cus
 
 - Een tabblad per kamer, met tegels voor lampen, rolluiken, thermostaat, muziek, stofzuiger, sensoren en scripts.
 - Alles stel je in op het scherm zelf: tabbladen, tegels, namen, iconen, formaat en kleuren. Geen YAML.
+- Meerdere weergaven, bijvoorbeeld een voor je telefoon en een voor een muurtablet. Je kiest per account wie wat ziet.
+- Lang indrukken opent een blad met bediening, geschiedenis en activiteit; bij personen ook een kaart met de locatie.
 - Het toont alleen standen die Home Assistant echt heeft gemeld.
 - Instellingen staan in Home Assistant en gelden op al je apparaten.
 
-Nodig: Home Assistant 2025.12 of nieuwer. De teksten op het scherm zijn Nederlands.
+Nodig: Home Assistant 2025.12 of nieuwer. De kaart bij personen heeft een nieuwere versie nodig (werkt in elk geval vanaf 2026.9); zonder kaart
+werkt de rest gewoon. De teksten op het scherm zijn Nederlands.
 
 ## Bekijken zonder Home Assistant
 
@@ -43,7 +46,21 @@ Het dashboard komt naast je bestaande dashboards te staan.
    **Dashboard** in de zijbalk.
 5. Open het dashboard en voeg via het tandwiel rechtsboven je tabbladen en tegels toe. Dat kan alleen als beheerder.
 
+## Weergaven en accounts
+
+Bij Instellingen › Weergaven maak je extra indelingen, elk met eigen tabbladen, tegels en uiterlijk. Onder **Wie ziet wat** kies je per
+account van Home Assistant een weergave van dit dashboard, of een gewoon dashboard van Home Assistant.
+
+- De keuze gaat in zodra dat account dit dashboard opent. Laat Home Assistant daarom met dit dashboard openen; staat dat nog niet zo, dan
+  staat er een knop om het aan te zetten.
+- Zet je iemand terug van een dashboard van Home Assistant naar een weergave, dan moet dat account dit dashboard één keer zelf openen,
+  bijvoorbeeld via de zijbalk.
+
 ## Bijwerken
+
+Wat er per versie veranderd is, staat in [CHANGELOG.md](CHANGELOG.md). Welke versie je hebt, zie je bij Instellingen › Versie van dit
+dashboard, bijvoorbeeld `1.7.0 (a1b2c3d4)`. De code tussen haakjes hoort bij precies één bouw: is die op twee apparaten gelijk, dan draaien
+ze hetzelfde.
 
 Home Assistant haalt de nieuwste versie op bij het opstarten, en als je het script **Dashboard bijwerken** start.
 Gaat er iets mis, dan krijg je een melding met de reden en blijft de oude versie werken.
@@ -79,7 +96,7 @@ Met de hand kan ook: `npm run build`, kopieer `dist/` naar `/config/www/` en zet
 
 ## Back-up van je indeling
 
-Instellingen › Back-up toont je hele indeling als tekst. Bewaar die tekst, of plak hem daar terug om alles te herstellen.
+Instellingen › Back-up toont al je weergaven als tekst, met wie wat ziet. Bewaar die tekst, of plak hem daar terug om alles te herstellen.
 
 ## Je eigen huis in de testmodus
 

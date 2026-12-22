@@ -1,0 +1,38 @@
+# Wijzigingen
+
+Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
+Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
+
+## 1.7.0 (22 december 2026)
+
+Alles sinds de eerste versie; het nummer was tot nu toe niet opgehoogd (PR #1 tot en met #33).
+
+### Nieuw
+- **Weergaven:** meerdere indelingen naast elkaar, bijvoorbeeld een voor de telefoon en een voor een muurtablet, elk met eigen tabbladen, tegels en uiterlijk (#25, #27).
+- **Wie ziet wat:** per account een weergave van dit dashboard of een dashboard van Home Assistant zelf (#28).
+- **Personen:** kaart met de locatie in het detailblad, met slepen, zoomen en een keuze voor de kaartstijl (#30, #31).
+- **Detailblad:** twee standen, met geschiedenis, activiteit en details. Slepen over een grafiek toont de waarden van dat moment (#3, #4, #5).
+- **Ondertitel en badges** per tabblad in te stellen, met eigen naam, tekst en icoon (#19, #20, #21).
+- **Apple TV:** aan en uit, app kiezen, afstandsbediening en typen (#23, #24).
+- **Lampen:** helderheid als schuif, onderaan of naast de naam (#7).
+- **Rolluiken en meer:** eigen soorten zoals luifel, gordijn en garagedeur, met een passende schuif (#12, #13, #14).
+- **Tabbalk:** de lens is te slepen, zoals in iOS (#1).
+- **Begroeting** op het startscherm is uit te zetten (#32).
+- **Eigen keuzemenu** in plaats van dat van het systeem (#22).
+- **Iconen** voor streamingkastjes en gebouwen uit Roermond (#17, #18).
+- **Versie:** Instellingen toont ook de code van de bouw, en deze lijst bestaat (#33).
+
+### Gewijzigd
+- De algemene tik-instelling voor lampen en schakelaars is weg; dit stel je per tegel in (#10).
+- De losse schakelaars voor de startpagina zijn opgegaan in "Wie ziet wat" (#28).
+
+### Opgelost
+- Schuiven in tegels stopten op een aanraakscherm soms na een klein stukje (#9).
+- Lang indrukken opende het detailblad niet altijd goed, en gebaren zaten elkaar in de weg (#1, #6).
+- Glas hield in Safari soms de oude achtergrondkleur (#2).
+- Instelschermen scrolden zijwaarts (#16).
+- Kleine verbeteringen aan teksten, de schuif van rolluiken en het bekijken van een andere weergave (#11, #15, #26).
+
+## 1.6.0 (20 december 2026)
+
+Eerste versie in deze repo.

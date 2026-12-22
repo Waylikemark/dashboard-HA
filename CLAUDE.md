@@ -14,6 +14,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   heeft geen versie): HA en browsers cachen `/local/` extreem hard. Nooit dezelfde naam hergebruiken.
 - Code gaat via een branch en een PR die de eigenaar zelf merget. **Uitzondering: een wijziging in alleen CLAUDE.md** mag Claude zonder goedkeuring zelf
   op `main` zetten, met `[skip ci]` in de commit (dan wordt er niet onnodig gebouwd en uitgerold).
+- **Versie en docs horen bij elke PR met code:** verhoog het nummer met `npm version <nummer> --no-git-tag-version` (iets nieuws = middelste nummer, reparatie = laatste) en
+  zet in dezelfde PR bovenaan `CHANGELOG.md` wat er voor de gebruiker verandert, met het PR-nummer. `tests/version.test.js` faalt als die nummers verschillen. Kijk ook of de README nog klopt.
+  Bij een wijziging in alleen CLAUDE.md hoeft dit niet. Instellingen toont versie plus bouwcode (`src/version.js`, uit de bestandsnaam).
 
 ## Harde eisen
 - Moderne iOS-uitstraling (moet blijven).
