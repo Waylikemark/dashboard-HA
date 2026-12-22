@@ -121,6 +121,26 @@ describe("thermostat", () => {
   });
 });
 
+describe("a media player says whether it plays", () => {
+  const shown = (state, more) => {
+    const e = make("media_player.s", state, { friendly_name: "Speaker", media_title: "Lied", media_artist: "Zanger", entity_picture: "/hoes.jpg", ...more });
+    const html = renderToStaticMarkup(<HassProvider value={{ hass: house(e) }}><Tile tile={{ id: "t", entity: e.entity_id }} /></HassProvider>);
+    const part = (c) => new RegExp(`class="${c}">([^<]*)<`).exec(html)?.[1];
+    return [part("tile-name"), part("tile-status"), html.includes("hoes.jpg")];
+  };
+  it.each([
+    ["playing", ["Lied", "Zanger · Speaker", true]],
+    ["paused", ["Lied", "Gepauzeerd · Zanger · Speaker", true]],
+    ["buffering", ["Lied", "Laadt · Zanger · Speaker", true]],
+    ["idle", ["Speaker", "Niet actief", false]],
+    ["standby", ["Speaker", "Stand-by", false]],
+    ["off", ["Speaker", "Uit", false]],
+    ["unknown", ["Speaker", "Onbekend", false]],
+    ["unavailable", ["Speaker", "Niet bereikbaar", false]],
+  ])("%s", (state, expected) => expect(shown(state)).toEqual(expected));
+  it("without a title it says the state", () => expect(shown("playing", { media_title: undefined })).toEqual(["Speaker", "Speelt", false]));
+});
+
 describe("status text", () => {
   const text = (id, state, a) => statusText({}, make(id, state, a));
   it("unavailable is never 'off' or 'closed'", () => {

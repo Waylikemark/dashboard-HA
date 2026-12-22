@@ -10,6 +10,7 @@ Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit
 - **Gemiddelde onder grafieken:** telt nu hoelang een waarde gold, in plaats van hoe vaak hij gemeld werd. Bij meterstanden (kWh, gas, water) en windrichting staat er geen gemiddelde meer, want dat zegt daar niets (#43).
 - **Lijn in grafieken:** korte pieken verdwijnen niet meer. De lijn blijft vlak tot er iets nieuws gemeld wordt en gaat dan met een zachte bocht naar de nieuwe waarde; er staat dus geen verloop meer dat er nooit was (#43).
 - **Geschiedenis van een Apple TV:** toont alleen de stand (Uit, Aan, Speelt, Gepauzeerd). Eerst stond de titel van nu ook bij gisteren (#43).
+- **Mediaspeler op pauze:** de tegel zegt nu "Gepauzeerd" voor de artiest. Speelt er niets, dan zie je de naam en de stand in plaats van de laatste titel (#43).
 - **Tegels blijven even hoog:** een lange naam maakt een tegel van één rij niet meer hoger (#43).
 
 ## 1.14.0 (22 december 2026)
