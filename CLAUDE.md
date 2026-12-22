@@ -255,6 +255,20 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      4. Dit dashboard via de zijbalk openen: het blijft staan.
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
+   - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Zet het besluit erachter en vink af.
+     1. [ ] Gegroepeerde kaart: "onbekend" telt als dicht/uit, "gaat dicht" telt als open (`bundleNow`).
+     2. [ ] Gemiddelde bij grafieken telt meldingen in plaats van tijd (`stats`, ook thermostaat).
+     3. [ ] Korte pieken vallen weg uit de getekende lijn (`downsample`).
+     4. [ ] Geschiedenis van een streamingkastje toont de titel of app van nu bij oude standen (`stateLabel`).
+     5. [ ] Speaker op pauze of inactief: de tegel toont alleen titel en artiest, niet de stand (`MediaTile`).
+     6. [ ] Lamp aan zonder gemelde helderheid: schuif op 100% (`brightnessPct`).
+     7. [ ] "Geen effect" of "Geen app" terwijl de gemelde naam niet in de keuzelijst staat.
+     8. [ ] Gekozen weer-entiteit bestaat niet meer: er komt ongemerkt een andere (`weather`).
+     9. [ ] Aan-knop mediaspeler: stand-by en onbekend tellen als aan.
+     10. [ ] F1: een sessie wordt grijs na een geschatte duur, ook als F1 Sensor "Bezig" meldt.
+     11. [ ] Bewust anders, wel bevestigen: tv-vertraging toont knipperend de gevraagde waarde; "Uitgevoerd" = opdracht aangenomen, niet klaar.
+     12. [ ] Klein: schakelaar "onbekend" staat in het detailblad op uit; thermostaat toont "Stand: unknown"; open grafiek loopt niet door terwijl er "nu" staat;
+         race control meldt niet dat de baanstatus verouderd is; lamp zonder kleur wordt warm geel; persoon zonder gps staat midden in zijn zone zonder vermelding.
 4. [ ] Lampstijl ook voor schakelaars. Nog niet, wel in HA: number/lock/fan-bediening, meerdere
    voorwaarden. (Badges onder de titel van een tabblad bestaan nu wel.)
 
