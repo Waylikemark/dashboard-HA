@@ -51,10 +51,10 @@ Het dashboard komt naast je bestaande dashboards te staan.
 Bij Instellingen › Weergaven maak je extra indelingen, elk met eigen tabbladen, tegels en uiterlijk. Onder **Wie ziet wat** kies je per
 account van Home Assistant een weergave van dit dashboard, of een gewoon dashboard van Home Assistant.
 
-- De keuze gaat in zodra dat account dit dashboard opent. Laat Home Assistant daarom met dit dashboard openen; staat dat nog niet zo, dan
-  staat er een knop om het aan te zetten.
-- Zet je iemand terug van een dashboard van Home Assistant naar een weergave, dan moet dat account dit dashboard één keer zelf openen,
-  bijvoorbeeld via de zijbalk.
+- Home Assistant moet daarvoor met dit dashboard openen; staat dat nog niet zo, dan staat er een knop om het aan te zetten. Dit dashboard
+  stuurt het account dan door naar wat je gekozen hebt.
+- Een scherm dat al open staat wisselt meestal meteen, anders de volgende keer dat Home Assistant opent.
+- Heeft een account in Profiel zelf een dashboard gekozen, dan gaat dat voor. Zet het daar op *Automatisch* om de keuze van hier te volgen.
 
 ## Bijwerken
 

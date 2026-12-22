@@ -63,8 +63,7 @@ export default function App() {
   useSettingsSync(hass);
   const { known, values } = useSettings();
   const inSettings = segments[0] === "settings";
-  // An administrator who is still in the settings stays there; the choice counts from the next time.
-  useStartPage(hass, panel?.url_path ?? "calm", (path) => !inSettings && navigateTo(`/${path}`, { replace: true }));
+  const leaving = useStartPage(hass, panel?.url_path ?? "calm", (path) => navigateTo(`/${path}`, { replace: true }));
 
   // Light or dark, also for the edges of Home Assistant around it (see hass/edges.js).
   const mode = useColorMode(values.appearance.mode);
@@ -79,8 +78,8 @@ export default function App() {
       <style>{css}</style>
       <div className="app" lang="nl">
         <div className="wallpaper" aria-hidden />
-        {/* Show nothing until the settings have arrived, otherwise the layout jumps. */}
-        {known && (
+        {/* Show nothing until the settings have arrived, otherwise the layout jumps. Also nothing on the way to another dashboard. */}
+        {known && !leaving && (
           <DetailProvider>
             {/* All tabs together are one page; settings screens slide over it. */}
             <PageStack

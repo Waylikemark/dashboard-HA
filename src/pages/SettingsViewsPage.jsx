@@ -46,8 +46,8 @@ function Assignments() {
         note={
           users === null
             ? "De accounts van Home Assistant ophalen lukt niet. Dat mogen alleen beheerders."
-            : "Kies per account een weergave van dit dashboard of een dashboard van Home Assistant. Het gaat in zodra dat account dit dashboard opent. " +
-              "Zet je iemand terug van Home Assistant naar een weergave, open dit dashboard daar dan één keer via de zijbalk. Wie later in Profiel zelf iets kiest, houdt dat."
+            : "Kies per account een weergave van dit dashboard of een dashboard van Home Assistant. Een scherm dat al open staat wisselt meestal meteen, anders de volgende keer dat Home Assistant opent. " +
+              "Heeft een account in Profiel zelf een dashboard gekozen, dan gaat dat voor: zet het daar op Automatisch."
         }
       >
         {users?.length > 0 && (

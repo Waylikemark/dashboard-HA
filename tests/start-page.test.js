@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carryOutStart, nativeDashboards, openEveryoneWithUs } from "../src/settings/defaultPanel.js";
+import { forgetOldStart, launchedAt, nativeDashboards, nextPlace, openEveryoneWithUs } from "../src/settings/defaultPanel.js";
 import { sanitizeAll, saveAll, allSettings } from "../src/settings/store.js";
 import { assignNative, assignView } from "../src/settings/views.js";
 import { exportSettings, importSettings } from "../src/settings/backup.js";
@@ -34,30 +34,46 @@ describe("dashboards of Home Assistant", () => {
   });
 });
 
-describe("carrying out the choice of the administrator", () => {
-  it("makes the dashboard the start page once, and keeps the other settings of Home Assistant", async () => {
-    const hass = home({ core: { showAdvanced: true } });
-    expect(await carryOutStart(hass, "calm", "old")).toBe("old");
-    expect(hass.data.user.core).toEqual({ showAdvanced: true, default_panel: "old" });
-    expect(await carryOutStart(hass, "calm", "old")).toBeNull(); // opened from the sidebar: just stay
+describe("going to the chosen dashboard", () => {
+  const next = (o) => nextPlace({ ourPath: "calm", panels, launched: false, ...o });
+  it("knows whether Home Assistant was opened with the start page", () => {
+    for (const u of ["https://ha.example/", "https://ha.example/?external_auth=1", "https://ha.example/calm", "https://ha.example/calm/tab/x"]) expect(launchedAt(u, "calm")).toBe(true);
+    for (const u of ["https://ha.example/energy", "https://ha.example/config/x", "https://ha.example/calm/settings/views"]) expect(launchedAt(u, "calm")).toBe(false);
   });
-  it("leaves accounts without a choice alone", async () => {
-    const hass = home({ core: { default_panel: "home" } });
-    expect(await carryOutStart(hass, "calm", null)).toBeNull();
-    expect(hass.data.user).toEqual({ core: { default_panel: "home" } });
+  it("goes there on opening, but stays when someone comes here through the sidebar", () => {
+    expect(next({ wish: "old", launched: true, at: "/calm" })).toBe("old");
+    expect(next({ wish: "old", at: "/calm" })).toBeNull();
+    expect(next({ wish: null, launched: true, at: "/calm" })).toBeNull();
   });
-  it("goes back to this dashboard, but not over something the account picked itself", async () => {
-    const back = home({ core: { default_panel: "old" }, calm_dashboard: { start: "old" } });
-    expect(await carryOutStart(back, "calm", null)).toBeNull();
-    expect(back.data.user.core.default_panel).toBe("calm");
+  it("switches a screen that is on: to Home Assistant, to another one, and back to this dashboard", () => {
+    expect(next({ wish: "old", previous: null, at: "/calm/tab/kitchen" })).toBe("old");
+    expect(next({ wish: "home", previous: "old", at: "/old/0" })).toBe("home");
+    expect(next({ wish: null, previous: "home", at: "/home" })).toBe("calm");
+  });
+  it("leaves alone who is somewhere else or in the settings, and does nothing without a change", () => {
+    expect(next({ wish: null, previous: "home", at: "/history" })).toBeNull();
+    expect(next({ wish: null, previous: "home", at: "/calm" })).toBeNull();
+    expect(next({ wish: "old", previous: null, at: "/calm/settings/views" })).toBeNull();
+    expect(next({ wish: "old", previous: "old", at: "/calm" })).toBeNull();
+  });
+  it("stays when the dashboard is gone or not allowed", () => {
+    expect(next({ wish: "gone", launched: true, at: "/calm" })).toBeNull();
+  });
+});
+
+describe("the start page that version 1.7.0 stored for the account", () => {
+  it("is taken back, keeping other settings", async () => {
+    const hass = home({ core: { showAdvanced: true, default_panel: "old" }, calm_dashboard: { start: "old" } });
+    await forgetOldStart(hass);
+    expect(hass.data.user).toEqual({ core: { showAdvanced: true }, calm_dashboard: {} });
+  });
+  it("leaves something the account picked itself", async () => {
     const own = home({ core: { default_panel: "home" }, calm_dashboard: { start: "old" } });
-    await carryOutStart(own, "calm", null);
+    await forgetOldStart(own);
     expect(own.data.user.core.default_panel).toBe("home");
-  });
-  it("stays here when the dashboard is gone or not allowed", async () => {
-    const hass = home();
-    expect(await carryOutStart(hass, "calm", "gone")).toBeNull();
-    expect(hass.data.user).toEqual({});
+    const never = home({ core: { default_panel: "home" } });
+    await forgetOldStart(never);
+    expect(never.data.user).toEqual({ core: { default_panel: "home" } });
   });
   it("sets the start page for everyone without losing other system data", async () => {
     const hass = home({}, { core: { other: 1 } });
