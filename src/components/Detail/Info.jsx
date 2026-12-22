@@ -10,6 +10,7 @@ import { timeTicks, unitSuffix, valueTicks } from "./axis.js";
 import { isStreamer, streamerPast } from "../../hass/appletv.js";
 import { useSettings } from "../../settings/store.js";
 import Scrub from "./Scrub.jsx";
+import { useRemote } from "./useRemote.js";
 
 const RANGES = [{ value: 6, label: "6 u" }, { value: 24, label: "24 u" }, { value: 168, label: "7 d" }];
 const HOUR = 3600_000;
@@ -30,22 +31,6 @@ const dayTime = (ms, now) => {
   const time = d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
   return d.toDateString() === now.toDateString() ? time : `${d.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })} ${time}`;
 };
-
-// Loads something from Home Assistant. Only returns an answer for the current request.
-function useRemote(load, deps) {
-  const key = JSON.stringify(deps);
-  const [state, setState] = useState({ key: null, data: null, failed: false, loading: true });
-  useEffect(() => {
-    let current = true;
-    setState({ key, data: null, failed: false, loading: true });
-    load().then(
-      (data) => current && setState({ key, data, failed: false, loading: false }),
-      () => current && setState({ key, data: null, failed: true, loading: false }),
-    );
-    return () => { current = false; };
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return state.key === key ? state : { key, data: null, failed: false, loading: true };
-}
 
 function Section({ title, aside, children }) {
   return (
@@ -260,14 +245,15 @@ function ClimateGraph({ points, start, end, now }) {
   );
 }
 
-// What was reported since `key` (the moment of loading).
-function useAdded(e, climate, key) {
+// What was reported while the sheet is open.
+function useAdded(e, climate) {
+  const key = e.entity_id;
   const [state, setState] = useState({ key, points: [] });
   const points = state.key === key ? state.points : [];
   useEffect(() => {
     const p = pointOf(e, climate);
     if (p) setState((s) => (s.key !== key ? { key, points: [p] } : p.t > (s.points.at(-1)?.t ?? 0) ? { key, points: [...s.points, p] } : s));
-  }, [e.entity_id, e.state, e.last_updated, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, e.state, e.last_updated]); // eslint-disable-line react-hooks/exhaustive-deps
   return points;
 }
 
@@ -278,28 +264,36 @@ function History({ e, kind, now, mode }) {
   const woke = useWoke();
   const loaded = useMemo(() => Date.now(), [hours, e.entity_id, woke]); // eslint-disable-line react-hooks/exhaustive-deps
   const load = kind === "climate" ? fetchClimate : fetchHistory;
-  const { data: past, failed, loading } = useRemote(() => load(hass, e.entity_id, loaded - hours * HOUR, loaded), [loaded, hours, e.entity_id]);
-  const added = useAdded(e, kind === "climate", loaded);
+  const { data: past, failed, loading, of } = useRemote(
+    () => load(hass, e.entity_id, loaded - hours * HOUR, loaded), [loaded, hours, e.entity_id], e.entity_id, { hours, loaded },
+  );
+  const added = useAdded(e, kind === "climate");
   const latest = past?.at(-1)?.t ?? 0;
-  const end = Math.max(now.getTime(), loaded, added.at(-1)?.t ?? 0), start = end - hours * HOUR;
+  // After choosing another period the previous graph stays until the new one is there, with its own period on the axis.
+  const shown = of ?? { hours, loaded };
+  const end = Math.max(now.getTime(), shown.loaded, added.at(-1)?.t ?? 0), start = end - shown.hours * HOUR;
   const data = past && since([...past, ...added.filter((p) => p.t > latest)], start);
   const series = data && kind === "graph" ? numbers(data) : null;
   return (
     <Section title="Geschiedenis">
       <div className="detail-range"><Segmented label="Periode" value={hours} onChange={setHours} options={RANGES} tabIndex={mode === "full" ? undefined : -1} /></div>
       {failed ? <p className="detail-empty">Geschiedenis is nu niet beschikbaar.</p>
-        : !data ? <div className="detail-skeleton" aria-busy={loading} />
-        : !data.length ? <p className="detail-empty">Geen geschiedenis in deze periode.</p>
-        : kind === "climate" ? <ClimateGraph points={data} start={start} end={end} now={now} />
-        : kind === "graph" ? <Graph hass={hass} e={e} allSeries={series} historyPoints={data} start={start} end={end} now={now} />
-        : <Timeline hass={hass} e={e} segments={timeline(data, start, end)} start={start} end={end} now={now} />}
+        : !data ? <div className={`detail-skeleton ${kind === "timeline" ? "" : "is-graph"}`} aria-busy="true" />
+        : (
+          <div className={`detail-history ${loading ? "is-refreshing" : ""}`} aria-busy={loading}>
+            {!data.length ? <p className="detail-empty">Geen geschiedenis in deze periode.</p>
+              : kind === "climate" ? <ClimateGraph points={data} start={start} end={end} now={now} />
+              : kind === "graph" ? <Graph hass={hass} e={e} allSeries={series} historyPoints={data} start={start} end={end} now={now} />
+              : <Timeline hass={hass} e={e} segments={timeline(data, start, end)} start={start} end={end} now={now} />}
+          </div>
+        )}
     </Section>
   );
 }
 
 function Activity({ e, now }) {
   const { hass } = useHass();
-  const { data, failed } = useRemote(() => fetchActivity(hass, e.entity_id, Date.now() - 24 * HOUR, Date.now()), [e.entity_id, e.last_changed]);
+  const { data, failed } = useRemote(() => fetchActivity(hass, e.entity_id, Date.now() - 24 * HOUR, Date.now()), [e.entity_id, e.last_changed], e.entity_id);
   const domain = domainOf(e.entity_id);
   if (failed) return <Section title="Activiteit"><p className="detail-empty">Activiteit is nu niet beschikbaar.</p></Section>;
   if (!data) return <Section title="Activiteit"><div className="detail-skeleton" /></Section>;

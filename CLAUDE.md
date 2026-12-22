@@ -145,6 +145,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   nooit iets verzonnen. Perioden: 6 u / 24 u / 7 d.
   Gemiddelde (`average`): gewogen naar tijd zoals de statistieken van HA; tijd zonder gegevens telt niet mee. Geen gemiddelde bij een meterstand (`state_class` total of total_increasing) of een richting in graden (`hasAverage`).
   Zolang het blad openstaat loopt de geschiedenis door: nieuwe meldingen komen erbij (`useAdded`) en de periode schuift mee; na meer dan 5 minuten slapen opnieuw laden (`hass/useWoke.js`, ook voor de tegel).
+  Bij een andere periode blijft de vorige grafiek staan, met zijn eigen tijdas, tot de nieuwe binnen is (`Detail/useRemote.js`): een leeg vlak ertussen maakte het blad korter, zodat het versprong (gemeld door de eigenaar).
   Labels (`Axes` in `Info.jsx`, ronde waarden en tijden uit `Detail/axis.js`): waarden links, tijden onder, dunne hulplijnen; alleen in het detailblad, niet in tegels. Uit te zetten bij Instellingen ›
   Weergave › Grafieken (`appearance.graphLabels`, per weergave, standaard aan); uit = ook geen tijden onder de kleurenbalk. De lijn komt uit `trendRuns`: loopt door tot nu, met een gat waar niets gemeld is.
   Tekenen (tegel, detailblad en gemeten temperatuur): `linePath` houdt de lijn vlak tot de volgende melding en gaat dan met een zachte bocht (hoogstens 7 van 300 breed) naar de nieuwe waarde, nooit eroverheen. Geen schuine of vloeiende lijn tússen metingen: die verzint waarden.
