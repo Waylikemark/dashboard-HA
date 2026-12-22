@@ -1,7 +1,7 @@
 import "../panel.jsx";
 import { hsColor } from "../hass/selectors.js";
 import * as demo from "./demoHome.js";
-import { f1Entities, f1Installed, f1Log, f1Service, f1States, f1Subscribe } from "./demoF1.js";
+import { f1Entities, f1Installed, f1Log, f1Pdf, f1Service, f1States, f1Subscribe } from "./demoF1.js";
 
 // Your own home can go in local/mockHome.js (not in git, same exports as demoHome.js). ?demo skips it.
 const own = Object.values(import.meta.glob("../../local/mockHome.js", { eager: true }))[0];
@@ -266,6 +266,7 @@ const authList = () =>
 function callWS(msg) {
   if (msg.type === "map_tiles/access_token") return QUERY.has("nomap") ? Promise.reject({ code: "unknown_command" }) : Promise.resolve({ token: "demo" });
   if (msg.type === "f1_sensor/race_control_log/get") return f1Log();
+  if (msg.type === "call_service" && msg.service === "calm_dashboard_pdf") return f1Pdf();
   if (msg.type === "f1_sensor/entities") return f1Entities();
   if (msg.type === "manifest/get") return Promise.resolve({ domain: msg.integration, version: "6.3.2" });
   if (msg.type === "config/auth/list") return authList();
