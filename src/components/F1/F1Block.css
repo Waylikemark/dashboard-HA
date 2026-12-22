@@ -19,6 +19,10 @@
 .f1-team { width: 4px; height: 24px; border-radius: 2px; }
 .f1-points { font-weight: 600; font-variant-numeric: tabular-nums; }
 .f1-points small { font-size: 12px; font-weight: 400; color: var(--label-2); }
+/* Rows of the same height, so nothing below the block jumps when you switch. */
+.f1-both .segmented { margin: 2px 0 8px; }
+.f1-both .f1-list li { min-height: 46px; }
+.f1-both .f1-list li:first-child { border-top: 0; }
 .f1-more { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 40px; border: 0; border-top: 0.5px solid var(--pressed); background: none; color: var(--blue); font: inherit; font-size: 15px; cursor: pointer; }
 .f1-more svg { transition: transform 0.25s ease; }
 .f1-more.is-open svg { transform: rotate(180deg); }

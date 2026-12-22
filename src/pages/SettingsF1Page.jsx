@@ -10,6 +10,7 @@ import { useHass } from "../hass/HassContext.jsx";
 import { TOP, blockName } from "../f1/blocks.js";
 import { CHECKED_VERSION, DOMAIN, MINIMUM_VERSION, compareVersions } from "../f1/contract.js";
 import { WHEN } from "../f1/session.js";
+import { KINDS, kindOf } from "../f1/standings.js";
 import { tabsFrom, updateTile, withOption } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { MorePanel } from "./SettingsTilePage.jsx";
@@ -48,8 +49,16 @@ export default function SettingsF1Page({ block, ids }) {
       {block.f1 === "standings" && (
         <>
           <Section title="Stand van">
-            <Segmented label="Stand van" value={block.teams ? "teams" : "drivers"} options={[{ value: "drivers", label: "Coureurs" }, { value: "teams", label: "Teams" }]} onChange={(v) => set("teams", v === "teams")} />
+            <Segmented
+              label="Stand van" value={block.both ? "both" : kindOf(block)} options={[...KINDS, { value: "both", label: "Beide" }]}
+              onChange={(v) => { set("both", v === "both"); if (v !== "both") set("teams", v === "teams"); }}
+            />
           </Section>
+          {block.both && (
+            <Section title="Begint met" note="Wisselen doe je met de schakelaar in de kaart. Open je het dashboard opnieuw, dan zie je weer deze stand.">
+              <Segmented label="Begint met" value={kindOf(block)} options={KINDS} onChange={(v) => set("teams", v === "teams")} />
+            </Section>
+          )}
           <Section title="Ingeklapt" note="De rest zie je met de knop onderaan het blok.">
             <Stepper value={block.top ?? TOP} min={1} max={10} step={1} format={(v) => `Top ${v}`} onChange={(v) => set("top", v === TOP ? undefined : v)} />
           </Section>

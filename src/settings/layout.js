@@ -53,7 +53,9 @@ export function addHeading(hass, tabId, groupId, sub = false) {
 // A block with F1 data between the tiles: { id, f1: kind, ...options } (kinds: f1/blocks.js).
 export const isF1 = (x) => typeof x?.f1 === "string";
 export function addF1(hass, tabId, groupId, options) {
-  updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id: newId(), ...options }] }));
+  const id = newId();
+  updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id, ...options }] }));
+  return id;
 }
 
 // The group as it is shown: stretches of tiles, each with the titles above it. A title without a visible tile under it is left out;

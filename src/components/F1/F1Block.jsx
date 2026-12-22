@@ -7,15 +7,16 @@ import Delay from "./Delay.jsx";
 import Documents from "./Documents.jsx";
 import Investigations from "./Investigations.jsx";
 import RaceControl from "./RaceControl.jsx";
-import { Problem, Stale } from "./parts.jsx";
+import Segmented from "../controls/Segmented/Segmented.jsx";
+import { Head, Problem, Stale } from "./parts.jsx";
 import { TOP, blockName } from "../../f1/blocks.js";
 import { countdown, countryOf, sessionsOf } from "../../f1/race.js";
-import { rowsOf } from "../../f1/standings.js";
+import { KINDS, kindOf, rowsOf } from "../../f1/standings.js";
 
 // A block with data of F1 Sensor, full width between the tiles. If something is wrong, only this block says so.
 export default function F1Block({ block }) {
   if (block.f1 === "next_race") return <NextRace block={block} />;
-  if (block.f1 === "standings") return <Standings block={block} />;
+  if (block.f1 === "standings") return <Standings key={`${block.both} ${block.teams}`} block={block} />;
   if (block.f1 === "race_control") return <RaceControl block={block} />;
   if (block.f1 === "investigations") return <Investigations block={block} />;
   if (block.f1 === "delay") return <Delay block={block} />;
@@ -70,34 +71,38 @@ function NextRace({ block }) {
   );
 }
 
+// block.both: a switch in the block. It starts with the chosen view and is not stored: it only changes what you look at.
 function Standings({ block }) {
   const [open, setOpen] = useState(false);
-  const kind = block.teams ? "teams" : "drivers";
-  const f1 = useF1(block.teams ? "constructor_standings" : "driver_standings");
+  const [kind, setKind] = useState(kindOf(block));
+  const sources = { // with a switch both are there already, so switching shows no "loading"
+    drivers: useF1("driver_standings", block.both || kind === "drivers"),
+    teams: useF1("constructor_standings", block.both || kind === "teams"),
+  };
+  const f1 = sources[kind];
   const rows = rowsOf(kind, f1.data);
   const problem = problemText(f1, "Nog geen stand bekend") ?? (rows.length ? null : "Nog geen stand bekend");
-  if (problem) return <Problem block={block} text={problem} />;
+  const otherWorks = block.both && Object.values(sources).some((x) => x.data);
+  if (problem && !otherWorks) return <Problem block={block} text={problem} />;
   const top = block.top ?? TOP;
-  const { season, round } = f1.data;
+  const { season, round } = f1.data ?? {};
   return (
-    <div className="f1">
-      <div className="f1-head">
-        <span className="f1-title">
-          <strong>{blockName(block)}</strong>
-          {season && <span>{round ? `${season}, na race ${round}` : season}</span>}
-        </span>
-      </div>
-      <ol className="f1-list">
-        {(open ? rows : rows.slice(0, top)).map((r) => (
-          <li key={r.id} className="f1-row">
-            <span className="f1-position">{r.position}</span>
-            <span className="f1-team" style={{ background: r.color }} aria-hidden />
-            <span className="f1-name">{r.name}{r.team && <small>{r.team}</small>}</span>
-            <span className="f1-points">{r.points}<small> pt</small></span>
-          </li>
-        ))}
-      </ol>
-      {rows.length > top && (
+    <div className={`f1 ${block.both ? "f1-both" : ""}`}>
+      <Head title={blockName(block)} sub={season && (round ? `${season}, na race ${round}` : season)} />
+      {block.both && <Segmented label="Coureurs of teams" value={kind} options={KINDS} onChange={setKind} />}
+      {problem ? <p className="f1-note">{problem}</p> : (
+        <ol className="f1-list">
+          {(open ? rows : rows.slice(0, top)).map((r) => (
+            <li key={r.id} className="f1-row">
+              <span className="f1-position">{r.position}</span>
+              <span className="f1-team" style={{ background: r.color }} aria-hidden />
+              <span className="f1-name">{r.name}{r.team && <small>{r.team}</small>}</span>
+              <span className="f1-points">{r.points}<small> pt</small></span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {!problem && rows.length > top && (
         <button type="button" className={`f1-more ${open ? "is-open" : ""}`} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Minder" : `Alle ${rows.length}`} <CaretDown size={13} weight="bold" />
         </button>
