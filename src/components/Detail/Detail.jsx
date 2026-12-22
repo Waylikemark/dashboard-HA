@@ -17,6 +17,7 @@ import { MODE_ICONS } from "../Tile/Control.jsx";
 import { currentTabs } from "../../settings/layout.js";
 import { entityIcon } from "../../icons/index.js";
 import { useNow } from "../../hass/useNow.js";
+import DocumentSheet from "./DocumentSheet.jsx";
 import Info from "./Info.jsx";
 import PersonMap from "./PersonMap.jsx";
 import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js";
@@ -27,17 +28,19 @@ import RemotePad from "./RemotePad.jsx";
 import { remoteOf, sourcesOf } from "../../hass/appletv.js";
 import { setPower, selectSource, selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
-const DetailContext = createContext({ open: () => {} });
+const DetailContext = createContext({ open: () => {}, openDocument: () => {} });
 export const useDetail = () => useContext(DetailContext);
 
-// Sheet that slides up from the bottom with the full controls of one device.
+// Sheet that slides up from the bottom with the full controls of one device (open), or with a pdf (openDocument).
 export function DetailProvider({ children }) {
   const [tile, setTile] = useState(null);
-  const [api] = useState(() => ({ open: setTile }));
+  const [doc, setDoc] = useState(null); // see f1/documents.js
+  const [api] = useState(() => ({ open: setTile, openDocument: setDoc }));
   return (
     <DetailContext.Provider value={api}>
       {children}
       {tile && <Sheet tile={tile} close={() => setTile(null)} />}
+      {doc && <DocumentSheet doc={doc} close={() => setDoc(null)} />}
     </DetailContext.Provider>
   );
 }

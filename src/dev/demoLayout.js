@@ -145,7 +145,10 @@ export const DEMO_TABS = [
   {
     id: "f1", name: "F1", icon: "race-car",
     groups: [
-      { id: "weekend", name: "", tiles: [{ id: "next-race", f1: "next_race" }] },
+      { id: "weekend", name: "", tiles: [
+        { id: "race-control", f1: "race_control", when: "live" }, { id: "investigations", f1: "investigations", when: "live" }, { id: "delay", f1: "delay", when: "live" },
+        { id: "next-race", f1: "next_race" }, { id: "documents", f1: "documents", top: 3 },
+      ] },
       { id: "standings", name: "", tiles: [{ id: "drivers", f1: "standings" }, { id: "teams", f1: "standings", teams: true, top: 3 }] },
     ],
   },

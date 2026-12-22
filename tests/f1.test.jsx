@@ -85,7 +85,7 @@ describe("connection with F1 Sensor", () => {
     send(message({ payload: { attributes: { ...race, race_name: "Old" } } }));
     expect(store.get().data.race_name).toBe("Test GP");
     send(message({ generation: "new", status: "blocked", reason: "no_spoiler", payload: null }));
-    expect(store.get()).toEqual({ status: "blocked", reason: "no_spoiler", data: null });
+    expect(store.get()).toEqual({ status: "blocked", reason: "no_spoiler", state: null, data: null });
     close();
     expect(stopped).toHaveBeenCalled();
   });

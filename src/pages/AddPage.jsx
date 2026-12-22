@@ -4,10 +4,14 @@ import Section from "../components/Section/Section.jsx";
 import SearchField from "../components/SearchField/SearchField.jsx";
 import Segmented from "../components/controls/Segmented/Segmented.jsx";
 import F1Block from "../components/F1/F1Block.jsx";
+import { DocumentsView } from "../components/F1/Documents.jsx";
+import { InvestigationsView } from "../components/F1/Investigations.jsx";
+import { RaceControlView } from "../components/F1/RaceControl.jsx";
 import { Tiles } from "../components/Group/Group.jsx";
 import { TileText } from "../components/Tile/Tile.jsx";
 import { hasLook, looksOf, withLook } from "../components/Tile/looks.js";
 import { blockName } from "../f1/blocks.js";
+import * as sample from "../f1/examples.js";
 import { hasF1 } from "../f1/contract.js";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
@@ -20,7 +24,8 @@ import { DangerButton, SettingsScreen, settingsPath } from "./parts.jsx";
 const useGroup = (tabId, groupId) => tabsFrom(useSettings().values).find((t) => t.id === tabId)?.groups.find((g) => g.id === groupId);
 
 // What is not one device. add(hass, tabId, groupId): puts it in the group; an id in return means it still has to be filled in.
-const f1 = (options) => ({ name: blockName(options), section: "Formule 1", words: "f1 formule race", example: <F1Block block={{ id: "example", ...options }} />, add: (...to) => void addF1(...to, options) });
+// Live blocks have invented examples (there is no session most of the time) and start with "during a session".
+const f1 = (options, example) => ({ name: blockName(options), section: "Formule 1", words: "f1 formule race", example: example ?? <F1Block block={{ id: "example", ...options }} />, add: (...to) => void addF1(...to, options) });
 const LAYOUT = [
   { name: "Titel", section: "Indeling", words: "kop tekst", example: <h2>Titel</h2>, add: (...to) => addHeading(...to) },
   { name: "Ondertitel", section: "Indeling", words: "kop tekst", example: <h3>Ondertitel</h3>, add: (...to) => addHeading(...to, true) },
@@ -30,7 +35,13 @@ const LAYOUT = [
     add: (...to) => addBundle(...to),
   },
 ];
-const F1 = [f1({ f1: "next_race" }), f1({ f1: "standings" }), f1({ f1: "standings", teams: true })];
+const F1 = [
+  f1({ f1: "race_control", when: "live" }, <RaceControlView block={{ f1: "race_control" }} items={sample.messages} track="YELLOW" session={{ phase: "live", name: "Race" }} />),
+  f1({ f1: "investigations", when: "live" }, <InvestigationsView block={{ f1: "investigations" }} data={sample.investigations} drivers={sample.drivers} />),
+  f1({ f1: "documents" }, <DocumentsView block={{ f1: "documents" }} data={sample.documents} />),
+  f1({ f1: "delay", when: "live" }),
+  f1({ f1: "next_race" }), f1({ f1: "standings" }), f1({ f1: "standings", teams: true }),
+];
 
 function Blocks({ blocks, onPick }) {
   const sections = [...new Set(blocks.map((b) => b.section))];

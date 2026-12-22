@@ -41,7 +41,7 @@ export default function SettingsGroupPage({ tabId, groupId }) {
                 ) : isF1(x) ? (
                   <>
                     <RowIcon icon={blockIcon(x)} tone="red" />
-                    <span className="list-row-label">{blockName(x)}<small className="settings-sub">{x.showIf ? "F1, alleen onder voorwaarde" : "F1"}</small></span>
+                    <span className="list-row-label">{blockName(x)}<small className="settings-sub">{["F1", { live: "tijdens een sessie", idle: "buiten een sessie" }[x.when], x.showIf && "onder voorwaarde"].filter(Boolean).join(" · ")}</small></span>
                     <CaretRight size={14} weight="bold" className="list-row-chevron" />
                   </>
                 ) : (

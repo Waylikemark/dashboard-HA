@@ -7,7 +7,7 @@ Een rustig dashboard in iOS-stijl als eigen pagina in Home Assistant (`panel_cus
 - Meerdere weergaven, bijvoorbeeld een voor je telefoon en een voor een muurtablet. Je kiest per account wie wat ziet.
 - Groepen met titels en ondertitels. Op een breed scherm staan groepen naast elkaar; voeg je ze samen, dan staan ze in één kolom.
 - Een grafiek in de tegel van een meting, zoals de buitentemperatuur.
-- Formule 1: de volgende race met alle sessies en de WK-stand, als je de integratie [F1 Sensor](https://github.com/Nicxe/f1_sensor) (6.1 of nieuwer) hebt.
+- Formule 1: de volgende race met alle sessies, de WK-stand, de documenten van de FIA, en tijdens een sessie race control, onderzoeken en straffen en de vertraging voor de tv, als je de integratie [F1 Sensor](https://github.com/Nicxe/f1_sensor) (6.1 of nieuwer) hebt.
 - Lang indrukken opent een blad met bediening, geschiedenis en activiteit; bij personen ook een kaart met de locatie.
 - Het toont alleen standen die Home Assistant echt heeft gemeld.
 - Instellingen staan in Home Assistant en gelden op al je apparaten.
