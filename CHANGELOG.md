@@ -8,6 +8,9 @@ Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit
 ### Nieuw
 - **Volume zachter en harder** in het detailblad van een mediaspeler die niet meldt hoe hard hij staat, zoals een Apple TV aan een tv. Meldt hij dat wel, dan blijft het de schuif (#44).
 
+### Opgelost
+- **Weer:** bestaat de weerdienst die je koos niet meer, dan staat er "Weer niet gevonden". Eerst kwam er ongemerkt een andere dienst voor in de plaats (#44).
+
 ## 1.14.1 (22 december 2026)
 
 ### Opgelost

@@ -62,7 +62,7 @@ export default function SettingsHeaderPage({ tabId }) {
                       <RowIcon icon={CloudSun} tone="blue" />
                       <span className="list-row-label">Weer</span>
                       <Select
-                        label="Weer" value={x.entity ?? null}
+                        label="Weer" value={x.entity ?? null} placeholder="Niet gevonden"
                         onChange={(v) => setSub(subtitle.map((y) => (y.id === x.id ? { ...y, entity: v ?? undefined } : y)))}
                         options={[{ value: null, label: "Automatisch" }, ...entitiesIn(hass, "weather").map((e) => ({ value: e.entity_id, label: entityName(e) }))]}
                       />

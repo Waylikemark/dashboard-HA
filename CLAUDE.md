@@ -48,7 +48,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   `tab.subtitle` en `tab.badges`, logica in `settings/header.js`, weergave in `components/TabHeader/`. Niet gekozen (`undefined`) is iets
   anders dan leeg (`[]`): het eerste tabblad toont dan datum, weer en personen (met de oude instellingen `weather` en `hiddenPeople` uit
   `store.js` als begin), andere tabbladen niets. Alleen feiten: weer dat `unavailable` of `unknown` is, toont "Weer niet bereikbaar"
-  (nooit weglaten of een oude temperatuur); alleen als HA geen enkele weer-entiteit heeft, staat er niets. Waarde niet bereikbaar =
+  (nooit weglaten of een oude temperatuur); een gekozen weer-entiteit die niet meer bestaat = "Weer niet gevonden" (nooit een andere in de plaats); alleen bij Automatisch zonder enkele weer-entiteit staat er niets. Waarde niet bereikbaar =
   "Niet bereikbaar", onbekende entiteit = "Niet gevonden".
   Elke entiteit in de ondertitel of badges heeft dezelfde opties als een tegel: naam, wat er staat (`content`: stand, laatst veranderd,
   attributen... via `contentOptions` en `contentText`; `itemText` in `header.js`), icoon en verwijderen
@@ -261,7 +261,6 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
    - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     8. [ ] Gekozen weer-entiteit bestaat niet meer: er komt ongemerkt een andere (`weather`).
      9. [ ] Aan-knop mediaspeler: stand-by en onbekend tellen als aan.
      10. [ ] F1: een sessie wordt grijs na een geschatte duur, ook als F1 Sensor "Bezig" meldt.
      11. [ ] Bewust anders, wel bevestigen: tv-vertraging toont knipperend de gevraagde waarde; "Uitgevoerd" = opdracht aangenomen, niet klaar.

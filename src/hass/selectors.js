@@ -176,5 +176,6 @@ export const WEATHER_TEXT = {
   rainy: "Regen", snowy: "Sneeuw", "snowy-rainy": "Natte sneeuw", sunny: "Zonnig", windy: "Winderig",
   "windy-variant": "Winderig",
 };
-export const weather = (hass, selected) => hass.states[selected] ?? entitiesIn(hass, "weather")[0];
+// Chosen: only that one, never another in its place. Not chosen ("Automatisch"): the first one there is.
+export const weather = (hass, selected) => (selected ? hass.states[selected] : entitiesIn(hass, "weather")[0]);
 export const firstName = (hass) => hass.user?.name?.split(" ")[0] || "";
