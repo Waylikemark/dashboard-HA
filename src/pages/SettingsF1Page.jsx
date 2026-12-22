@@ -68,6 +68,11 @@ export default function SettingsF1Page({ block, ids }) {
           </Section>
         </>
       )}
+      {block.f1 === "documents" && (
+        <Section title="Ingeklapt" note="Meer zie je met de knop onderaan het blok. Documenten lopen niet mee met de tv-vertraging: een straf kan hier dus eerder staan dan op tv.">
+          <Stepper value={block.top ?? TOP} min={1} max={15} step={1} format={(v) => `${v} ${v === 1 ? "document" : "documenten"}`} onChange={(v) => set("top", v === TOP ? undefined : v)} />
+        </Section>
+      )}
       <Section title="Wanneer tonen" note="Tijdens een sessie: van ongeveer een uur voor de start tot een kwartier na afloop. Zo wisselt je tabblad vanzelf. De volgorde bepaal je zelf in de groep.">
         <Segmented label="Wanneer tonen" value={block.when ?? "always"} options={WHEN} onChange={(v) => set("when", v === "always" ? undefined : v)} />
       </Section>

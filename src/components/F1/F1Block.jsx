@@ -4,6 +4,7 @@ import { dateText, timeText, useNow } from "../../hass/useNow.js";
 import { problemText, useF1 } from "../../f1/connection.js";
 import { PHASES, SESSION_NAMES, useSession } from "../../f1/session.js";
 import Delay from "./Delay.jsx";
+import Documents from "./Documents.jsx";
 import Investigations from "./Investigations.jsx";
 import RaceControl from "./RaceControl.jsx";
 import { Problem, Stale } from "./parts.jsx";
@@ -18,6 +19,7 @@ export default function F1Block({ block }) {
   if (block.f1 === "race_control") return <RaceControl block={block} />;
   if (block.f1 === "investigations") return <Investigations block={block} />;
   if (block.f1 === "delay") return <Delay block={block} />;
+  if (block.f1 === "documents") return <Documents block={block} />;
   return null; // from a newer version of the dashboard
 }
 

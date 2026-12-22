@@ -11,3 +11,10 @@ export const investigations = {
   penalties: [{ utc: at(25), lap: 10, driver: "DEF", penalty: "5 SECOND TIME PENALTY", reason: "SPEEDING IN THE PIT LANE" }],
   noted: [],
 };
+export const documents = {
+  documents: [
+    { name: "Doc 12 - Decision - Car 12 - Causing a collision", url: "https://www.fia.com/a.pdf", published: at(40) },
+    { name: "Doc 11 - Infringement - Car 7 - Pit lane speeding", url: "https://www.fia.com/b.pdf", published: at(30) },
+    { name: "Doc 10 - Summons - Car 12", url: "https://www.fia.com/c.pdf", published: at(29) },
+  ],
+};

@@ -38,6 +38,8 @@ export const DATASETS = {
   // noted, under_investigation, no_further_action: [{ utc, lap, drivers: [tla], location, reason, after_race? }]
   // penalties: [{ utc, lap, driver: tla, penalty, reason }]
   investigations: { required: ["noted", "under_investigation", "penalties"], optional: ["no_further_action"] },
+  // documents: [{ name, url, published }] (oldest or newest first, that differs)   race: { race_name }
+  fia_documents: { required: ["documents"], optional: ["race"] },
   // drivers: [{ tla, last_name, team_color }]
   driver_list: { required: ["drivers"], optional: [] },
 };

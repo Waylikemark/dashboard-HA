@@ -4,9 +4,7 @@ import { problemText, useF1 } from "../../f1/connection.js";
 import { TOP, blockName } from "../../f1/blocks.js";
 import { TRACK, messageColor, shownMessages } from "../../f1/raceControl.js";
 import { PHASES, SESSION_NAMES, useSession } from "../../f1/session.js";
-import { Head, Problem } from "./parts.jsx";
-
-const MORE = 20; // every tap on "Meer" shows this many extra
+import { Head, MoreButtons, Problem } from "./parts.jsx";
 
 // Messages of race control, newest first, with the state of the track.
 export default function RaceControl({ block }) {
@@ -42,12 +40,7 @@ export function RaceControlView({ block, items, track, session }) {
         })}
       </ul>
       {!shown.length && <p className="f1-note">Alleen blauwe vlaggen of track limits tot nu toe.</p>}
-      {shown.length > top && (
-        <div className="f1-buttons">
-          {count > top && <button type="button" className="f1-more" onClick={() => setCount(top)}>Minder</button>}
-          {shown.length > count && <button type="button" className="f1-more" onClick={() => setCount(Math.max(count, top) + MORE)}>Meer</button>}
-        </div>
-      )}
+      <MoreButtons total={shown.length} {...{ top, count, setCount }} />
     </div>
   );
 }

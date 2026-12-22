@@ -4,6 +4,7 @@ import Section from "../components/Section/Section.jsx";
 import SearchField from "../components/SearchField/SearchField.jsx";
 import Segmented from "../components/controls/Segmented/Segmented.jsx";
 import F1Block from "../components/F1/F1Block.jsx";
+import { DocumentsView } from "../components/F1/Documents.jsx";
 import { InvestigationsView } from "../components/F1/Investigations.jsx";
 import { RaceControlView } from "../components/F1/RaceControl.jsx";
 import { Tiles } from "../components/Group/Group.jsx";
@@ -37,6 +38,7 @@ const LAYOUT = [
 const F1 = [
   f1({ f1: "race_control", when: "live" }, <RaceControlView block={{ f1: "race_control" }} items={sample.messages} track="YELLOW" session={{ phase: "live", name: "Race" }} />),
   f1({ f1: "investigations", when: "live" }, <InvestigationsView block={{ f1: "investigations" }} data={sample.investigations} drivers={sample.drivers} />),
+  f1({ f1: "documents" }, <DocumentsView block={{ f1: "documents" }} data={sample.documents} />),
   f1({ f1: "delay", when: "live" }),
   f1({ f1: "next_race" }), f1({ f1: "standings" }), f1({ f1: "standings", teams: true }),
 ];

@@ -1,14 +1,16 @@
-import { CalendarDots, Gavel, Megaphone, Television, Trophy } from "@phosphor-icons/react";
+import { CalendarDots, FileText, Gavel, Megaphone, Television, Trophy } from "@phosphor-icons/react";
 
 // The kinds of F1 blocks. In a group they stand between the tiles as { id, f1: <kind>, when?, ...options }. when: see session.js.
 //   next_race:      noPractice (true = without practice sessions)
 //   standings:      teams (true = the teams instead of the drivers), top (how many rows before "show all", 5 if not set)
 //   race_control:   blueFlags, trackLimits (true = show these too), top
 //   investigations: -
+//   documents:      top
 //   delay:          -
 export const BLOCKS = {
   race_control: { label: "Race control", icon: Megaphone },
   investigations: { label: "Onderzoeken en straffen", icon: Gavel },
+  documents: { label: "FIA-documenten", icon: FileText },
   delay: { label: "Tv-vertraging", icon: Television },
   next_race: { label: "Volgende race", icon: CalendarDots },
   standings: { label: "WK-stand", icon: Trophy },

@@ -19,3 +19,12 @@ export const Head = ({ title, sub, children }) => (
     {children}
   </div>
 );
+
+// "Meer" shows twenty extra every time, "Minder" goes back to the first few.
+const MORE = 20;
+export const MoreButtons = ({ total, top, count, setCount }) => total > top && (
+  <div className="f1-buttons">
+    {count > top && <button type="button" className="f1-more" onClick={() => setCount(top)}>Minder</button>}
+    {total > count && <button type="button" className="f1-more" onClick={() => setCount(Math.max(count, top) + MORE)}>Meer</button>}
+  </div>
+);

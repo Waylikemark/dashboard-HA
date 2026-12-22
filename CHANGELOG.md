@@ -10,7 +10,8 @@ Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit
   - **Race control:** alle berichten van de wedstrijdleiding met vlagkleuren en de toestand van de baan. Blauwe vlaggen en track limits staan standaard uit.
   - **Onderzoeken en straffen:** wat loopt er, tegen wie en waarom.
   - **Tv-vertraging:** instellen met −5, −1, +1 en +5 seconden, of meten door te tikken zodra je het moment op tv ziet.
-- **Je F1-tabblad wisselt vanzelf:** per F1-blok kies je "Altijd", "Tijdens sessie" of "Buiten sessie". De drie nieuwe blokken staan op "Tijdens sessie": van ongeveer een uur voor de start tot een kwartier na afloop (#40).
+- **FIA-documenten** als F1-blok: beslissingen, oproepen en overtredingen van dit raceweekend. Tik op een document en de pdf opent in een blad binnen het dashboard (#40).
+- **Je F1-tabblad wisselt vanzelf:** per F1-blok kies je "Altijd", "Tijdens sessie" of "Buiten sessie". Race control, onderzoeken en tv-vertraging staan op "Tijdens sessie": van ongeveer een uur voor de start tot een kwartier na afloop (#40).
 - "Volgende race" toont "Bezig" zodra F1 Sensor meldt dat de sessie loopt (#40).
 
 ## 1.12.0 (22 december 2026)

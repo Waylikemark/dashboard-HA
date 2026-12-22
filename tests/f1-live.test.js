@@ -4,6 +4,7 @@ import { DATASETS, EVENTS } from "../src/f1/contract.js";
 import { sessionFrom, showsNow } from "../src/f1/session.js";
 import { messageColor, shownMessages } from "../src/f1/raceControl.js";
 import { penaltyText, rowsOfInvestigations } from "../src/f1/investigations.js";
+import { documentsOf, parseDocument, safeUrl } from "../src/f1/documents.js";
 import { canMeasure, delayEntities, outcomeText, setDelay, startMeasuring } from "../src/f1/delay.js";
 
 const outside = { status: "unavailable", reason: "source_inactive", state: null, data: null };
@@ -124,5 +125,23 @@ describe("delay for the tv", () => {
     expect(outcomeText({ idle_reason: "completed", last_result: { seconds: 41 } })).toBe("Gelukt: 41 seconden.");
     expect(outcomeText({ idle_reason: "timeout" })).toMatch(/niets gewijzigd/);
     expect(outcomeText({ idle_reason: "cancelled" })).toBeNull();
+  });
+});
+
+describe("FIA documents", () => {
+  const url = "https://www.fia.com/system/files/x.pdf";
+  it("splits the name into number, kind and title", () => {
+    expect(parseDocument({ name: "Doc 64 - Decision - Car 31 - Causing a collision", url })).toMatchObject({ number: 64, kind: "Beslissing", title: "Car 31 - Causing a collision" });
+    expect(parseDocument({ name: "Document 3 - Infringement", url })).toMatchObject({ number: 3, kind: "Overtreding", title: "Infringement" });
+    expect(parseDocument({ name: "Championship Points", url, published: "rubbish" })).toMatchObject({ number: null, kind: null, title: "Championship Points", date: null });
+  });
+  it("only opens pdfs of the FIA", () => {
+    expect(safeUrl(`${url}?v=1`)).toBe(`${url}?v=1`);
+    expect(["http://www.fia.com/x.pdf", "https://fia.com.evil.example/x.pdf", "https://www.fia.com/page", "javascript:alert(1)//x.pdf", null].map(safeUrl)).toEqual([null, null, null, null, null]);
+  });
+  it("newest first, whatever order they come in, and skips damaged ones", () => {
+    const d = (n, published) => ({ name: `Doc ${n} - X`, url: `https://www.fia.com/${n}.pdf`, published });
+    expect(documentsOf({ documents: [d(1, "2026-09-13T10:00:00Z"), null, d(3, "2026-09-13T12:00:00Z"), d(2, "2026-09-13T12:00:00Z"), {}] }).map((x) => x.number)).toEqual([3, 2, 1]);
+    expect(documentsOf(null)).toEqual([]);
   });
 });

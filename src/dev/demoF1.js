@@ -27,7 +27,12 @@ const teams = [["mclaren", "Team Oranje"], ["ferrari", "Team Rood"], ["red_bull"
 const names = ["Anna Achterberg", "Bram Bochten", "Carla Chicane", "Daan Drempel", "Eva Eindspurt", "Finn Finish", "Guus Grindbak", "Hanna Haarspeld", "Ivo Inhaler", "Jet Jump", "Koen Kerb", "Lotte Lijn"];
 const teamOf = (i) => ({ constructorId: teams[i % 6][0], name: teams[i % 6][1] });
 const season = { season: "2026", round: "14" };
+// A real, public document of the FIA (there is no invented one on their site), several times with an invented name.
+const PDF = "https://www.fia.com/system/files/decision-document/2026_austrian_grand_prix_-_infringement_-_race_deleted_lap_times.pdf";
+const documents = ["Decision - Car 2 - Causing a collision", "Summons - Car 2 - Turn 1 incident", "Infringement - Car 6 - Pit lane speeding", "Infringement - Race Deleted Lap Times", "Championship Points", "Provisional Classification", "Race Director's Event Notes"]
+  .map((name, i) => ({ name: `Doc ${40 - i} - ${name}`, url: `${PDF}?${i}`, published: new Date(Date.now() - (i * 47 + 12) * 60000).toISOString() })).reverse();
 const DATA = {
+  fia_documents: { name: null, url: null, published: null, documents, race: { race_name: "Grand Prix van Demodijk" } },
   next_race,
   driver_standings: { ...season, driver_standings: names.map((n, i) => ({ position: String(i + 1), points: String(268 - i * 21), wins: "0", Driver: { driverId: `demo_${i}`, givenName: n.split(" ")[0], familyName: n.split(" ")[1] }, Constructors: [teamOf(i)] })) },
   constructor_standings: { ...season, constructor_standings: teams.map((_, i) => ({ position: String(i + 1), points: String(410 - i * 57), wins: "0", Constructor: teamOf(i) })) },

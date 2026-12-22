@@ -33,6 +33,13 @@
 .f1-drivers { flex: none; display: flex; flex-direction: column; gap: 4px; width: 50px; }
 .f1-drivers span { padding: 1px 0 1px 7px; border-left: 4px solid var(--team); font-size: 14px; font-weight: 600; line-height: 1.25; }
 .f1-buttons { display: flex; }
+.f1-list li:has(> .f1-document) { padding: 0; }
+.f1-document { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 7px 2px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; }
+.f1-document:active { opacity: 0.6; }
+.f1-document:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; border-radius: 10px; }
+.f1-document .f1-team { flex: none; align-self: stretch; height: auto; }
+.f1-document .f1-name { overflow-wrap: anywhere; }
+.f1-document svg { flex: none; }
 .f1-delay { display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; gap: 8px; align-items: center; padding: 4px 0 12px; }
 .f1-delay button { min-width: 0; height: 44px; border: 0; border-radius: 15px; background: var(--pressed); color: var(--label); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease; }
 .f1-delay button:active { transform: scale(0.94); }
