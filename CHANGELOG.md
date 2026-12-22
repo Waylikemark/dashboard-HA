@@ -3,6 +3,12 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.15.3 (22 december 2026)
+
+### Opgelost
+- **Eén kapotte tegel maakt niet meer het hele dashboard leeg.** Alleen die tegel toont "Kan niet getoond worden"; de rest blijft werken. Hij probeert het vanzelf opnieuw. Hetzelfde geldt voor een groep, een F1-blok, een badge, het detailblad en een hele pagina (#47).
+- **Je indeling kan niet meer overschreven worden als het laden mislukt.** Aanpassen kan pas zodra je indeling van Home Assistant binnen is. Tot die tijd zie je waarom het niet kan, en blijft het dashboard het proberen (#47).
+
 ## 1.15.2 (22 december 2026)
 
 ### Opgelost

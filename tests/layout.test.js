@@ -9,6 +9,9 @@ import { actionsOf } from "../src/components/Tile/tapActions.js";
 import * as I from "../src/settings/layout.js";
 import { initialStates } from "../src/dev/demoHome.js";
 import { iconById } from "../src/icons/index.js";
+import { loadSettings } from "./loaded.js";
+
+loadSettings();
 
 let stored;
 const hass = { states: initialStates, callWS: async (m) => void (stored = m.value) };

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sanitize, save, settings } from "../src/settings/store.js";
 import { addHeading, mergeWithPrevious, sectionsOf, splitAtHeading, tileEntities } from "../src/settings/layout.js";
+import { loadSettings } from "./loaded.js";
+
+loadSettings();
 
 const t = (id) => ({ id, entity: `light.${id}` });
 const h = (heading, sub) => ({ id: `h-${heading}`, heading, ...(sub && { sub: true }) });

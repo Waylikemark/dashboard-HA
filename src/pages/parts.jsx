@@ -20,17 +20,18 @@ export const settingsPath = (...ids) => ["/settings", ...ids.filter(Boolean).map
 // A settings screen with a back button. exists=false: the item was removed (on another device).
 export function SettingsScreen({ title, subtitle, backTo, exists = true, children }) {
   const { hass } = useHass();
-  const { status, error } = useSettings();
+  const { status, error, loaded } = useSettings();
   const back = useGoBack(backTo);
   const allowed = hass.user?.is_admin === true;
   return (
     <Page title={exists ? title : "Instellingen"} subtitle={exists ? subtitle : undefined} className="settings"
       leading={<GlassButton icon={CaretLeft} label="Terug" onClick={() => back()} />}>
       {status === "too-old" && <Banner color="orange">Je Home Assistant is ouder dan 2025.12 en kan deze instellingen nog niet bewaren.</Banner>}
-      {status === "error" && <Banner color="red">Opslaan of laden is mislukt ({error}). Probeer het nog eens.</Banner>}
+      {status === "error" && loaded && <Banner color="red">Opslaan is mislukt ({error}). Probeer het nog eens.</Banner>}
+      {status === "error" && !loaded && <Banner color="red">Je indeling is nog niet geladen ({error}). Aanpassen kan zodra dat gelukt is; het dashboard blijft het proberen.</Banner>}
       {!allowed ? <Section note="Alleen beheerders van Home Assistant kunnen dit wijzigen." />
         : !exists ? <Section note="Dit bestaat niet (meer)." />
-        : <fieldset className="settings-body" disabled={status === "loading" || status === "too-old"}>{children}</fieldset>}
+        : <fieldset className="settings-body" disabled={!loaded}>{children}</fieldset>}
     </Page>
   );
 }

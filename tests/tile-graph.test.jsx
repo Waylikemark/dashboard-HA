@@ -5,6 +5,9 @@ import { chooseControls, graphHoursOf, possibleControls, visibleControls } from 
 import { NEW_TAB, addGroup, addTab, currentTabs } from "../src/settings/layout.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import Tile from "../src/components/Tile/Tile.jsx";
+import { loadSettings } from "./loaded.js";
+
+loadSettings();
 
 const p = (t, s) => ({ t, s: String(s) });
 const temperature = { entity_id: "sensor.t", state: "6.2", attributes: { unit_of_measurement: "°C" } };

@@ -3,6 +3,9 @@ import { allSettings, pickViewId, resetSettings, sanitizeAll, save, saveAll, set
 import { addView, assignView, assignedTo, loadUsers, removeView, renameView } from "../src/settings/views.js";
 import { exportSettings, importSettings } from "../src/settings/backup.js";
 import { DEMO_TABS } from "../src/dev/demoLayout.js";
+import { loadSettings } from "./loaded.js";
+
+loadSettings();
 
 let stored;
 const hass = { states: {}, callWS: async (m) => (m.type === "frontend/set_system_data" ? void (stored = m.value) : Promise.reject(new Error("no"))) };

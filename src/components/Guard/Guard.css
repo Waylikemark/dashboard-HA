@@ -1,0 +1,6 @@
+/* What is shown instead of a part that could not be drawn (Guard.jsx). Tiles use the look of a tile itself. */
+.guard-group { margin: 0; padding: 14px 4px; font-size: 15px; color: var(--label-2); }
+.guard-page { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 8px 4px; font-size: 17px; }
+.guard-page p { margin: 0; color: var(--label-2); }
+.guard-page button, .guard-sheet button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+.guard-sheet { position: fixed; z-index: 60; left: 10px; right: 10px; bottom: max(14px, var(--safe-bottom, 0px)); max-width: 480px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; border-radius: 26px; background: var(--sheet); font-size: 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }

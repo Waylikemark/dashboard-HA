@@ -1,4 +1,5 @@
-import { ArrowLineUp, CaretRight, Plus, Stack, TextAa, TextH } from "@phosphor-icons/react";
+import { ArrowLineUp, CaretRight, Plus, Stack, TextAa, TextH, WarningCircle } from "@phosphor-icons/react";
+import Guard from "../components/Guard/Guard.jsx";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
@@ -9,6 +10,8 @@ import { blockIcon, blockName } from "../f1/blocks.js";
 import { tileName, inOrder, isF1, isHeading, mergeWithPrevious, tabsFrom, removeGroup, updateGroup } from "../settings/layout.js";
 import { useSettings } from "../settings/store.js";
 import { SizeFields, DangerButton, SettingsScreen, RowIcon, FieldRow, settingsPath } from "./parts.jsx";
+
+const TileIcon = ({ tile: x }) => <RowIcon icon={x.members ? Stack : entityIcon(x.entity, x.e, x.icon, undefined, x.coverType)} tone={x.members ? "indigo" : x.e ? "blue" : "gray"} />;
 
 // Gear › tab › a group: name and tiles.
 export default function SettingsGroupPage({ tabId, groupId }) {
@@ -46,7 +49,7 @@ export default function SettingsGroupPage({ tabId, groupId }) {
                   </>
                 ) : (
                   <>
-                    <RowIcon icon={x.members ? Stack : entityIcon(x.entity, x.e, x.icon, undefined, x.coverType)} tone={x.members ? "indigo" : x.e ? "blue" : "gray"} />
+                    <Guard name={x.entity} watch={[x.e]} fallback={<RowIcon icon={WarningCircle} tone="gray" />}><TileIcon tile={x} /></Guard>
                     <span className={`list-row-label ${x.e ? "" : "is-dim"}`}>
                       {x.label}
                       {(x.members || !x.e || x.showIf) && <small className="settings-sub">{x.members ? `${x.members.length} apparaten in één kaart` : x.e ? "Alleen onder voorwaarde" : "Niet gevonden"}</small>}

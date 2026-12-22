@@ -14,6 +14,8 @@ import SettingsGroupPage from "./pages/SettingsGroupPage.jsx";
 import SettingsTilePage from "./pages/SettingsTilePage.jsx";
 import AddPage, { PickLook } from "./pages/AddPage.jsx";
 import { PickMembers, PickCondition, PickHeader } from "./pages/PickPage.jsx";
+import ProblemPage from "./pages/ProblemPage.jsx";
+import Guard from "./components/Guard/Guard.jsx";
 import PageStack from "./components/PageStack/PageStack.jsx";
 import { DetailProvider } from "./components/Detail/Detail.jsx";
 import { useHass } from "./hass/HassContext.jsx";
@@ -89,7 +91,9 @@ export default function App() {
               depth={inSettings ? segments.length : 0}
               onBack={(previous) => goBack(previous === "tabs" ? "/" : `/${previous}`)}
             >
-              {choosePage(segments)}
+              <Guard name="the page" watch={[values]} fallback={({ retry }) => <ProblemPage settings={inSettings} retry={retry} />}>
+                {choosePage(segments)}
+              </Guard>
             </PageStack>
           </DetailProvider>
         )}

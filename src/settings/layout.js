@@ -117,8 +117,16 @@ export const addTile = (hass, tabId, groupId, entity, options = {}) =>
   updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id: newId(), entity, ...options }] }));
 // Bundle: several devices in one card.
 export const tileEntities = (tile) => (isHeading(tile) || isF1(tile) ? [] : (tile.members ?? [tile]).map((x) => x.entity));
-export const tileName = (hass, tile) =>
-  tile.name || (tile.members ? "Gegroepeerde kaart" : hass.states[tile.entity]?.attributes.friendly_name || tile.entity);
+// Never fails, whatever the entity contains: the settings have to open to be able to remove a broken tile.
+export function tileName(hass, tile) {
+  if (tile.name) return tile.name;
+  if (tile.members) return "Gegroepeerde kaart";
+  try {
+    return String(hass.states[tile.entity]?.attributes.friendly_name || tile.entity);
+  } catch {
+    return tile.entity;
+  }
+}
 export function addBundle(hass, tabId, groupId) {
   const id = newId();
   updateGroup(hass, tabId, groupId, (g) => ({ ...g, tiles: [...g.tiles, { id, name: "", members: [] }] }));
