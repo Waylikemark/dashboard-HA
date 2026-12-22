@@ -58,7 +58,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   dezelfde componenten als op de pagina zelf (`Badge` en `SubtitleItem` in `TabHeader`).
 - Begroeting ("Goedemorgen, ..."): titel van het eerste tabblad, standaard aan. Uit te zetten bij Instellingen › eerste tabblad › Begroeting (`tab.greeting = false`, `greets` in `settings/header.js`,
   dus per weergave); dan staat de naam van het tabblad er, zoals bij de andere tabbladen.
-- Alle tegels delen één opbouw (`Card` in `Tile.jsx`).
+- Alle tegels delen één opbouw (`Card` in `Tile.jsx`). **Een tegel wordt nooit hoger door zijn tekst** (eigenaar): één rij = 64 px, ook met een naam van twee regels. Past tekst niet, dan breekt hij af naar een tweede regel of loopt hij voorbij (`components/RunningText/`, nu in de gegroepeerde kaart).
 - Titels binnen een groep: tussen de tegels in `group.tiles` kan een item `{ id, heading, sub? }` staan (`isHeading` in `layout.js`; `sub` = ondertitel, kleiner). Alles wat over `group.tiles` loopt moet dus rekening
   houden met items zonder `entity`. `sectionsOf` verdeelt de groep in stukken: een titel zonder zichtbare tegels eronder (tot de volgende titel, ondertitels tellen mee) of zonder tekst wordt niet getoond.
   Elke groep is op een breed scherm een eigen kolom; "Samenvoegen met de groep erboven" (`mergeWithPrevious`) zet hem in dezelfde kolom met zijn naam als titel, "Eigen groep maken" (`splitAtHeading`) is de weg terug.
@@ -85,6 +85,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   Staat het apparaat al in de groep, dan wisselt een andere vorm alleen `columns`, `rows`, `controls` en `inline`. `EntityRooms` (`PickPage.jsx`) is dezelfde lijst voor badges, voorwaarden en leden van een gegroepeerde kaart, daar met vinkjes.
 - Iconen voor racen (`icons/race.jsx`: `race-car`, `helmet`): eigen tekeningen; het officiële F1-logo is een merk en nemen we niet over.
 - Gegroepeerde kaart (`components/Bundle/`): een tegel met `members`; samen bedienen, uitklappen voor apart.
+  Samenvatting (`summary` in `Bundle.jsx`): "Alles dicht" alleen als het voor elk lid geldt; anders tellen ("2 dicht · 1 onbekend"). Onbekend is nooit dicht of uit. Beweegt er een, dan "Gaat open" of "Gaat dicht" (zoals een covergroep van HA).
 - Weergave (Instellingen › Weergave, geldt voor de weergave die je bekijkt, zie hieronder): licht/donker/automatisch, achtergrond (standaard een kleur
   per tabblad, of effen), liquid glass aan/uit. Kleuren staan in `styles/tokens.css` (`data-mode="dark"`).
 - Weergaven (`settings/views.js`, Instellingen › Weergaven, `pages/SettingsViewsPage.jsx` en `SettingsViewPage.jsx`): meerdere indelingen naast elkaar, bijvoorbeeld
@@ -109,9 +110,10 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   openen; op te lossen met `frontend: extra_module_url` in `ha/calm_dashboard.yaml` (moet met de hand gekopieerd worden, nog niet gedaan). Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
   Niet getest: een echte HA met een tablet-account (de demo bootst het na: `?tablet` is het account zonder beheerrechten); het account moet in `hass.user.id` staan.
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
-- Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),
+- Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Aan is minstens 1%. Aan zonder gemelde helderheid = vol (bewuste keuze van de eigenaar: leeg zou "uit" lijken, en in een groep waar alleen een niet-dimbare lamp brandt, brandt die ook vol); de tekst zegt dan "Aan", geen percentage. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),
   Munsterkerk, Kathedraal, Cuypershuis, Stadhuis. Alleen via de iconenkeuze te kiezen, nooit automatisch op naam. Combinaties van drie of
   vier gebouwen zijn bewust niet opgenomen: op 22 px worden ze een streepje.
+- Tegel van een mediaspeler (`MediaTile`, niet voor streamingkastjes): speelt hij, dan titel groot en artiest · naam eronder. Elke andere stand staat vooraan ("Gepauzeerd · ..."). Niet actief, stand-by, uit of onbekend: alleen naam en stand, ook als hij zijn laatste titel nog meldt.
 - Mediaspeler: `Streamer` (`icons/media.jsx`, id `streamer`) voor streamingkastjes; automatisch bij "Apple TV", "AppleTV" of "ATV" in de naam. Eigen tekening, geen merkafbeelding: de set Custom Brand Icons (`phu:`) is CC BY-NC-SA (niet commercieel, naamsvermelding) en is dus niet overgenomen.
 - Standaard: tikken = schakelen/uitvoeren; lang indrukken of rechtsklikken = detailblad (`components/Detail/`).
 - Detailblad in de stijl van de Woning-app (bewuste keuze): één groot staand vlak (`.tall`, maten in `tokens.css`).
@@ -141,8 +143,11 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   activiteit. Details (`detailRows` in `hass/content.js`): eerst wat bij dat soort apparaat hoort, daarna de rest. Alles komt uit
   `history/history_during_period` en `logbook/get_events` via `hass.callWS`; lukt dat niet, dan staat er "niet beschikbaar",
   nooit iets verzonnen. Perioden: 6 u / 24 u / 7 d.
+  Gemiddelde (`average`): gewogen naar tijd zoals de statistieken van HA; tijd zonder gegevens telt niet mee. Geen gemiddelde bij een meterstand (`state_class` total of total_increasing) of een richting in graden (`hasAverage`).
   Labels (`Axes` in `Info.jsx`, ronde waarden en tijden uit `Detail/axis.js`): waarden links, tijden onder, dunne hulplijnen; alleen in het detailblad, niet in tegels. Uit te zetten bij Instellingen ›
   Weergave › Grafieken (`appearance.graphLabels`, per weergave, standaard aan); uit = ook geen tijden onder de kleurenbalk. De lijn komt uit `trendRuns`: loopt door tot nu, met een gat waar niets gemeld is.
+  Tekenen (tegel, detailblad en gemeten temperatuur): `linePath` houdt de lijn vlak tot de volgende melding en gaat dan met een zachte bocht (hoogstens 7 van 300 breed) naar de nieuwe waarde, nooit eroverheen. Geen schuine of vloeiende lijn tússen metingen: die verzint waarden.
+  Veel metingen: `thin` bewaart per stukje tijd de laagste, hoogste en laatste waarde, zoals HA; nooit een gemiddelde.
   Thermostaat (`historyKind` = "climate"): één grafiek zoals in HA: gemeten temperatuur (lijn), ingestelde temperatuur (trapjes) en
   verwarmen/koelen als gekleurd vlak, alleen als de thermostaat `hvac_action` meldt. Temperaturen zijn attributen, dus deze aanvraag
   haalt attributen op (`fetchClimate`, zwaarder dan gewone geschiedenis; bij 7 d is dat de duurste). Tijd van een punt = `lu`, niet `lc`.
@@ -189,13 +194,13 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   (`<select>`), maar een eigen knop met menu, op elk apparaat hetzelfde: glas, vinkje bij de keuze, onder de knop (of erboven als daar
   meer ruimte is), hoogstens het halve scherm hoog en daarin scrollen; de gekozen optie staat in beeld. Pijltjes, Home/End, Enter en Escape werken;
   buiten tikken of scrollen sluit. Het menu hangt in `.app` (portal), zodat geen tegel of blad het afknipt. Geen blauwe rand na een klik
-  (alleen `:focus-visible` met het toetsenbord). In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
+  (alleen `:focus-visible` met het toetsenbord). Staat de gemelde waarde niet in de lijst, dan toont de knop hem toch, zonder vinkje. Niets gemeld = "Kies een app/effect"; "Geen effect" alleen als de lamp `off` als effect meldt. In tegels staat de waarde rechts. Klikken in het menu stoppen bij het menu (`stopPropagation`).
 - Streamingkastje (Apple TV, `hass/appletv.js`, `Detail/RemotePad.jsx`, `MediaControls` in `Detail.jsx`): bij een mediaspeler toont het detailblad
   alleen wat HA aanbiedt. **Aan/uit** = één ronde knop op de stand van HA (`setPower`: `media_player.turn_on`/`turn_off`, die schakelt de Apple TV
   echt; onderweg-signaal `power`): `off` is uit, élke andere stand (idle, playing, paused, buffering) is aan. Let op: HA meldt `off` ook als
   de Apple TV slaapt maar zijn HomePods nog muziek spelen; wat HA meldt, tonen we. Tekst (`streamerStatus`, alleen voor streamingkastjes, herkend op
-  naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source` als HA die meldt: "Aan · Netflix"), "Aan · <titel>"
-  als er iets speelt, "Aan · <titel> · Gepauzeerd". Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
+  naam of omdat er een eigen `remote.*` is): "Uit", "Aan" (idle; met de app uit `source`, anders `app_name` (`appOf`; een Apple TV meldt alleen `app_name`): "Aan · Netflix"), "Aan · <titel>"
+  als er iets speelt, "Aan · <titel> · Gepauzeerd". In de geschiedenis alleen de stand (`streamerPast`: Uit, Aan, Speelt, Gepauzeerd), nooit de titel of app van nu. Andere spelers houden de tekst van HA. Aanraken (Instellingen › tegel › Aanraken): bij een mediaspeler die aan en uit kan, is er naast "Afspelen of pauzeren" ook de keuze
   "Aan of uit" (`power`, `tapActions.js`); bij een streamingkastje is "Op icoon tikken" standaard "Aan of uit" (`powerDefault`), de rest blijft zoals bij andere
   spelers. Icoon tikken werkt ook op de hoes van een mediaspeler (`.tile-art`, `useTap.js`). "Afspelen of pauzeren" zet hem aan als hij uit staat. Verder: Volume (als hij dat meldt); **App** = `source_list` met `media_player.select_source`
   (`selectSource`, onderweg-signaal `source`); en als er een `remote.*`-entiteit is: een touchpad (omhoog/omlaag/links/rechts/OK), Terug (`menu`),
@@ -255,14 +260,7 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      4. Dit dashboard via de zijbalk openen: het blijft staan.
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
-   - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Zet het besluit erachter en vink af.
-     1. [ ] Gegroepeerde kaart: "onbekend" telt als dicht/uit, "gaat dicht" telt als open (`bundleNow`).
-     2. [ ] Gemiddelde bij grafieken telt meldingen in plaats van tijd (`stats`, ook thermostaat).
-     3. [ ] Korte pieken vallen weg uit de getekende lijn (`downsample`).
-     4. [ ] Geschiedenis van een streamingkastje toont de titel of app van nu bij oude standen (`stateLabel`).
-     5. [ ] Speaker op pauze of inactief: de tegel toont alleen titel en artiest, niet de stand (`MediaTile`).
-     6. [ ] Lamp aan zonder gemelde helderheid: schuif op 100% (`brightnessPct`).
-     7. [ ] "Geen effect" of "Geen app" terwijl de gemelde naam niet in de keuzelijst staat.
+   - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
      8. [ ] Gekozen weer-entiteit bestaat niet meer: er komt ongemerkt een andere (`weather`).
      9. [ ] Aan-knop mediaspeler: stand-by en onbekend tellen als aan.
      10. [ ] F1: een sessie wordt grijs na een geschatte duur, ook als F1 Sensor "Bezig" meldt.

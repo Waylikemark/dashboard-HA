@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { settle, withRequested, expectState } from "../src/hass/requested.js";
 import { selectOption, playPause, moveCover, toggle, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume, selectSource, setPower } from "../src/hass/actions.js";
 import { contentText } from "../src/hass/content.js";
-import { hsColor, kelvin, currentColor, statusText, thermostatNow, momentText } from "../src/hass/selectors.js";
+import { brightnessPct, hsColor, kelvin, currentColor, statusText, thermostatNow, momentText } from "../src/hass/selectors.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import Tile from "../src/components/Tile/Tile.jsx";
 import { bundleNow } from "../src/components/Bundle/Bundle.jsx";
@@ -121,6 +121,26 @@ describe("thermostat", () => {
   });
 });
 
+describe("a media player says whether it plays", () => {
+  const shown = (state, more) => {
+    const e = make("media_player.s", state, { friendly_name: "Speaker", media_title: "Lied", media_artist: "Zanger", entity_picture: "/hoes.jpg", ...more });
+    const html = renderToStaticMarkup(<HassProvider value={{ hass: house(e) }}><Tile tile={{ id: "t", entity: e.entity_id }} /></HassProvider>);
+    const part = (c) => new RegExp(`class="${c}">([^<]*)<`).exec(html)?.[1];
+    return [part("tile-name"), part("tile-status"), html.includes("hoes.jpg")];
+  };
+  it.each([
+    ["playing", ["Lied", "Zanger · Speaker", true]],
+    ["paused", ["Lied", "Gepauzeerd · Zanger · Speaker", true]],
+    ["buffering", ["Lied", "Laadt · Zanger · Speaker", true]],
+    ["idle", ["Speaker", "Niet actief", false]],
+    ["standby", ["Speaker", "Stand-by", false]],
+    ["off", ["Speaker", "Uit", false]],
+    ["unknown", ["Speaker", "Onbekend", false]],
+    ["unavailable", ["Speaker", "Niet bereikbaar", false]],
+  ])("%s", (state, expected) => expect(shown(state)).toEqual(expected));
+  it("without a title it says the state", () => expect(shown("playing", { media_title: undefined })).toEqual(["Speaker", "Speelt", false]));
+});
+
 describe("status text", () => {
   const text = (id, state, a) => statusText({}, make(id, state, a));
   it("unavailable is never 'off' or 'closed'", () => {
@@ -144,17 +164,39 @@ describe("status text", () => {
 });
 
 describe("a bundle only summarizes facts", () => {
-  const now = (...states) => {
-    const list = states.map((s, i) => make(`cover.r${i}`, s));
+  const summaryOf = (domain, states) => {
+    const list = states.map((s, i) => make(`${domain}.r${i}`, s));
     return bundleNow(house(...list), list.map((e) => ({ id: e.entity_id, entity: e.entity_id }))).text;
   };
   it.each([
     [["open", "open"], "Alles open"],
     [["closed", "closed"], "Alles dicht"],
     [["open", "closed", "closed"], "1 van 3 open"],
-    [["open", "unavailable"], "Alles open · 1 niet bereikbaar"],
     [["unavailable"], "Niet bereikbaar"],
-  ])("%s", (states, text) => expect(now(...states)).toBe(text));
+    // "Alles" only if it is true for all of them; unknown is never closed
+    [["open", "unavailable"], "1 open · 1 niet bereikbaar"],
+    [["closed", "closed", "unknown"], "2 dicht · 1 onbekend"],
+    [["open", "closed", "unknown"], "1 open · 1 dicht · 1 onbekend"],
+    [["unknown", "unknown"], "Onbekend"],
+    [["unknown", "unavailable"], "1 onbekend · 1 niet bereikbaar"],
+    [["closing", "closing"], "Gaat dicht"],
+    [["closing", "closed", "unknown"], "Gaat dicht · 1 onbekend"],
+    [["opening", "closing"], "Gaat open"],
+  ])("covers: %s", (states, text) => expect(summaryOf("cover", states)).toBe(text));
+  it.each([
+    [["on", "on"], "Alles aan"],
+    [["off", "off"], "Alles uit"],
+    [["on", "off"], "1 van 2 aan"],
+    [["off", "unknown"], "1 uit · 1 onbekend"],
+    [["unknown"], "Onbekend"],
+  ])("lamps: %s", (states, text) => expect(summaryOf("light", states)).toBe(text));
+});
+
+it("a lamp that is on is never at 0%, and without a brightness it counts as full", () => {
+  const pct = (state, a) => brightnessPct(make("light.a", state, a));
+  expect([pct("on", { brightness: 1 }), pct("on", { brightness: 128 }), pct("on", { brightness: 255 }), pct("on", {}), pct("off", {})]).toEqual([1, 50, 100, 100, 0]);
+  expect(statusText({}, make("light.a", "on", { brightness: 1 }))).toBe("1%");
+  expect(statusText({}, make("light.a", "on", {}))).toBe("Aan"); // no number that nobody reported
 });
 
 describe("color of a lamp", () => {

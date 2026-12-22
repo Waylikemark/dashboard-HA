@@ -3,6 +3,7 @@
 .bundle-head { position: relative; flex: 1; display: flex; align-items: center; }
 .bundle.is-open .bundle-head { flex: none; min-height: 64px; }
 .bundle.is-tall .bundle-head { flex-direction: column; align-items: stretch; justify-content: space-between; }
+.bundle.is-tall > .bundle-head > .tile-in { padding-block: 11px; }
 .bundle-caret { flex: none; margin-left: auto; color: var(--label-2); transition: transform 0.3s ease; }
 .bundle.is-open .bundle-caret { transform: rotate(180deg); }
 .bundle > .tiles { position: relative; padding: 2px 10px 10px; gap: 8px; animation: bundle-open 0.3s ease; }
@@ -14,3 +15,10 @@
 .bundle.is-small .bundle-head > .tile-in { align-items: center; gap: 2px; padding: 5px 4px; text-align: center; }
 .bundle.is-narrow .bundle-caret { display: none; }
 .tile-buttons [role="switch"][aria-checked="true"] { background: var(--light, var(--color)); color: var(--on-light, #fff); }
+/* What is unknown or unreachable comes last in the summary and must stay readable: it takes a second line, and if that is not enough
+   the text runs past (RunningText). The name keeps to one line then, so the card always stays one row high. */
+.bundle:not(.is-tall):not(.is-small) > .bundle-head .tile-name { -webkit-line-clamp: 1; }
+.bundle:not(.is-small) > .bundle-head .tile-status { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.tile.bundle > .bundle-head .tile-status.is-running { display: block; white-space: nowrap; text-overflow: clip; }
+.is-running > .running-text { display: inline-block; animation: running-text var(--time) ease-in-out infinite; }
+@keyframes running-text { 0%, 15% { transform: none; } 45%, 60% { transform: translateX(var(--shift)); } 90%, 100% { transform: none; } }

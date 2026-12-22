@@ -4,19 +4,21 @@ import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
 import { detailRows } from "../../hass/content.js";
 import { ACTION_TEXT, HVAC_TEXT, domainOf, formatNumber, statusText } from "../../hass/selectors.js";
-import { at, climateSeries, downsample, fetchActivity, fetchClimate, fetchHistory, hasActivity, historyKind, numbers, segmentAt, shares, stats, timeline, tone, trendRuns } from "./history.js";
+import { at, average, climateSeries, fetchActivity, fetchClimate, fetchHistory, hasActivity, hasAverage, historyKind, linePath, numbers, segmentAt, shares, stats, thin, timeline, tone, trendRuns } from "./history.js";
 import { timeTicks, unitSuffix, valueTicks } from "./axis.js";
+import { isStreamer, streamerPast } from "../../hass/appletv.js";
 import { useSettings } from "../../settings/store.js";
 import Scrub from "./Scrub.jsx";
 
 const RANGES = [{ value: 6, label: "6 u" }, { value: 24, label: "24 u" }, { value: 168, label: "7 d" }];
 const HOUR = 3600_000;
 
-// What a state is called, as in history. Not statusText of the current attributes: those (brightness, position) belong to now.
+// What a state is called, as in history. Not statusText of the current attributes: those (brightness, position, title) belong to now.
 export function stateLabel(hass, e, state) {
   if (state == null) return "Geen gegevens";
   if (state === "unavailable") return "Niet bereikbaar";
   if (domainOf(e.entity_id) === "climate") return HVAC_TEXT[state] ?? state;
+  if (domainOf(e.entity_id) === "media_player" && isStreamer(hass, e) && streamerPast(state)) return streamerPast(state);
   return statusText(hass, { ...e, state, attributes: { ...e.attributes, brightness: undefined, current_position: undefined } });
 }
 
@@ -125,6 +127,7 @@ function Timeline({ hass, e, segments, start, end, now }) {
 function Graph({ hass, e, allSeries, historyPoints, start, end, now }) {
   const s = stats(allSeries);
   if (!s) return <p className="detail-empty">Geen metingen in deze periode.</p>;
+  const avg = hasAverage(e) ? average(historyPoints.map((p) => ({ t: p.t, v: Number.parseFloat(p.s) })), end) : null;
   const unit = e.attributes.unit_of_measurement ?? "";
   const pad = (s.max - s.min) * 0.1 || Math.abs(s.max) * 0.05 || 1;
   const lo = s.min - pad, hi = s.max + pad;
@@ -151,11 +154,11 @@ function Graph({ hass, e, allSeries, historyPoints, start, end, now }) {
       >
         <svg className="graph" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={`Laagste ${text(s.min)}, hoogste ${text(s.max)}`}>
           {runs.map((run) => {
-            const line = run.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+            const line = linePath(run, x, y);
             return (
               <g key={run[0].t}>
-                <polygon points={`${x(run[0].t).toFixed(1)},80 ${line} ${x(run.at(-1).t).toFixed(1)},80`} className="graph-fill" />
-                <polyline points={line} className="graph-line" vectorEffect="non-scaling-stroke" />
+                <path d={`${line} V80 H${x(run[0].t).toFixed(1)} Z`} className="graph-fill" />
+                <path d={line} className="graph-line" vectorEffect="non-scaling-stroke" />
               </g>
             );
           })}
@@ -164,7 +167,7 @@ function Graph({ hass, e, allSeries, historyPoints, start, end, now }) {
       </Axes>
       <dl className="stats">
         <div><dt>Laagste</dt><dd>{text(s.min)}</dd></div>
-        <div><dt>Gemiddeld</dt><dd>{text(s.avg)}</dd></div>
+        {avg != null && <div><dt>Gemiddeld</dt><dd>{text(avg)}</dd></div>}
         <div><dt>Hoogste</dt><dd>{text(s.max)}</dd></div>
       </dl>
     </>
@@ -179,6 +182,7 @@ function ClimateGraph({ points, start, end, now }) {
   const validTarget = target.filter((p) => p.v != null);
   const all = [...validCurrent, ...validTarget];
   const s = stats(validCurrent);
+  const avg = average(current.filter((p) => !p.projected), end);
   if (!all.length) return <p className="detail-empty">Geen temperaturen in deze periode.</p>;
   const lo0 = Math.min(...all.map((p) => p.v)), hi0 = Math.max(...all.map((p) => p.v));
   const pad = (hi0 - lo0) * 0.12 || 1;
@@ -197,7 +201,7 @@ function ClimateGraph({ points, start, end, now }) {
     if (segment.length) out.push({ points: segment, end });
     return out;
   };
-  const lines = segments(current).map(({ points: run }) => downsample(run, 120).map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" "));
+  const lines = segments(current).map(({ points: run, end: until }) => linePath([...thin(run, 120), { t: until, v: run.at(-1).v }], x, y));
   const steps = segments(target).map(({ points: run, end: segmentEnd }) => {
     const startPoint = run[0];
     let path = `M${x(startPoint.t).toFixed(1)},${y(startPoint.v).toFixed(1)}`;
@@ -233,7 +237,7 @@ function ClimateGraph({ points, start, end, now }) {
             {band(heating, "graph-heating")}
             {band(cooling, "graph-cooling")}
             {steps.map((path, i) => <path key={i} d={path} className="graph-target" vectorEffect="non-scaling-stroke" />)}
-            {lines.map((line, i) => <polyline key={i} points={line} className="graph-line" vectorEffect="non-scaling-stroke" />)}
+            {lines.map((line, i) => <path key={i} d={line} className="graph-line" vectorEffect="non-scaling-stroke" />)}
           </svg>
       </Scrub>
       </Axes>
@@ -246,7 +250,7 @@ function ClimateGraph({ points, start, end, now }) {
       {s && (
         <dl className="stats">
           <div><dt>Laagste</dt><dd>{degrees(s.min)}</dd></div>
-          <div><dt>Gemiddeld</dt><dd>{degrees(s.avg)}</dd></div>
+          {avg != null && <div><dt>Gemiddeld</dt><dd>{degrees(avg)}</dd></div>}
           <div><dt>Hoogste</dt><dd>{degrees(s.max)}</dd></div>
         </dl>
       )}

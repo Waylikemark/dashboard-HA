@@ -3,6 +3,19 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.14.1 (22 december 2026)
+
+### Opgelost
+- **Gegroepeerde kaart:** een apparaat waarvan de stand onbekend is, telt niet meer als dicht of uit. "Alles dicht" staat er alleen als het voor alles geldt; anders zie je bijvoorbeeld "2 dicht · 1 onbekend". Beweegt er een rolluik, dan staat er "Gaat open" of "Gaat dicht" (#43).
+- **Gemiddelde onder grafieken:** telt nu hoelang een waarde gold, in plaats van hoe vaak hij gemeld werd. Bij meterstanden (kWh, gas, water) en windrichting staat er geen gemiddelde meer, want dat zegt daar niets (#43).
+- **Lijn in grafieken:** korte pieken verdwijnen niet meer. De lijn blijft vlak tot er iets nieuws gemeld wordt en gaat dan met een zachte bocht naar de nieuwe waarde; er staat dus geen verloop meer dat er nooit was (#43).
+- **Geschiedenis van een Apple TV:** toont alleen de stand (Uit, Aan, Speelt, Gepauzeerd). Eerst stond de titel van nu ook bij gisteren (#43).
+- **Mediaspeler op pauze:** de tegel zegt nu "Gepauzeerd" voor de artiest. Speelt er niets, dan zie je de naam en de stand in plaats van de laatste titel (#43).
+- **Lamp op de laagste stand:** toont nu 1% in plaats van 0% (#43).
+- **App van een Apple TV:** de tegel ("Aan · Netflix") en de keuzelijst herkennen nu welke app openstaat, en een keuze wordt meteen bevestigd (#43).
+- **Keuzelijsten:** "Geen app" en "Geen effect" staan er niet meer als er wel iets gemeld is. Staat de gemelde naam niet in de lijst, dan zie je hem toch (#43).
+- **Tegels blijven even hoog:** een lange naam maakt een tegel van één rij niet meer hoger (#43).
+
 ## 1.14.0 (22 december 2026)
 
 ### Nieuw

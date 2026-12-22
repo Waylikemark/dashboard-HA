@@ -22,7 +22,7 @@ describe("the line of the graph in a tile", () => {
   });
   it("draws fewer points, but keeps the first and the current value exact", () => {
     const [run] = trendRuns(Array.from({ length: 5000 }, (_, i) => p(i, i % 7)), 0, 4999);
-    expect(run.length).toBeLessThan(70);
+    expect(run.length).toBeLessThan(190); // at most three per piece of time
     expect(run[0]).toEqual({ t: 0, v: 0 });
     expect(run.at(-1)).toEqual({ t: 4999, v: 4999 % 7 });
   });

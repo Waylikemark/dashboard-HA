@@ -9,7 +9,7 @@ import TileGraph from "./TileGraph.jsx";
 import { graphHoursOf } from "./controls.js";
 import { useHass } from "../../hass/HassContext.jsx";
 import { coverKindOf } from "../../hass/covers.js";
-import { HVAC_TEXT, formatNumber, isUnavailable, mediaCan, coverCan, kindOf, statusText, vacuumCan } from "../../hass/selectors.js";
+import { HVAC_TEXT, effectText, formatNumber, isUnavailable, mediaCan, coverCan, kindOf, statusText, vacuumCan } from "../../hass/selectors.js";
 import { selectOption, playPause, moveCover, sendVacuum, nextTrack, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
 export const MODE_ICONS = { off: Power, heat: Flame, auto: Sun, heat_cool: Sun, cool: Snowflake };
@@ -25,7 +25,7 @@ export default function Control({ type, e, tile, label, columns, beside }) {
     case "color": return <ColorBar e={e} label={label} />;
     case "swatches": return <Swatches e={e} />;
     case "effect":
-      return <Choice label={`Effect ${label}`} value={a.effect} empty="Geen effect" options={a.effect_list ?? []} pending={e._requested?.effect != null} onChange={(x) => setEffect(hass, e, x)} />;
+      return <Choice label={`Effect ${label}`} value={a.effect} empty={effectText(a.effect)} show={effectText} options={a.effect_list ?? []} pending={e._requested?.effect != null} onChange={(x) => setEffect(hass, e, x)} />;
     case "choice":
       return (
         <Choice

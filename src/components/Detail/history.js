@@ -64,18 +64,43 @@ export function shares(segments) {
 
 export const numbers = (points) => points.map((p) => ({ t: p.t, v: parseFloat(p.s) })).filter((p) => Number.isFinite(p.v));
 
-// At most `n` points, as the average per piece of time.
-export function downsample(series, n = 90) {
+// Fewer points for a small screen, like the history of Home Assistant: the time is cut into `n` pieces, and of every piece the lowest,
+// the highest and the last value stay, at the moment they were reported. So a short peak never disappears and nothing is averaged.
+export function thin(series, n = 90) {
   if (series.length <= n) return series;
-  const size = series.length / n;
-  return Array.from({ length: n }, (_, i) => {
-    const part = series.slice(Math.floor(i * size), Math.floor((i + 1) * size) || undefined);
-    return { t: part[0].t, v: part.reduce((s, p) => s + p.v, 0) / part.length };
-  });
+  const start = series[0].t, step = (series.at(-1).t - start) / n || 1;
+  const pieces = new Map();
+  for (const p of series) {
+    const i = Math.min(n - 1, Math.floor((p.t - start) / step));
+    const piece = pieces.get(i);
+    if (!piece) pieces.set(i, { low: p, high: p, last: p });
+    else {
+      if (p.v < piece.low.v) piece.low = p;
+      if (p.v > piece.high.v) piece.high = p;
+      piece.last = p;
+    }
+  }
+  return [...pieces.values()].flatMap(({ low, high, last }) => [...new Set([low, high, last])].sort((a, b) => a.t - b.t));
+}
+
+// The line as an SVG path. A value holds until the next report, so the line stays level and only then goes to the new value: with a soft
+// bend of at most `bend` wide that starts at the report and never goes past either value. x and y turn a time and a value into a place.
+export function linePath(points, x, y, bend = 7) {
+  const f = (n) => n.toFixed(1);
+  let d = `M${f(x(points[0].t))},${f(y(points[0].v))}`;
+  for (let i = 1; i < points.length; i++) {
+    const from = x(points[i].t), y0 = y(points[i - 1].v), y1 = y(points[i].v);
+    const room = i + 1 < points.length ? x(points[i + 1].t) - from : 0;
+    const width = Math.min(bend, room);
+    d += ` H${f(from)}`;
+    if (y0 === y1) continue;
+    d += width < 0.05 ? ` V${f(y1)}` : ` C${f(from + width / 2)},${f(y0)} ${f(from + width / 2)},${f(y1)} ${f(from + width)},${f(y1)}`;
+  }
+  return d;
 }
 
 // The line of a small graph (in a tile): [[{ t, v }]], one list per stretch in which the entity really reported numbers. A gap (unavailable)
-// stays a gap. A value holds until something else was reported, so the last one runs on to `end`. At most about `n` points in total.
+// stays a gap. A value holds until something else was reported, so the last one runs on to `end`. Long lists are thinned out (see thin) in about `n` pieces.
 export function trendRuns(points, start, end, n = 60) {
   const runs = [];
   let run = null;
@@ -93,19 +118,34 @@ export function trendRuns(points, start, end, n = 60) {
   if (run && run.at(-1).t < end) run.push({ t: end, v: run.at(-1).v });
   const total = runs.reduce((sum, r) => sum + r.length, 0);
   // Keep the first and last point as they are: that is where the line starts and what it is now.
-  return runs.map((r) => (r.length < 4 ? r : [r[0], ...downsample(r.slice(1, -1), Math.max(2, Math.round((n * r.length) / total))), r.at(-1)]));
+  return runs.map((r) => (r.length < 4 ? r : [r[0], ...thin(r.slice(1, -1), Math.max(2, Math.round((n * r.length) / total))), r.at(-1)]));
 }
 
 export function stats(series) {
   if (!series.length) return null;
-  let min = Infinity, max = -Infinity, sum = 0;
+  let min = Infinity, max = -Infinity;
   for (const { v } of series) {
     min = Math.min(min, v);
     max = Math.max(max, v);
-    sum += v;
   }
-  return { min, max, avg: sum / series.length };
+  return { min, max };
 }
+
+// The average over time, as in the statistics of Home Assistant: every value counts for as long as it was the last one reported, not once
+// per report. points: [{ t, v }] sorted; v null = nothing known from then on (unavailable), and that time does not count.
+export function average(points, end) {
+  let sum = 0, time = 0;
+  points.forEach(({ t, v }, i) => {
+    const lasted = Math.min(points[i + 1]?.t ?? end, end) - t;
+    if (!Number.isFinite(v) || lasted <= 0) return;
+    sum += v * lasted;
+    time += lasted;
+  });
+  return time ? sum / time : null;
+}
+// Home Assistant itself says which sensors are a meter (kWh, gas, water): it only goes up, so an average says nothing. The same for a
+// direction in degrees, where 359° and 1° are next to each other.
+export const hasAverage = (e) => !["total", "total_increasing", "measurement_angle"].includes(e.attributes.state_class);
 
 // Logbook: newest first, only what has a time.
 export function activityRows(raw, limit = 15) {

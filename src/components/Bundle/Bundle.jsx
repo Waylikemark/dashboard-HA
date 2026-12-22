@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CaretDown, Power } from "@phosphor-icons/react";
 import { TileText, sizeClasses } from "../Tile/Tile.jsx";
 import { Buttons, coverButtons } from "../Tile/Control.jsx";
+import RunningText from "../RunningText/RunningText.jsx";
 import { FULL_WIDTH } from "../Tile/size.js";
 import { Tiles } from "../Group/Group.jsx";
 import { useHass } from "../../hass/HassContext.jsx";
@@ -9,7 +10,28 @@ import { domainOf, isOn, isUnavailable, lampStyle, coverCan, kindOf } from "../.
 import { moveCover, toggle } from "../../hass/actions.js";
 import { entityIcon } from "../../icons/index.js";
 
-// Summary of what the members really do right now. Unavailable members do not count, but are mentioned.
+// The summary in words. "Alles" only when it is true for every member; what is not known is counted, never taken for closed or off.
+// A cover on the move comes first, like in a cover group of Home Assistant.
+const WORDS = { cover: ["open", "dicht"], toggle: ["aan", "uit"] };
+function summary(kind, all) {
+  const count = (...states) => all.filter((e) => states.includes(e?.state)).length;
+  const [onWord, offWord] = WORDS[kind];
+  const total = all.length;
+  const on = kind === "cover" ? count("open") : count("on");
+  const off = kind === "cover" ? count("closed") : count("off");
+  const moving = count("opening") ? "Gaat open" : count("closing") ? "Gaat dicht" : null;
+  const unavailable = all.filter((e) => !e || isUnavailable(e)).length;
+  const unknown = total - on - off - unavailable - count("opening", "closing");
+  const missing = [unknown && `${unknown} onbekend`, unavailable && `${unavailable} niet bereikbaar`];
+  if (unavailable === total) return "Niet bereikbaar";
+  if (unknown === total) return "Onbekend";
+  if (on === total) return `Alles ${onWord}`;
+  if (off === total) return `Alles ${offWord}`;
+  if (!moving && on + off === total) return `${on} van ${total} ${onWord}`;
+  return [...(moving ? [moving] : [on && `${on} ${onWord}`, off && `${off} ${offWord}`]), ...missing].filter(Boolean).join(" · ");
+}
+
+// What the members really do right now.
 export function bundleNow(hass, members) {
   const all = members.map((l) => hass.states[l.entity]);
   const reachable = all.filter((e) => e && !isUnavailable(e));
@@ -20,11 +42,8 @@ export function bundleNow(hass, members) {
   let text;
   if (!members.length) text = "Nog leeg";
   else if (!reachable.length) text = "Niet bereikbaar";
-  else if (kind === "cover" || kind === "toggle") {
-    const [onWord, offWord] = kind === "cover" ? ["open", "dicht"] : ["aan", "uit"];
-    text = !active.length ? `Alles ${offWord}` : active.length === reachable.length ? `Alles ${onWord}` : `${active.length} van ${reachable.length} ${onWord}`;
-  } else text = `${members.length} apparaten`;
-  if (unavailable && reachable.length) text += ` · ${unavailable} niet bereikbaar`;
+  else if (WORDS[kind]) text = summary(kind, all);
+  else text = [`${members.length} apparaten`, unavailable && `${unavailable} niet bereikbaar`].filter(Boolean).join(" · ");
   return { kind, reachable, active, text };
 }
 
@@ -48,7 +67,7 @@ export default function Bundle({ tile, size }) {
     >
       <div className="bundle-head">
         <button type="button" className="tile-in tile-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <TileText icon={Icon} name={label} status={text} filled={active.length > 0} />
+          <TileText icon={Icon} name={label} status={<RunningText text={text} />} filled={active.length > 0} />
           <CaretDown size={15} weight="bold" className="bundle-caret" />
         </button>
         {fits && kind === "cover" && (

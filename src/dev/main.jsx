@@ -149,14 +149,14 @@ function callService(domain, service, data = {}) {
         break;
       case "media_player.turn_off":
         // like Home Assistant: when it is off, the media attributes are gone
-        later(700, () => change(id, { state: "off", media_title: undefined, media_artist: undefined, source: undefined, source_list: undefined }));
+        later(700, () => change(id, { state: "off", media_title: undefined, media_artist: undefined, app_name: undefined, source_list: undefined }));
         break;
       case "media_player.turn_on":
-        later(900, () => change(id, { state: "idle", source: "TV", source_list: ["TV", "Netflix", "YouTube", "Disney+", "Videoland", "Muziek"] }));
+        later(900, () => change(id, { state: "idle", app_name: "TV", source_list: ["TV", "Netflix", "YouTube", "Disney+", "Videoland", "Muziek"] }));
         break;
       case "media_player.select_source":
         later(600, () => {
-          change(id, { source: data.source });
+          change(id, { app_name: data.source }); // an Apple TV reports the app as app_name, never as source
           change("binary_sensor.demo_apple_tv_keyboard_focused", { state: data.source === "YouTube" ? "on" : "off" }); // YouTube opens its search keyboard
         });
         break;

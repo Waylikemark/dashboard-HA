@@ -21,11 +21,11 @@ import DocumentSheet from "./DocumentSheet.jsx";
 import Info from "./Info.jsx";
 import PersonMap from "./PersonMap.jsx";
 import { mediumHeight, progress, settle, velocityOf, visual } from "./detents.js";
-import {
+import { effectText,
   HVAC_TEXT, domainOf, isOn, isUnavailable, canDim, canColor, canColorTemp, lampStyle, mediaCan, entityName, coverCan, kindOf, statusText, thermostatNow, momentText,
 } from "../../hass/selectors.js";
 import RemotePad from "./RemotePad.jsx";
-import { remoteOf, sourcesOf } from "../../hass/appletv.js";
+import { appOf, remoteOf, sourcesOf } from "../../hass/appletv.js";
 import { setPower, selectSource, selectOption, moveCover, toggle, setTargetTemp, setEffect, setMode, setPosition, setVolume } from "../../hass/actions.js";
 
 const DetailContext = createContext({ open: () => {}, openDocument: () => {} });
@@ -445,7 +445,7 @@ function LampControls({ e, label }) {
         <label className="detail-row">
           <span>Effect</span>
           <span className={e._requested?.effect ? "is-pending" : ""}>
-            <Select label="Effect" value={effects.includes(e.attributes.effect) ? e.attributes.effect : null} options={[...(effects.includes(e.attributes.effect) ? [] : [{ value: null, label: "Geen" }]), ...effects.map((x) => ({ value: x, label: x }))]} onChange={(x) => x && setEffect(hass, e, x)} />
+            <Select label="Effect" value={effects.includes(e.attributes.effect) ? e.attributes.effect : null} placeholder={effectText(e.attributes.effect)} options={effects.map((x) => ({ value: x, label: effectText(x) }))} onChange={(x) => setEffect(hass, e, x)} />
           </span>
         </label>
       )}
@@ -461,7 +461,7 @@ function MediaControls({ e, tile }) {
   const sources = sourcesOf(e);
   const remote = remoteOf(hass, e, tile);
   if (!power && !volume && !sources.length && !remote) return null;
-  const current = sources.includes(e.attributes.source) ? e.attributes.source : null;
+  const app = appOf(e);
   return (
     <>
       {power && (
@@ -485,9 +485,8 @@ function MediaControls({ e, tile }) {
           <span>App</span>
           <span className={e._requested?.source ? "is-pending" : ""}>
             <Select
-              label="App" value={current} placeholder="Geen app" disabled={e._requested?.source != null}
-              options={[...(current ? [] : [{ value: null, label: "Geen app" }]), ...sources.map((s) => ({ value: s, label: s }))]}
-              onChange={(v) => v && selectSource(hass, e, v)}
+              label="App" value={sources.includes(app) ? app : null} placeholder={app ?? "Kies een app"} disabled={e._requested?.source != null}
+              options={sources.map((s) => ({ value: s, label: s }))} onChange={(v) => selectSource(hass, e, v)}
             />
           </span>
         </label>
