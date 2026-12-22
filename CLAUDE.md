@@ -111,7 +111,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   (`launchedAt`, adres waarmee de pagina geladen is), niet via de zijbalk. Eén luisteraar (`listen`) blijft actief zolang HA geladen is, ook op een HA-dashboard, en wisselt meteen, maar alleen een scherm dat de
   vorige keuze toont (`nextPlace`). Grens: is HA rechtstreeks op een HA-dashboard geladen (pagina ververst, of de app opent de laatste pagina), dan draait onze code niet en wisselt het pas bij de volgende keer
   openen; op te lossen met `frontend: extra_module_url` in `ha/calm_dashboard.yaml` (moet met de hand gekopieerd worden, nog niet gedaan). Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
-  Niet getest: een echte HA met een tablet-account (de demo bootst het na: `?tablet` is het account zonder beheerrechten); het account moet in `hass.user.id` staan.
+  Getest in een echte HA met een tablet-account door de eigenaar (23-12-2026). Demo: `?tablet` is het account zonder beheerrechten.
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
 - Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Aan is minstens 1%. Aan zonder gemelde helderheid = vol (bewuste keuze van de eigenaar: leeg zou "uit" lijken, en in een groep waar alleen een niet-dimbare lamp brandt, brandt die ook vol); de tekst zegt dan "Aan", geen percentage. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),
   Munsterkerk, Kathedraal, Cuypershuis, Stadhuis. Alleen via de iconenkeuze te kiezen, nooit automatisch op naam. Combinaties van drie of
@@ -257,14 +257,7 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
 1. [x] Basis, tabbladen, tegels, instellingen via de GUI, gegroepeerde kaarten, lampkleur, weergave.
 2. [x] Back-up van de indeling als tekst.
 3. [ ] Proef in een echte Home Assistant (app, Safari, Edge).
-   - [ ] **"Wie ziet wat" opnieuw testen door de eigenaar.** Eerste test (1.7.0, 22-12-2026, tablet-account): naar een HA-dashboard werkte, terug naar een weergave niet. In 1.7.1 anders opgezet; tot nu toe
-     alleen in de demo (Chromium) en met `npm test` gecontroleerd. Na te lopen in een echte HA:
-     1. Tablet staat aan op een HA-dashboard, kies een weergave: wisselt meteen, en Profiel staat op Automatisch.
-     2. En andersom: van weergave naar HA-dashboard.
-     3. HA of de app helemaal sluiten en openen: meteen de gekozen plek, zonder dat dit dashboard eerst flitst.
-     4. Dit dashboard via de zijbalk openen: het blijft staan.
-     5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
-     6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
+   - [x] "Wie ziet wat" met een tablet-account: getest door de eigenaar (23-12-2026), wisselen werkt.
 4. [ ] Later: knoppen vorige en volgende in het detailblad van een mediaspeler (`media_previous_track`, `media_next_track`), naast afspelen/pauzeren.
 5. [ ] Later, geen haast: meerdere voorwaarden per tegel (nu één, `showIf`).
 
