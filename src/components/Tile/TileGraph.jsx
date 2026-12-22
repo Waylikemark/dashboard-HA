@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
 import { formatNumber } from "../../hass/selectors.js";
-import { fetchHistory, stats, trendRuns } from "../Detail/history.js";
+import { fetchHistory, linePath, stats, trendRuns } from "../Detail/history.js";
 
 const HOUR = 3600_000;
 const STALE = 5 * 60_000; // away longer than this: measurements were missed, so load again
@@ -55,8 +55,8 @@ export default function TileGraph({ e, hours, label }) {
   if (!s) return <div className="tile-graph"><span>Geen metingen in deze periode</span></div>;
   const pad = (s.max - s.min) * 0.12 || Math.abs(s.max) * 0.05 || 1;
   const lo = s.min - pad, hi = s.max + pad;
-  const x = (t) => (((t - start) / (newest - start)) * 300).toFixed(1);
-  const y = (v) => (100 - ((v - lo) / (hi - lo)) * 100).toFixed(1);
+  const x = (t) => (((t - start) / (newest - start)) * 300);
+  const y = (v) => (100 - ((v - lo) / (hi - lo)) * 100);
   const unit = e.attributes.unit_of_measurement ? ` ${e.attributes.unit_of_measurement}` : "";
   const period = hours > 24 ? `${hours / 24} dagen` : `${hours} uur`;
   return (
@@ -67,11 +67,11 @@ export default function TileGraph({ e, hours, label }) {
           <stop offset="1" stopColor="var(--color)" stopOpacity="0.03" />
         </linearGradient>
         {runs.map((run) => {
-          const line = run.map((p) => `${x(p.t)},${y(p.v)}`).join(" ");
+          const line = linePath(run, x, y);
           return (
             <g key={run[0].t}>
-              <polygon points={`${x(run[0].t)},100 ${line} ${x(run.at(-1).t)},100`} fill={`url(#${id})`} />
-              <polyline points={line} vectorEffect="non-scaling-stroke" />
+              <path d={`${line} V100 H${x(run[0].t).toFixed(1)} Z`} fill={`url(#${id})`} />
+              <path d={line} className="tile-graph-line" vectorEffect="non-scaling-stroke" />
             </g>
           );
         })}

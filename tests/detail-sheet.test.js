@@ -1,7 +1,7 @@
 // The detail sheet: its two heights, and which info belongs to which entity.
 import { describe, expect, it } from "vitest";
 import { mediumHeight, progress, settle, velocityOf, visual } from "../src/components/Detail/detents.js";
-import { activityRows, at, climateSeries, downsample, hasActivity, historyKind, numbers, parseClimate, parseHistory, segmentAt, shares, average, hasAverage, stats, timeline, tone } from "../src/components/Detail/history.js";
+import { activityRows, at, climateSeries, linePath, thin, hasActivity, historyKind, numbers, parseClimate, parseHistory, segmentAt, shares, average, hasAverage, stats, timeline, tone } from "../src/components/Detail/history.js";
 
 const make = (entity_id, state = "on", attributes = {}) => ({ entity_id, state, attributes });
 
@@ -101,8 +101,22 @@ describe("reading history", () => {
     const withPeak = Array.from({ length: 101 }, (_, i) => ({ t: i, v: i === 50 ? 1000 : 0 }));
     expect(stats(withPeak)).toEqual({ min: 0, max: 1000 });
     const many = Array.from({ length: 500 }, (_, i) => ({ t: i, v: i }));
-    expect(downsample(many, 50)).toHaveLength(50);
-    expect(downsample(many.slice(0, 10), 50)).toHaveLength(10);
+    expect(thin(many, 50).length).toBeLessThanOrEqual(150);
+    expect(thin(many.slice(0, 10), 50)).toHaveLength(10);
+  });
+  it("a short peak stays, at its own moment, and nothing is averaged", () => {
+    const series = Array.from({ length: 1440 }, (_, i) => ({ t: i, v: i === 700 ? 100 : i === 900 ? -5 : 10 + (i % 2) }));
+    const kept = thin(series, 60);
+    expect(kept).toContainEqual({ t: 700, v: 100 });
+    expect(kept).toContainEqual({ t: 900, v: -5 });
+    expect(kept.every((p) => series[p.t].v === p.v)).toBe(true);
+    expect(kept.map((p) => p.t)).toEqual([...kept.map((p) => p.t)].sort((a, b) => a - b));
+  });
+  it("the line stays level until the next report and never goes past a value", () => {
+    const same = (n) => n;
+    expect(linePath([{ t: 0, v: 0 }, { t: 50, v: 20 }, { t: 100, v: 20 }], same, same, 6)).toBe("M0.0,0.0 H50.0 C53.0,0.0 53.0,20.0 56.0,20.0 H100.0");
+    expect(linePath([{ t: 0, v: 0 }, { t: 50, v: 20 }, { t: 52, v: 0 }, { t: 100, v: 0 }], same, same, 6)).toContain("C51.0,0.0 51.0,20.0 52.0,20.0"); // a peak of 2 wide still reaches 20
+    expect(linePath([{ t: 0, v: 5 }, { t: 9, v: 5 }], same, same)).toBe("M0.0,5.0 H9.0");
   });
   it("the average counts how long a value lasted, not how often it was reported", () => {
     const HOUR = 3600_000;

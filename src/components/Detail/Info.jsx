@@ -4,7 +4,7 @@ import { useHass } from "../../hass/HassContext.jsx";
 import { useNow } from "../../hass/useNow.js";
 import { detailRows } from "../../hass/content.js";
 import { ACTION_TEXT, HVAC_TEXT, domainOf, formatNumber, statusText } from "../../hass/selectors.js";
-import { at, average, climateSeries, downsample, fetchActivity, fetchClimate, fetchHistory, hasActivity, hasAverage, historyKind, numbers, segmentAt, shares, stats, timeline, tone, trendRuns } from "./history.js";
+import { at, average, climateSeries, fetchActivity, fetchClimate, fetchHistory, hasActivity, hasAverage, historyKind, linePath, numbers, segmentAt, shares, stats, thin, timeline, tone, trendRuns } from "./history.js";
 import { timeTicks, unitSuffix, valueTicks } from "./axis.js";
 import { useSettings } from "../../settings/store.js";
 import Scrub from "./Scrub.jsx";
@@ -152,11 +152,11 @@ function Graph({ hass, e, allSeries, historyPoints, start, end, now }) {
       >
         <svg className="graph" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={`Laagste ${text(s.min)}, hoogste ${text(s.max)}`}>
           {runs.map((run) => {
-            const line = run.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+            const line = linePath(run, x, y);
             return (
               <g key={run[0].t}>
-                <polygon points={`${x(run[0].t).toFixed(1)},80 ${line} ${x(run.at(-1).t).toFixed(1)},80`} className="graph-fill" />
-                <polyline points={line} className="graph-line" vectorEffect="non-scaling-stroke" />
+                <path d={`${line} V80 H${x(run[0].t).toFixed(1)} Z`} className="graph-fill" />
+                <path d={line} className="graph-line" vectorEffect="non-scaling-stroke" />
               </g>
             );
           })}
@@ -199,7 +199,7 @@ function ClimateGraph({ points, start, end, now }) {
     if (segment.length) out.push({ points: segment, end });
     return out;
   };
-  const lines = segments(current).map(({ points: run }) => downsample(run, 120).map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" "));
+  const lines = segments(current).map(({ points: run, end: until }) => linePath([...thin(run, 120), { t: until, v: run.at(-1).v }], x, y));
   const steps = segments(target).map(({ points: run, end: segmentEnd }) => {
     const startPoint = run[0];
     let path = `M${x(startPoint.t).toFixed(1)},${y(startPoint.v).toFixed(1)}`;
@@ -235,7 +235,7 @@ function ClimateGraph({ points, start, end, now }) {
             {band(heating, "graph-heating")}
             {band(cooling, "graph-cooling")}
             {steps.map((path, i) => <path key={i} d={path} className="graph-target" vectorEffect="non-scaling-stroke" />)}
-            {lines.map((line, i) => <polyline key={i} points={line} className="graph-line" vectorEffect="non-scaling-stroke" />)}
+            {lines.map((line, i) => <path key={i} d={line} className="graph-line" vectorEffect="non-scaling-stroke" />)}
           </svg>
       </Scrub>
       </Axes>

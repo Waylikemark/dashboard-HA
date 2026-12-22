@@ -145,6 +145,8 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   Gemiddelde (`average`): gewogen naar tijd zoals de statistieken van HA; tijd zonder gegevens telt niet mee. Geen gemiddelde bij een meterstand (`state_class` total of total_increasing) of een richting in graden (`hasAverage`).
   Labels (`Axes` in `Info.jsx`, ronde waarden en tijden uit `Detail/axis.js`): waarden links, tijden onder, dunne hulplijnen; alleen in het detailblad, niet in tegels. Uit te zetten bij Instellingen ›
   Weergave › Grafieken (`appearance.graphLabels`, per weergave, standaard aan); uit = ook geen tijden onder de kleurenbalk. De lijn komt uit `trendRuns`: loopt door tot nu, met een gat waar niets gemeld is.
+  Tekenen (tegel, detailblad en gemeten temperatuur): `linePath` houdt de lijn vlak tot de volgende melding en gaat dan met een zachte bocht (hoogstens 7 van 300 breed) naar de nieuwe waarde, nooit eroverheen. Geen schuine of vloeiende lijn tússen metingen: die verzint waarden.
+  Veel metingen: `thin` bewaart per stukje tijd de laagste, hoogste en laatste waarde, zoals HA; nooit een gemiddelde.
   Thermostaat (`historyKind` = "climate"): één grafiek zoals in HA: gemeten temperatuur (lijn), ingestelde temperatuur (trapjes) en
   verwarmen/koelen als gekleurd vlak, alleen als de thermostaat `hvac_action` meldt. Temperaturen zijn attributen, dus deze aanvraag
   haalt attributen op (`fetchClimate`, zwaarder dan gewone geschiedenis; bij 7 d is dat de duurste). Tijd van een punt = `lu`, niet `lc`.
@@ -258,7 +260,6 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
      5. Pagina verversen of de volgende dag op een HA-dashboard, dan wisselen: werkt pas bij opnieuw openen (bekende grens). Is dat storend?
      6. De keuzelijst toont de juiste HA-dashboards; die voor beheerders staan niet bij gewone accounts.
    - [ ] **Controle "de entiteit is leidend" (22-12-2026).** Met de eigenaar één voor één bespreken, van boven naar beneden; pas bouwen na zijn keuze. Akkoord = meteen bouwen in de PR en het punt hier weghalen (de nummers blijven staan).
-     3. [ ] Korte pieken vallen weg uit de getekende lijn (`downsample`).
      4. [ ] Geschiedenis van een streamingkastje toont de titel of app van nu bij oude standen (`stateLabel`).
      5. [ ] Speaker op pauze of inactief: de tegel toont alleen titel en artiest, niet de stand (`MediaTile`).
      6. [ ] Lamp aan zonder gemelde helderheid: schuif op 100% (`brightnessPct`).
