@@ -147,13 +147,17 @@ export function average(points, end) {
 // direction in degrees, where 359° and 1° are next to each other.
 export const hasAverage = (e) => !["total", "total_increasing", "measurement_angle"].includes(e.attributes.state_class);
 
-// Logbook: newest first, only what has a time.
+// The row says that an automation or script ran, in fixed English words of Home Assistant.
+const isRun = (x) => x.state == null && ((x.domain === "script" && x.message === "started") || (x.domain === "automation" && /^triggered( by |$)/.test(x.message ?? "")));
+
+// Logbook: newest first, only what has a time. cause: who or what did it, as reported (cause.js puts it into words).
 export function activityRows(raw, limit = 15) {
   return (Array.isArray(raw) ? raw : [])
     .map((x) => ({
       t: ms(x.when ?? 0),
       state: x.state ?? null,
-      message: x.message == null ? null : String(x.message),
+      message: x.message == null ? null : isRun(x) ? "Gestart" : String(x.message),
+      cause: { user: x.context_user_id, event: x.context_event_type, entity: x.context_entity_id, name: x.context_name, state: x.context_state, source: x.context_source ?? (isRun(x) ? x.source : undefined) },
       execution: ["script", "scene", "button", "input_button"].includes(x.domain) || ["call_service", "service_call"].includes(x.event_type),
     }))
     .filter((x) => x.t > 0)
