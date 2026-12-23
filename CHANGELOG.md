@@ -3,6 +3,11 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.17.0 (23 december 2026)
+
+### Nieuw
+- **Volgorde van de tekst onder de naam:** kies je bij een tegel zelf wat er staat, dan sleep je de onderdelen nu in de volgorde die je wilt. Dat kan ook bij badges en in de ondertitel (#49).
+
 ## 1.16.0 (23 december 2026)
 
 ### Nieuw

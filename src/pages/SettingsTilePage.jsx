@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowsIn, Check, Eye, FolderSimple, HandTap, Plus, Stack, TextAa, TextT, X } from "@phosphor-icons/react";
+import { ArrowsIn, Check, Eye, FolderSimple, HandTap, Plus, Stack, TextAa, X } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import Glass from "../components/Glass/Glass.jsx";
 import SortableList from "../components/SortableList/SortableList.jsx";
@@ -18,7 +18,7 @@ import { NO_REMOTE, remoteOf } from "../hass/appletv.js";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack, useNavigate } from "../hass/navigation.js";
 import { domainOf, entityName, mediaCan } from "../hass/selectors.js";
-import { contentOptions } from "../hass/content.js";
+import ContentChoice from "../components/ContentChoice/ContentChoice.jsx";
 import { entityIcon } from "../icons/index.js";
 import SettingsF1Page from "./SettingsF1Page.jsx";
 import Guard from "../components/Guard/Guard.jsx";
@@ -172,7 +172,6 @@ function SizePanel({ hass, tile, e, ids, update }) {
 function LookPanel({ hass, tile, e, update, set }) {
   const kind = kindOfTile(tile);
   const content = tile.content;
-  const options = e ? contentOptions(hass, e) : [];
   const setContent = (list) => update(({ content: _removed, ...x }) => (list ? { ...x, content: list } : x));
   const graph = visibleControls(tile, e).includes("graph");
   const ownColor = graph || e && ["toggle", "cover", "vacuum"].includes(kind) && domainOf(tile.entity) !== "light";
@@ -182,25 +181,8 @@ function LookPanel({ hass, tile, e, update, set }) {
         <FieldRow icon={TextAa} label="Naam" value={tile.name ?? ""} placeholder={tileName(hass, { ...tile, name: "" })} onChange={(t) => set("name", t)} />
       </Section>
       {e && (
-        <Section title="Tekst onder de naam" note={content?.length ? "Meldt het apparaat iets even niet, dan blijft het weg." : undefined}>
-          <Segmented
-            label="Tekst onder de naam" value={!content ? "default" : content.length ? "custom" : "none"}
-            options={[{ value: "default", label: "Standaard" }, { value: "custom", label: "Zelf kiezen" }, { value: "none", label: "Geen" }]}
-            onChange={(v) => setContent({ custom: content?.length ? content : ["state"], none: [] }[v])}
-          />
-          {content?.length > 0 && (
-            <ListGroup
-              rows={[...options].map((o) => ({
-                icon: TextT, tone: content.includes(o.id) ? "blue" : "gray", label: o.label,
-                value: (
-                  <Switch
-                    checked={content.includes(o.id)} label={o.label}
-                    onChange={(on) => setContent(on ? [...content, o.id] : content.filter((x) => x !== o.id))}
-                  />
-                ),
-              }))}
-            />
-          )}
+        <Section title="Tekst onder de naam" note={content?.length ? "Sleep aan het greepje voor de volgorde. Meldt het apparaat iets even niet, dan blijft het weg." : undefined}>
+          <ContentChoice e={e} content={content} label="Tekst onder de naam" none="Geen" onChange={setContent} />
         </Section>
       )}
       {ownColor && (
