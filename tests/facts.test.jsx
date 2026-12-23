@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { settle, withRequested, expectState } from "../src/hass/requested.js";
 import { selectOption, playPause, moveCover, toggle, turn, execute, setTargetTemp, setBrightness, setColor, setMode, setPosition, setVolume, selectSource, setPower } from "../src/hass/actions.js";
-import { contentText } from "../src/hass/content.js";
+import { contentChoice, contentText } from "../src/hass/content.js";
 import { brightnessPct, hsColor, kelvin, currentColor, statusText, thermostatNow, momentText, isAssumed, stepsVolume } from "../src/hass/selectors.js";
 import { HassProvider } from "../src/hass/HassContext.jsx";
 import Tile from "../src/components/Tile/Tile.jsx";
@@ -253,5 +253,21 @@ describe("a device that never reports back", () => {
   it("keeps the volume buttons when a player is only assumed to be off", () => {
     expect(stepsVolume(make("media_player.a", "off", { supported_features: 1024, assumed_state: true }))).toBe(true);
     expect(stepsVolume(make("media_player.a", "off", { supported_features: 1024 }))).toBe(false);
+  });
+});
+
+describe("order of the text below the name", () => {
+  const e = { ...make("climate.a", "heat", { current_temperature: 20.4, humidity: 50 }), last_changed: "2026-12-23T10:00:00Z" };
+  it("follows the order you chose", () => {
+    expect(contentText({}, e, ["attr:humidity", "attr:current_temperature"], "x")).toBe("50 · 20,4°");
+    expect(contentText({}, e, ["attr:current_temperature", "attr:humidity"], "x")).toBe("20,4° · 50");
+  });
+  it("offers what you chose first, in your order, then the rest", () => {
+    const { chosen, rest } = contentChoice({}, e, ["attr:humidity", "state"]);
+    expect(chosen.map((o) => o.label)).toEqual(["Vochtigheid", "Stand"]);
+    expect(rest.map((o) => o.id)).toEqual(["changed", "attr:current_temperature"]);
+  });
+  it("keeps something in the list that the device does not report now", () => {
+    expect(contentChoice({}, e, ["attr:battery_level", "area"]).chosen).toEqual([{ id: "attr:battery_level", label: "Batterij" }, { id: "area", label: "Ruimte" }]);
   });
 });

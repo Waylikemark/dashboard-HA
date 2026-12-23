@@ -1,14 +1,13 @@
-import { Eye, TextAa, TextT } from "@phosphor-icons/react";
+import { Eye, TextAa } from "@phosphor-icons/react";
 import Section from "../components/Section/Section.jsx";
 import ListGroup from "../components/ListGroup/ListGroup.jsx";
-import Segmented from "../components/controls/Segmented/Segmented.jsx";
 import Switch from "../components/controls/Switch/Switch.jsx";
 import { useHass } from "../hass/HassContext.jsx";
 import { useGoBack } from "../hass/navigation.js";
 import { entityName } from "../hass/selectors.js";
 import { useNow } from "../hass/useNow.js";
 import { Badge, SubtitleItem } from "../components/TabHeader/TabHeader.jsx";
-import { contentOptions } from "../hass/content.js";
+import ContentChoice from "../components/ContentChoice/ContentChoice.jsx";
 import { entityIcon } from "../icons/index.js";
 import { badgesOf, showsName, subtitleOf } from "../settings/header.js";
 import { setBadges, setSubtitle, tabsFrom } from "../settings/layout.js";
@@ -32,7 +31,6 @@ export default function SettingsHeaderItemPage({ tabId, kind, itemId }) {
   const update = (fn) => save(hass, tabId, list.map((x) => (x.id === itemId ? fn(x) : x)));
   const set = (key, value) => update(({ [key]: _old, ...x }) => (value === undefined || value === "" ? x : { ...x, [key]: value }));
   const content = item?.content;
-  const options = e ? contentOptions(hass, e) : [];
   const setContent = (next) => update(({ content: _old, ...x }) => (next ? { ...x, content: next } : x));
   return (
     <SettingsScreen title={item ? item.name || (e ? entityName(e) : item.entity) : "Onderdeel"} subtitle={badges ? "Badge" : "Ondertitel"} backTo={to} exists={Boolean(item)}>
@@ -58,26 +56,9 @@ export default function SettingsHeaderItemPage({ tabId, kind, itemId }) {
           </Section>
           {e && (
             <Section
-              title="Wat er staat" note={content?.length ? "Meldt het apparaat iets even niet, dan blijft het weg. Is het apparaat zelf niet bereikbaar, dan staat dat er altijd." : undefined}
+              title="Wat er staat" note={content?.length ? "Sleep aan het greepje voor de volgorde. Meldt het apparaat iets even niet, dan blijft het weg. Is het apparaat zelf niet bereikbaar, dan staat dat er altijd." : undefined}
             >
-              <Segmented
-                label="Wat er staat" value={!content ? "default" : content.length ? "custom" : "none"}
-                options={[{ value: "default", label: "Standaard" }, { value: "custom", label: "Zelf kiezen" }, { value: "none", label: "Niets" }]}
-                onChange={(v) => setContent({ custom: content?.length ? content : ["state"], none: [] }[v])}
-              />
-              {content?.length > 0 && (
-                <ListGroup
-                  rows={options.map((o) => ({
-                    icon: TextT, tone: content.includes(o.id) ? "blue" : "gray", label: o.label,
-                    value: (
-                      <Switch
-                        checked={content.includes(o.id)} label={o.label}
-                        onChange={(on) => setContent(on ? [...content, o.id] : content.filter((x) => x !== o.id))}
-                      />
-                    ),
-                  }))}
-                />
-              )}
+              <ContentChoice e={e} content={content} label="Wat er staat" none="Niets" onChange={setContent} />
             </Section>
           )}
           <Section title="Icoon">

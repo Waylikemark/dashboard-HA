@@ -42,6 +42,14 @@ export function contentOptions(hass, e) {
   ].filter(Boolean);
 }
 
+// What you chose, in your order, and what is left to choose. Something you chose that the device does not report right now stays in the list,
+// otherwise you could not move or remove it.
+export function contentChoice(hass, e, content) {
+  const options = contentOptions(hass, e);
+  const find = (id) => options.find((o) => o.id === id) ?? { id, label: { changed: "Laatst veranderd", updated: "Laatst bijgewerkt", area: "Ruimte" }[id] ?? NAMES[id.replace("attr:", "")] ?? id.replace("attr:", "").replaceAll("_", " ") };
+  return { chosen: (content ?? []).map(find), rest: options.filter((o) => !content?.includes(o.id)) };
+}
+
 function partText(hass, e, id, now) {
   if (id === "state") return statusText(hass, e, now);
   if (id === "changed") return ago(e.last_changed, now);
