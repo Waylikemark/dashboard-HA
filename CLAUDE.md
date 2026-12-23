@@ -146,6 +146,8 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   activiteit. Details (`detailRows` in `hass/content.js`): eerst wat bij dat soort apparaat hoort, daarna de rest. Alles komt uit
   `history/history_during_period` en `logbook/get_events` via `hass.callWS`; lukt dat niet, dan staat er "niet beschikbaar",
   nooit iets verzonnen. Perioden: 6 u / 24 u / 7 d.
+  Oorzaak bij activiteit (`Detail/cause.js`): komt mee in het antwoord van het logboek (`context_*`, `source`), niets extra's opvragen. Zoals HA, plus wat de automatisering startte. Niets gemeld (knop aan de muur, sensor) = geen tekst, nooit raden.
+  Namen van personen ziet iedereen (`user_id` van `person.*`, zoals HA), die van andere accounts alleen een beheerder (`config/auth/list`); anders "een ander account". HA bewaart het logboek ongeveer 5 s later, dus na een wijziging vragen we het na 7 s nog eens op (`useSaved`).
   Gemiddelde (`average`): gewogen naar tijd zoals de statistieken van HA; tijd zonder gegevens telt niet mee. Geen gemiddelde bij een meterstand (`state_class` total of total_increasing) of een richting in graden (`hasAverage`).
   Zolang het blad openstaat loopt de geschiedenis door: nieuwe meldingen komen erbij (`useAdded`) en de periode schuift mee; na meer dan 5 minuten slapen opnieuw laden (`hass/useWoke.js`, ook voor de tegel).
   Bij een andere periode blijft de vorige grafiek staan, met zijn eigen tijdas, tot de nieuwe binnen is (`Detail/useRemote.js`): een leeg vlak ertussen maakte het blad korter, zodat het versprong (gemeld door de eigenaar).

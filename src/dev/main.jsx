@@ -329,8 +329,15 @@ function logbook(msg) {
   const other = { up: "down", online: "offline", on: "off", off: "on", open: "closed", closed: "open" }[current] ?? "unavailable";
   const action = /^(script|scene|button|input_button)\./.test(id);
   const rows = action
-    ? [{ when: (end - 3 * 3600000) / 1000 }, { when: (end - 20 * 60000) / 1000 }]
-    : [{ when: (end - 17 * 3600000) / 1000, state: other }, { when: (end - 16 * 3600000) / 1000, state: current }, { when: (end - 95 * 60000) / 1000, state: other }, { when: (end - 90 * 60000) / 1000, state: current }];
+    ? [{ when: (end - 3 * 3600000) / 1000, context_user_id: "demo-guest" }, { when: (end - 20 * 60000) / 1000, context_user_id: "demo-admin" }]
+    : [
+        { when: (end - 17 * 3600000) / 1000, state: other },
+        { when: (end - 16 * 3600000) / 1000, state: current, context_event_type: "automation_triggered", context_name: "Avondlicht", context_source: "sunset" },
+        { when: (end - 5 * 3600000) / 1000, state: other, context_event_type: "homekit_state_change", context_domain: "homekit", context_name: "HomeKit" },
+        { when: (end - 4 * 3600000) / 1000, state: current, context_event_type: "call_service", context_domain: "light", context_service: "turn_on", context_user_id: "demo-tablet" },
+        { when: (end - 95 * 60000) / 1000, state: other, context_event_type: "automation_triggered", context_name: "Licht bij beweging", context_source: "state of person.demo_sam" },
+        { when: (end - 90 * 60000) / 1000, state: current, context_event_type: "call_service", context_domain: "light", context_service: "turn_on", context_user_id: "demo-admin" },
+      ];
   return new Promise((r) => setTimeout(() => r(rows), 150));
 }
 

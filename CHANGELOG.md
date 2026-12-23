@@ -3,6 +3,15 @@
 Nieuwste bovenaan. Iets nieuws verhoogt het middelste nummer (1.7.0 → 1.8.0), een reparatie het laatste (1.7.0 → 1.7.1).
 Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit dashboard.
 
+## 1.16.0 (23 december 2026)
+
+### Nieuw
+- **Wie of wat deed het?** Bij Activiteit in het detailblad staat nu onder elke regel de oorzaak, als Home Assistant die weet: wie het deed, welke automatisering of welk script, en bij een automatisering ook waardoor die startte (#48).
+
+### Opgelost
+- **Activiteit** toont een actie nu ook als je hem uitvoert terwijl het blad openstaat. Eerst ontbrak de laatste regel vaak (#48).
+- Bij een script of automatisering stond er Engelse tekst ("started"); dat is nu "Gestart" (#48).
+
 ## 1.15.3 (22 december 2026)
 
 ### Opgelost

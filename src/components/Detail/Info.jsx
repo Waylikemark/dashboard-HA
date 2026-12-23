@@ -10,6 +10,7 @@ import { timeTicks, unitSuffix, valueTicks } from "./axis.js";
 import { isStreamer, streamerPast } from "../../hass/appletv.js";
 import { useSettings } from "../../settings/store.js";
 import Scrub from "./Scrub.jsx";
+import { causeText, loadAccounts, userNames } from "./cause.js";
 import { useRemote } from "./useRemote.js";
 
 const RANGES = [{ value: 6, label: "6 u" }, { value: 24, label: "24 u" }, { value: 168, label: "7 d" }];
@@ -291,9 +292,35 @@ function History({ e, kind, now, mode }) {
   );
 }
 
+// Home Assistant saves what happened with a delay of about five seconds, so right after a change the last row is not there yet. The number
+// this returns goes up when it should be.
+const SAVED_MS = 7000;
+function useSaved(e) {
+  const [n, setN] = useState(0);
+  const at = Date.parse(e.last_changed);
+  useEffect(() => {
+    const wait = at + SAVED_MS - Date.now();
+    if (!(wait > 0)) return undefined;
+    const t = setTimeout(() => setN((x) => x + 1), Math.min(wait, SAVED_MS));
+    return () => clearTimeout(t);
+  }, [at]);
+  return n;
+}
+
+const Cause = ({ text }) => (text ? <small>{text}</small> : null);
+
 function Activity({ e, now }) {
   const { hass } = useHass();
-  const { data, failed } = useRemote(() => fetchActivity(hass, e.entity_id, Date.now() - 24 * HOUR, Date.now()), [e.entity_id, e.last_changed], e.entity_id);
+  const saved = useSaved(e);
+  const { data, failed } = useRemote(() => fetchActivity(hass, e.entity_id, Date.now() - 24 * HOUR, Date.now()), [e.entity_id, e.last_changed, e.attributes.last_triggered, saved], e.entity_id);
+  const [accounts, setAccounts] = useState(null);
+  const names = userNames(hass, accounts);
+  const stranger = Boolean(data?.some((row) => row.cause.user && !names.has(row.cause.user)));
+  useEffect(() => {
+    let current = true;
+    if (stranger) loadAccounts(hass).then((list) => current && setAccounts(list));
+    return () => void (current = false);
+  }, [stranger]); // eslint-disable-line react-hooks/exhaustive-deps
   const domain = domainOf(e.entity_id);
   if (failed) return <Section title="Activiteit"><p className="detail-empty">Activiteit is nu niet beschikbaar.</p></Section>;
   if (!data) return <Section title="Activiteit"><div className="detail-skeleton" /></Section>;
@@ -304,7 +331,10 @@ function Activity({ e, now }) {
           {data.map((row) => (
             <li key={`${row.t}-${row.state}-${row.message}`}>
               <i style={{ background: row.state ? `var(--${tone(row.state, domain)})` : "var(--blue)" }} className={row.state === "unavailable" ? "is-unavailable" : ""} />
-              <span>{row.message ?? (row.state ? stateLabel(hass, e, row.state) : row.execution ? "Uitgevoerd" : "Activiteit")}</span>
+              <span>
+                {row.message ?? (row.state ? stateLabel(hass, e, row.state) : row.execution ? "Uitgevoerd" : "Activiteit")}
+                <Cause text={causeText(hass, row, e.entity_id, names)} />
+              </span>
               <time>{dayTime(row.t, now)}</time>
             </li>
           ))}

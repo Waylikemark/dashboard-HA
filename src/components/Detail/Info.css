@@ -44,6 +44,9 @@
 .stats dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .activity { list-style: none; margin: 0; padding: 0; border-radius: 16px; background: var(--pressed); }
+.activity li { padding-block: 9px; box-sizing: border-box; }
+.activity span { min-width: 0; overflow-wrap: anywhere; }
+.activity small { display: block; margin-top: 1px; font-size: 13px; line-height: 17px; color: var(--label-2); }
 .activity time { margin-left: auto; font-size: 14px; color: var(--label-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .detail-list { margin: 0; border-radius: 16px; background: var(--pressed); }
