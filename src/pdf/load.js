@@ -8,7 +8,7 @@ const library = () =>
 
 export async function fetchPdf(hass, url) {
   if (files.has(url)) return files.get(url).slice();
-  const { content } = await hass.callWS({ type: "calm_dashboard/pdf", url }); // custom_components/calm_dashboard/__init__.py
+  const { content } = await hass.callWS({ type: "rura_dash/pdf", url }); // custom_components/rura_dash/__init__.py
   const bytes = Uint8Array.from(atob(content), (c) => c.charCodeAt(0));
   files.set(url, bytes);
   if (files.size > KEEP) files.delete(files.keys().next().value);

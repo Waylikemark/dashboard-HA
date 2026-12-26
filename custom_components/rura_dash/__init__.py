@@ -22,7 +22,7 @@ from .const import DOMAIN, FILES_URL, FOLDER, LOADER, PANEL_PATH
 
 @callback
 def async_page_exists(hass: HomeAssistant) -> bool:
-    """Return if something else already uses our address, usually the old installation by hand (panel_custom in YAML)."""
+    """Return if something else already uses our address."""
     return PANEL_PATH in hass.data.get(frontend.DATA_PANELS, {})
 
 
@@ -44,8 +44,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_PATH,
-        webcomponent_name="calm-dashboard",
-        sidebar_title="Dashboard",
+        webcomponent_name="rura-dash",
+        sidebar_title="Rura Dash",
         sidebar_icon="mdi:view-dashboard",
         module_url=f"{FILES_URL}/{LOADER}?v={version}",
         handle_safe_area=True,

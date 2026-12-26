@@ -36,4 +36,4 @@ jobs:
           kind=--prerelease
           if [ -z "$(gh release list --limit 1)" ]; then kind=--latest; fi
           node scripts/release-notes.mjs > notes.md
-          gh release create "$version" calm_dashboard.zip --target "$GITHUB_SHA" --title "$version" --notes-file notes.md "$kind"
+          gh release create "$version" rura_dash.zip --target "$GITHUB_SHA" --title "$version" --notes-file notes.md "$kind"

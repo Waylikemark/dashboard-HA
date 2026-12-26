@@ -29,7 +29,7 @@ class SameSite(urllib.request.HTTPRedirectHandler):
 
 def fetch(url, opener=None):
     opener = opener or urllib.request.build_opener(SameSite)
-    request = urllib.request.Request(checked(url), headers={"User-Agent": "Mozilla/5.0 (compatible; calm-dashboard)", "Accept": "application/pdf"})
+    request = urllib.request.Request(checked(url), headers={"User-Agent": "Mozilla/5.0 (compatible; rura-dash)", "Accept": "application/pdf"})
     with opener.open(request, timeout=20) as response:
         content = response.read(MAX_BYTES + 1)
     if len(content) > MAX_BYTES:

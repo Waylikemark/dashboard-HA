@@ -7,7 +7,7 @@ import { resetEdges } from "./hass/edges.js";
 // Home Assistant creates this element and sets four properties:
 // hass (the complete state of your home), narrow, route and panel.
 // On every change the property is set again, and we render again.
-class CalmDashboard extends HTMLElement {
+class RuraDash extends HTMLElement {
   constructor() {
     super();
     // Our own isolated box (shadow DOM): our CSS and that of Home Assistant
@@ -72,6 +72,6 @@ class CalmDashboard extends HTMLElement {
   }
 }
 
-if (!customElements.get("calm-dashboard")) {
-  customElements.define("calm-dashboard", CalmDashboard);
+if (!customElements.get("rura-dash")) {
+  customElements.define("rura-dash", RuraDash);
 }

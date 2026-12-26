@@ -7,6 +7,7 @@ Welke versie je hebt, staat in het dashboard bij Instellingen › Versie van dit
 
 ### Nieuw
 - **Installeren en bijwerken via de Marketplace** van Home Assistant (voorheen HACS), in plaats van bestanden kopiëren. Je krijgt een melding als er een nieuwe versie is, leest wat er verandert en kunt terug naar een oudere versie (#50).
+- **Het dashboard heet nu Rura Dash.** Het adres is `/rura-dash` in plaats van `/calm`; je indeling blijft gewoon staan (#50).
 
 ### Let op
 - De oude manier (`update.py`, `calm_dashboard.yaml` en het seintje van GitHub) stopt hiermee. Heb je het dashboard zo geïnstalleerd, volg dan één keer "Overstappen van de oude installatie" in de README. Je indeling blijft bewaard (#50).

@@ -1,13 +1,13 @@
 {
-  "domain": "calm_dashboard",
-  "name": "Calm Dashboard",
+  "domain": "rura_dash",
+  "name": "Rura Dash",
   "codeowners": ["@Waylikemark"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
-  "documentation": "https://github.com/Waylikemark/dashboard-HA",
+  "documentation": "https://github.com/Waylikemark/rura-dash",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/Waylikemark/dashboard-HA/issues",
+  "issue_tracker": "https://github.com/Waylikemark/rura-dash/issues",
   "single_config_entry": true,
   "version": "0.0.0"
 }

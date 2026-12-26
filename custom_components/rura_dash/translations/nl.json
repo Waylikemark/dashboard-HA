@@ -7,12 +7,12 @@
       }
     },
     "abort": {
-      "page_exists": "Er is al een pagina met het adres /calm. Dat is meestal de oude installatie met de hand: verwijder calm_dashboard.yaml uit de map packages, herstart Home Assistant en probeer het opnieuw."
+      "page_exists": "Er is al een pagina met het adres /rura-dash. Geef die een ander adres, herstart Home Assistant en probeer het opnieuw."
     }
   },
   "exceptions": {
     "page_exists": {
-      "message": "Er is al een pagina met het adres /calm, meestal de oude installatie met de hand. Verwijder calm_dashboard.yaml uit de map packages en herstart Home Assistant."
+      "message": "Er is al een pagina met het adres /rura-dash. Geef die een ander adres, herstart Home Assistant en probeer het opnieuw."
     },
     "no_files": {
       "message": "De bestanden van het dashboard ontbreken. Download het opnieuw in de Marketplace en kies een versie, niet de tak main."

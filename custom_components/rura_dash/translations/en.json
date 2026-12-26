@@ -7,12 +7,12 @@
       }
     },
     "abort": {
-      "page_exists": "There already is a page at the address /calm. Usually that is the old installation by hand: remove calm_dashboard.yaml from the packages folder, restart Home Assistant and try again."
+      "page_exists": "There already is a page at the address /rura-dash. Give that one another address, restart Home Assistant and try again."
     }
   },
   "exceptions": {
     "page_exists": {
-      "message": "There already is a page at the address /calm, usually the old installation by hand. Remove calm_dashboard.yaml from the packages folder and restart Home Assistant."
+      "message": "There already is a page at the address /rura-dash. Give that one another address, restart Home Assistant and try again."
     },
     "no_files": {
       "message": "The files of the dashboard are missing. Download it again in the Marketplace and choose a version, not the main branch."

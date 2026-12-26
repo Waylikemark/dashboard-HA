@@ -8,7 +8,7 @@ from . import async_page_exists
 from .const import DOMAIN
 
 
-class CalmDashboardConfigFlow(ConfigFlow, domain=DOMAIN):
+class RuraDashConfigFlow(ConfigFlow, domain=DOMAIN):
     """Asks for a confirmation only."""
 
     VERSION = 1
@@ -19,4 +19,4 @@ class CalmDashboardConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="page_exists")
         if user_input is None:
             return self.async_show_form(step_id="user")
-        return self.async_create_entry(title="Calm Dashboard", data={})
+        return self.async_create_entry(title="Rura Dash", data={})

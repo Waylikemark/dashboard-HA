@@ -1,4 +1,4 @@
-# Dashboard voor Home Assistant (iOS-stijl, overzichtelijk)
+# Rura Dash: dashboard voor Home Assistant (iOS-stijl, overzichtelijk)
 
 Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als beslissingen veranderen.
 
@@ -76,7 +76,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   bij een herhaling), anders het schema (vanaf een kwartier voor de start); nog niet bekend = blokken met `when` nog niet tonen. Race control komt uit het hele logboek (`race_control_log/get` plus events), want de dataset heeft maar vijf berichten; berichten blijven Engels.
   Tv-vertraging (`f1/delay.js`) gaat via vier entiteiten, opgezocht met `f1_sensor/entities` (namen verschillen per installatie), en geldt voor alle schermen. Meten kan alleen als het zin heeft: vóór de start op de start, tijdens race of sprint op de volgende ronde.
   Nog niet getest met een echte sessie (winterstop; eerste race 14 maart 2027). FIA-documenten (`f1/documents.js`): tikken opent de pdf in `Detail/DocumentSheet.jsx`, een eigen blad op volle hoogte. We tekenen de pagina's
-  zelf (`src/pdf/`, pdf.js): in een `iframe` toont een iPhone alleen de eerste pagina en kun je niet zoomen (gemeld door de eigenaar op 1.13.0). HA haalt de pdf op (websocket-opdracht `calm_dashboard/pdf` → `pdf.py` van de integratie, alleen fia.com, komt als base64 terug), want een browser
+  zelf (`src/pdf/`, pdf.js): in een `iframe` toont een iPhone alleen de eerste pagina en kun je niet zoomen (gemeld door de eigenaar op 1.13.0). HA haalt de pdf op (websocket-opdracht `rura_dash/pdf` → `pdf.py` van de integratie, alleen fia.com, komt als base64 terug), want een browser
   mag geen bestanden van een andere site lezen. pdf.js (2,4 MB) is een los bestand (`vite.pdf.config.js`, gebouwd vóór het dashboard), pas geladen bij het openen; het gaat mee in de zip. Ontbreekt een van de twee, dan valt het blad terug
   op de `iframe` (zonder `sandbox`, want Chrome toont daarin geen pdf), met een uitleg. Alleen https-links naar fia.com (`safeUrl`). Alleen pagina's in de buurt van het beeld zijn getekend (geheugen van een iPhone). Demo: `?f1=nopdf` = HA kan de pdf niet ophalen.
   Documenten lopen niet mee met de tv-vertraging.
@@ -265,11 +265,12 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
 
 ## Uitrollen naar Home Assistant
 Eén manier voor iedereen, ook voor de eigenaar: de Marketplace van HA (voorheen HACS), als eigen repository (besluit 26-12-2026).
-- `custom_components/calm_dashboard/` is een kleine integratie: zet de pagina in de zijbalk (`/calm`, component `calm-dashboard`; niet wijzigen) en haalt pdf's op. Het dashboard zelf zit in de map `www`,
+- `custom_components/rura_dash/` is een kleine integratie: zet de pagina in de zijbalk (`/rura-dash`, component `rura-dash`; niet wijzigen) en haalt pdf's op. Het dashboard zelf zit in de map `www`,
   die alleen in de zip van een release bestaat (`scripts/package.sh`). Versie in `manifest.json` van de repo is altijd 0.0.0; de zip krijgt die uit `package.json`.
 - Merge naar `main` → GitHub test, bouwt en maakt release `v<versie>` als **pre-release** (`build.yml`). De eigenaar heeft testversies aan staan, anderen (zoals zijn ouders) niet. Vrijgeven = het vinkje
   "Set as a pre-release" uitzetten. **Dat doet de eigenaar, of Claude alleen als hij erom vraagt.** Bestaat de versie al, dan gebeurt er niets.
 - HA vraagt na elke update om een herstart. Alleen nodig als er Python in `custom_components/` wijzigt; **zet dat dan bij die versie in `CHANGELOG.md`** ("Herstart nodig"). Verder leest de lader bij elk openen het versiebestand.
+- Naam sinds 26-12-2026: Rura Dash (Rura = Latijn voor de Roer), eerst Calm Dashboard. **De opslag houdt de oude naam**: `calm_dashboard` in HA, `calm-dashboard-settings` en `calm-dashboard-map` in de browser. Nooit wijzigen, anders is ieders indeling weg.
 - De tekst van een release is het bovenste stuk van `CHANGELOG.md`.
 - De integratie is nog niet in een echte HA getest (alleen vergeleken met de broncode van HA).
 

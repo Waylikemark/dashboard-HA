@@ -1,4 +1,6 @@
-# Dashboard voor Home Assistant
+# Rura Dash
+
+Dashboard voor Home Assistant. *Rura* is de Latijnse naam van de Roer, de rivier waar Roermond naar genoemd is.
 
 Een rustig dashboard in iOS-stijl als eigen pagina in Home Assistant (`panel_custom`, React + Vite).
 
@@ -27,10 +29,10 @@ Je ziet dan een verzonnen huis. Wat je instelt, blijft in je browser.
 
 Het dashboard komt naast je bestaande dashboards te staan. Je installeert het met de Marketplace, die in Home Assistant zit.
 
-1. Ga naar **Instellingen › Marketplace** en voeg in het menu een eigen repository toe: `https://github.com/Waylikemark/dashboard-HA`,
+1. Ga naar **Instellingen › Marketplace** en voeg in het menu een eigen repository toe: `https://github.com/Waylikemark/rura-dash`,
    soort *Integratie*.
-2. Open **Calm Dashboard** en download het. Vraagt Home Assistant om een herstart, doe die dan.
-3. Ga naar **Instellingen › Apparaten en diensten › Integratie toevoegen** en kies **Calm Dashboard**. Daarna staat **Dashboard** in de zijbalk.
+2. Open **Rura Dash** en download het. Vraagt Home Assistant om een herstart, doe die dan.
+3. Ga naar **Instellingen › Apparaten en diensten › Integratie toevoegen** en kies **Rura Dash**. Daarna staat **Rura Dash** in de zijbalk.
 4. Open het dashboard en voeg via het tandwiel rechtsboven je tabbladen en tegels toe. Dat kan alleen als beheerder.
 
 ## Overstappen van de oude installatie
@@ -39,9 +41,11 @@ Alleen nodig als je het dashboard vóór versie 1.18.0 met de hand hebt geïnsta
 Home Assistant zelf en blijft bewaard.
 
 1. Maak een back-up van Home Assistant, en kopieer de tekst bij Instellingen › Back-up van het dashboard.
-2. Doe stap 1 en 2 van *Installeren*. Het oude dashboard blijft nog gewoon werken.
-3. Verwijder `/config/packages/calm_dashboard.yaml` en herstart Home Assistant. Het dashboard is nu even weg.
-4. Doe stap 3 van *Installeren* en open het dashboard. Bij Instellingen › Versie van dit dashboard staat 1.18.0 of hoger.
+2. Volg alle stappen van *Installeren*. Het nieuwe dashboard komt naast het oude te staan, met dezelfde indeling: beide gebruiken dezelfde opslag.
+3. Open **Rura Dash** en kijk of alles klopt. Bij Instellingen › Versie van dit dashboard staat 1.18.0 of hoger.
+4. Opent Home Assistant met het oude dashboard, kies dan in het nieuwe bij Instellingen › Weergaven *Open Home Assistant met dit dashboard*.
+   Pas eigen links en snelkoppelingen aan: het adres is nu `/rura-dash` in plaats van `/calm`.
+5. Verwijder `/config/packages/calm_dashboard.yaml` en herstart Home Assistant. Het oude dashboard is nu weg.
 
 Werkt alles, dan kan dit weg:
 
@@ -54,8 +58,8 @@ Werkt alles, dan kan dit weg:
 | GitHub › Settings › Webhooks | de webhook naar je Home Assistant |
 | Cloudflare › IP access rules | de regels voor GitHub, als je ze alleen hiervoor had gemaakt |
 
-Een tegel met het script *Dashboard bijwerken* toont daarna "Niet gevonden"; haal die weg. Werkt het niet? Zet `calm_dashboard.yaml` terug,
-verwijder de integratie en herstart: dan heb je het oude dashboard weer.
+Een tegel met het script *Dashboard bijwerken* toont daarna "Niet gevonden"; haal die weg. Werkt het niet? Zet `calm_dashboard.yaml` terug
+en herstart: dan heb je het oude dashboard weer.
 
 ## Weergaven en accounts
 

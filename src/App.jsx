@@ -67,7 +67,7 @@ export default function App() {
   useSettingsSync(hass);
   const { known, values } = useSettings();
   const inSettings = segments[0] === "settings";
-  const leaving = useStartPage(hass, panel?.url_path ?? "calm", (path) => navigateTo(`/${path}`, { replace: true }));
+  const leaving = useStartPage(hass, panel?.url_path ?? "rura-dash", (path) => navigateTo(`/${path}`, { replace: true }));
 
   // Light or dark, also for the edges of Home Assistant around it (see hass/edges.js).
   const mode = useColorMode(values.appearance.mode);

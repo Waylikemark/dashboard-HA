@@ -25,7 +25,7 @@ describe("fetching a pdf through Home Assistant", () => {
     first.fill(0); // pdf.js takes the bytes away
     expect(String.fromCharCode(...(await fetchPdf({ callWS }, "https://www.fia.com/a.pdf")))).toBe("%PDF-");
     expect(callWS).toHaveBeenCalledTimes(1);
-    expect(callWS).toHaveBeenCalledWith({ type: "calm_dashboard/pdf", url: "https://www.fia.com/a.pdf" });
+    expect(callWS).toHaveBeenCalledWith({ type: "rura_dash/pdf", url: "https://www.fia.com/a.pdf" });
   });
   it("fails when Home Assistant could not get it, and does not remember that", async () => {
     const callWS = vi.fn(() => Promise.reject(new Error("De FIA gaf fout 404")));
