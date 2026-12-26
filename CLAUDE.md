@@ -272,7 +272,9 @@ Eén manier voor iedereen, ook voor de eigenaar: de Marketplace van HA (voorheen
 - HA vraagt na elke update om een herstart. Alleen nodig als er Python in `custom_components/` wijzigt; **zet dat dan bij die versie in `CHANGELOG.md`** ("Herstart nodig"). Verder leest de lader bij elk openen het versiebestand.
 - Naam sinds 26-12-2026: Rura Dash (Rura = Latijn voor de Roer), eerst Calm Dashboard. **De opslag houdt de oude naam**: `calm_dashboard` in HA, `calm-dashboard-settings` en `calm-dashboard-map` in de browser. Nooit wijzigen, anders is ieders indeling weg.
 - De tekst van een release is het bovenste stuk van `CHANGELOG.md`.
-- De integratie is nog niet in een echte HA getest (alleen vergeleken met de broncode van HA).
+- Getest in een tijdelijke HA 2026.12.3 (26-12-2026): toevoegen naast de oude installatie, overstappen, bijwerken zonder herstart, herladen, verwijderen, foutmeldingen, en hassfest zonder fouten.
+  Nog niet getest: installeren en bijwerken via de Marketplace zelf (kan pas met een release) en het maken van die release.
+  Zelf nog eens hassfest draaien: `python -m script.hassfest --action validate --integration-path <map>` vanuit de broncode van HA, met het pakket `packages/hassfest` geïnstalleerd.
 
 Draaien: `npm run dev` (demohuis, of je eigen huis uit `local/mockHome.js`; `?demo` = altijd demohuis, `?error` = HA weigert alles,
 `?alarm`, `?fast`, `?guest`, `?tablet`, `?nomap`, `?f1=...`, `?old` = HA zonder opslag, `?noload` = indeling laden mislukt), `npm test`, `npm run build`.
