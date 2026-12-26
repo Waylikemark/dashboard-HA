@@ -3,7 +3,7 @@ import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { defineConfig } from "vite";
 
 // Builds the pdf library into a file of its own, before the dashboard (npm run build). Its name contains a code of its content, so it only
-// changes when the library does. calm-dashboard-files.txt lists it for ha/update.py.
+// changes when the library does. calm-dashboard-files.txt tells the dashboard its name.
 const NAME = "calm-dashboard-pdf.js";
 export default defineConfig({
   define: { "process.env.NODE_ENV": JSON.stringify("production") },

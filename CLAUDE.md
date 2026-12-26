@@ -11,7 +11,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
 - Wees eerlijk over wat je wel/niet kunt testen. Niets claimen als "opgelost" zonder dat het aantoonbaar is
   (`npm test` of `npm run dev`).
 - Bestanden die in HA geladen worden krijgen een **versie in de bestandsnaam** (`npm run build` regelt dit; alleen de vaste lader
-  heeft geen versie): HA en browsers cachen `/local/` extreem hard. Nooit dezelfde naam hergebruiken.
+  heeft geen versie): HA laat browsers deze bestanden 31 dagen bewaren. Nooit dezelfde naam hergebruiken.
 - Code gaat via een branch en een PR die de eigenaar zelf merget. **Uitzondering: een wijziging in alleen CLAUDE.md** mag Claude zonder goedkeuring zelf
   op `main` zetten, met `[skip ci]` in de commit (dan wordt er niet onnodig gebouwd en uitgerold).
 - **Versie en docs horen bij elke PR met code:** verhoog het nummer met `npm version <nummer> --no-git-tag-version` (iets nieuws = middelste nummer, reparatie = laatste) en
@@ -76,9 +76,9 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   bij een herhaling), anders het schema (vanaf een kwartier voor de start); nog niet bekend = blokken met `when` nog niet tonen. Race control komt uit het hele logboek (`race_control_log/get` plus events), want de dataset heeft maar vijf berichten; berichten blijven Engels.
   Tv-vertraging (`f1/delay.js`) gaat via vier entiteiten, opgezocht met `f1_sensor/entities` (namen verschillen per installatie), en geldt voor alle schermen. Meten kan alleen als het zin heeft: vóór de start op de start, tijdens race of sprint op de volgende ronde.
   Nog niet getest met een echte sessie (winterstop; eerste race 14 maart 2027). FIA-documenten (`f1/documents.js`): tikken opent de pdf in `Detail/DocumentSheet.jsx`, een eigen blad op volle hoogte. We tekenen de pagina's
-  zelf (`src/pdf/`, pdf.js): in een `iframe` toont een iPhone alleen de eerste pagina en kun je niet zoomen (gemeld door de eigenaar op 1.13.0). HA haalt de pdf op (`shell_command.calm_dashboard_pdf` → `ha/pdf.py`, alleen fia.com, komt als base64 terug), want een browser
-  mag geen bestanden van een andere site lezen. pdf.js (2,4 MB) is een los bestand (`vite.pdf.config.js`, gebouwd vóór het dashboard), pas geladen bij het openen; `calm-dashboard-files.txt` noemt zulke bestanden voor `ha/update.py`. Ontbreekt een van de twee, dan valt het blad terug
-  op de `iframe` (zonder `sandbox`, want Chrome toont daarin geen pdf), met een aanwijzing voor beheerders. Alleen https-links naar fia.com (`safeUrl`). Alleen pagina's in de buurt van het beeld zijn getekend (geheugen van een iPhone). Demo: `?f1=nopdf` = zonder HA-bestanden.
+  zelf (`src/pdf/`, pdf.js): in een `iframe` toont een iPhone alleen de eerste pagina en kun je niet zoomen (gemeld door de eigenaar op 1.13.0). HA haalt de pdf op (websocket-opdracht `calm_dashboard/pdf` → `pdf.py` van de integratie, alleen fia.com, komt als base64 terug), want een browser
+  mag geen bestanden van een andere site lezen. pdf.js (2,4 MB) is een los bestand (`vite.pdf.config.js`, gebouwd vóór het dashboard), pas geladen bij het openen; het gaat mee in de zip. Ontbreekt een van de twee, dan valt het blad terug
+  op de `iframe` (zonder `sandbox`, want Chrome toont daarin geen pdf), met een uitleg. Alleen https-links naar fia.com (`safeUrl`). Alleen pagina's in de buurt van het beeld zijn getekend (geheugen van een iPhone). Demo: `?f1=nopdf` = HA kan de pdf niet ophalen.
   Documenten lopen niet mee met de tv-vertraging.
   Onderzoeken en straffen: F1 Sensor wist die lijst (en het logboek van race control) kort na de sessie, dus daarna staat er "Alleen tijdens een sessie". Straffen van later staan alleen in de FIA-documenten. Bewust niet aangevuld uit die documenten of uit de pdf's. Teamradio voorlopig niet: vraagt ongeveer elke 30 dagen opnieuw inloggen met een browserextensie; zelf laten inloggen met een wachtwoord doen we niet.
   Versie 7 van F1 Sensor (nu bèta) schrapt hun losse kaarten.
@@ -110,7 +110,7 @@ Dit bestand wordt automatisch door Claude Code gelezen. Werk het bij als besliss
   vastleggen (deed 1.7.0): dat is alleen vanuit dat account terug te draaien, dus terugzetten werkte niet; `forgetOldStart` ruimt het op. Alleen doorsturen als HA met zijn startpagina of dit dashboard geladen is
   (`launchedAt`, adres waarmee de pagina geladen is), niet via de zijbalk. Eén luisteraar (`listen`) blijft actief zolang HA geladen is, ook op een HA-dashboard, en wisselt meteen, maar alleen een scherm dat de
   vorige keuze toont (`nextPlace`). Grens: is HA rechtstreeks op een HA-dashboard geladen (pagina ververst, of de app opent de laatste pagina), dan draait onze code niet en wisselt het pas bij de volgende keer
-  openen; op te lossen met `frontend: extra_module_url` in `ha/calm_dashboard.yaml` (moet met de hand gekopieerd worden, nog niet gedaan). Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
+  openen; op te lossen door de integratie een extra module te laten laden (`frontend.add_extra_js_url`), nog niet gedaan. Back-up bevat alle weergaves; een oude back-uptekst (één indeling) vervangt alleen de getoonde weergave.
   Getest in een echte HA met een tablet-account door de eigenaar (23-12-2026). Demo: `?tablet` is het account zonder beheerrechten.
 - Liquid glass is nagebootst met vervaging en randlicht; echte lichtbreking (SVG-filter) werkt niet in Safari.
 - Lamp: de hele kaart krijgt de kleur van het licht, vulling = helderheid. Aan is minstens 1%. Aan zonder gemelde helderheid = vol (bewuste keuze van de eigenaar: leeg zou "uit" lijken, en in een groep waar alleen een niet-dimbare lamp brandt, brandt die ook vol); de tekst zegt dan "Aan", geen percentage. Eigen iconen in `icons/lamps.jsx`, gekozen op naam. Gebouwen uit Roermond (`icons/roermond.jsx`, overgetrokken silhouetten): `Skyline` (id `skyline-roermond`, kathedraal + Munsterkerk),
@@ -264,11 +264,14 @@ zoals een voorlopige racetijd: die tonen we, met een korte vermelding dat hij vo
 5. [ ] Later, geen haast: meerdere voorwaarden per tegel (nu één, `showIf`).
 
 ## Uitrollen naar Home Assistant
-Push naar `main` → GitHub Actions test en bouwt → tak `ha` (alleen gebouwde bestanden) → GitHub-webhook naar HA
-(event "Workflow runs"; HA reageert alleen op `completed`) → HA haalt op met `ha/update.py` (ook bij opstarten, of script "Dashboard bijwerken"). Bewust geen vast interval.
-Dus: **een push naar `main` staat binnen enkele minuten live.** Alleen pushen als de eigenaar erom vraagt.
-Het seintje komt bewust niet uit een Actions-stap: die servers worden door Cloudflare geweerd, en de logs zijn openbaar.
-Wijzigt `ha/`, dan moeten die bestanden in HA opnieuw met de hand gekopieerd worden.
+Eén manier voor iedereen, ook voor de eigenaar: de Marketplace van HA (voorheen HACS), als eigen repository (besluit 26-12-2026).
+- `custom_components/calm_dashboard/` is een kleine integratie: zet de pagina in de zijbalk (`/calm`, component `calm-dashboard`; niet wijzigen) en haalt pdf's op. Het dashboard zelf zit in de map `www`,
+  die alleen in de zip van een release bestaat (`scripts/package.sh`). Versie in `manifest.json` van de repo is altijd 0.0.0; de zip krijgt die uit `package.json`.
+- Merge naar `main` → GitHub test, bouwt en maakt release `v<versie>` als **pre-release** (`build.yml`). De eigenaar heeft testversies aan staan, anderen (zoals zijn ouders) niet. Vrijgeven = het vinkje
+  "Set as a pre-release" uitzetten. **Dat doet de eigenaar, of Claude alleen als hij erom vraagt.** Bestaat de versie al, dan gebeurt er niets.
+- HA vraagt na elke update om een herstart. Alleen nodig als er Python in `custom_components/` wijzigt; **zet dat dan bij die versie in `CHANGELOG.md`** ("Herstart nodig"). Verder leest de lader bij elk openen het versiebestand.
+- De tekst van een release is het bovenste stuk van `CHANGELOG.md`.
+- De integratie is nog niet in een echte HA getest (alleen vergeleken met de broncode van HA).
 
 Draaien: `npm run dev` (demohuis, of je eigen huis uit `local/mockHome.js`; `?demo` = altijd demohuis, `?error` = HA weigert alles,
 `?alarm`, `?fast`, `?guest`, `?tablet`, `?nomap`, `?f1=...`, `?old` = HA zonder opslag, `?noload` = indeling laden mislukt), `npm test`, `npm run build`.

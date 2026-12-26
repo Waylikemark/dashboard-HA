@@ -1,0 +1,13 @@
+{
+  "domain": "calm_dashboard",
+  "name": "Calm Dashboard",
+  "codeowners": ["@Waylikemark"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "documentation": "https://github.com/Waylikemark/dashboard-HA",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Waylikemark/dashboard-HA/issues",
+  "single_config_entry": true,
+  "version": "0.0.0"
+}

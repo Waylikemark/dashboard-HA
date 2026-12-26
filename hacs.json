@@ -1,0 +1,12 @@
+{
+  "name": "Calm Dashboard",
+  "country": [
+    "NL",
+    "BE"
+  ],
+  "homeassistant": "2026.11.0",
+  "zip_release": true,
+  "filename": "calm_dashboard.zip",
+  "hide_default_branch": true,
+  "render_readme": true
+}

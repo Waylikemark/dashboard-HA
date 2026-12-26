@@ -8,7 +8,7 @@ import GlassButton from "../GlassButton/GlassButton.jsx";
 import { settle, velocityOf } from "./detents.js";
 
 // A pdf in a sheet, always at full height. We draw the pages ourselves (pdf/), because an iPhone shows only the first page of an embedded pdf
-// and does not let you zoom. If that does not work (Home Assistant cannot fetch it, see ha/pdf.py), the browser shows the pdf in an iframe
+// and does not let you zoom. If that does not work (Home Assistant cannot fetch it, see pdf.py of the integration), the browser shows the pdf in an iframe
 // after all. Not in a sandbox: Chrome then refuses to show a pdf. That is why only links to the FIA get here (safeUrl in f1/documents.js).
 // The sheet is pulled down by its title: in the pdf your finger scrolls and zooms.
 export default function DocumentSheet({ doc, close }) {
@@ -89,7 +89,7 @@ export default function DocumentSheet({ doc, close }) {
           {pdf ? <PdfPages document={pdf} title={doc.title} /> : <p>Laden…</p>}
           {failed && <iframe title={doc.title} src={doc.url} allow="fullscreen" />}
         </div>
-        {failed && hass.user?.is_admin && <p className="document-hint">Zie je maar één pagina? Dan mist Home Assistant nog twee bestanden: zie "FIA-documenten" in de README.</p>}
+        {failed && <p className="document-hint">Home Assistant kon dit document niet ophalen. Je ziet nu wat de browser zelf toont; op een iPhone is dat alleen de eerste pagina.</p>}
         <a className="detail-more document-away" href={doc.url} target="_blank" rel="noopener noreferrer">Open buiten het dashboard</a>
       </Glass>
     </div>

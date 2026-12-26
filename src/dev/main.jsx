@@ -269,7 +269,7 @@ const authList = () =>
 function callWS(msg) {
   if (msg.type === "map_tiles/access_token") return QUERY.has("nomap") ? Promise.reject({ code: "unknown_command" }) : Promise.resolve({ token: "demo" });
   if (msg.type === "f1_sensor/race_control_log/get") return f1Log();
-  if (msg.type === "call_service" && msg.service === "calm_dashboard_pdf") return f1Pdf();
+  if (msg.type === "calm_dashboard/pdf") return f1Pdf();
   if (msg.type === "f1_sensor/entities") return f1Entities();
   if (msg.type === "manifest/get") return Promise.resolve({ domain: msg.integration, version: "6.3.2" });
   if (msg.type === "config/auth/list") return authList();

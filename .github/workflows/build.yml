@@ -1,18 +1,17 @@
-# On every push to main: test, build and put the built files on the "ha" branch.
-# When this is done, GitHub itself calls Home Assistant (a webhook in the settings of the repo, see README.md).
-# If a test fails, nothing changes at home.
-name: Test and build
+# On every push to main: test, build and publish the version of package.json as a release on GitHub, for the Marketplace of Home Assistant.
+# A new version is a pre-release: only installations that ask for pre-releases get it. Good? Then clear "Set as a pre-release" on GitHub,
+# and everyone gets exactly the same files. If a test fails, or the version already exists, nothing is published.
+name: Test and release
 on:
   push:
     branches: [main]
   workflow_dispatch:
 concurrency:
-  group: build
-  cancel-in-progress: true
+  group: release # never two at the same time, and never stop one halfway
 permissions:
   contents: write
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,13 +22,18 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Publish to the "ha" branch
+      - run: scripts/package.sh
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp -r dist "$RUNNER_TEMP/ha"
-          cd "$RUNNER_TEMP/ha"
-          git init -q -b ha
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -q -m "Built from $GITHUB_SHA"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ha
+          version="v$(node -p 'require("./package.json").version')"
+          if gh release view "$version" > /dev/null 2>&1; then
+            echo "::notice::$version already exists, nothing published"
+            exit 0
+          fi
+          # The very first one is a normal release: without any, the Marketplace has nothing to install.
+          kind=--prerelease
+          if [ -z "$(gh release list --limit 1)" ]; then kind=--latest; fi
+          node scripts/release-notes.mjs > notes.md
+          gh release create "$version" calm_dashboard.zip --target "$GITHUB_SHA" --title "$version" --notes-file notes.md "$kind"

@@ -139,7 +139,7 @@ export function f1Subscribe(callback, msg) {
 
 // Home Assistant fetching a pdf: here a small pdf of four pages, made on the spot. ?f1=nopdf: these files are not in Home Assistant yet.
 export function f1Pdf() {
-  if (CASE === "nopdf") return Promise.reject({ code: "not_found", message: "Service shell_command.calm_dashboard_pdf not found." });
+  if (CASE === "nopdf") return Promise.reject({ code: "unknown_command", message: "Unknown command." });
   const pages = [1, 2, 3, 4];
   const text = (n) => `BT /F1 26 Tf 60 760 Td (Nagemaakt document) Tj 0 -40 Td /F1 13 Tf (Pagina ${n} van ${pages.length}) Tj ${Array.from({ length: 30 }, (_, i) => `0 -21 Td (Regel ${i + 1}: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.) Tj`).join(" ")} ET`;
   const objects = [
@@ -150,5 +150,5 @@ export function f1Pdf() {
   const starts = objects.map((o, i) => { const at = out.length; out += `${i + 1} 0 obj${o}endobj\n`; return at; });
   const xref = out.length;
   out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${starts.map((s) => `${String(s).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size ${objects.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
-  return new Promise((r) => setTimeout(() => r({ response: { returncode: 0, stdout: btoa(out), stderr: "" } }), 400));
+  return new Promise((r) => setTimeout(() => r({ content: btoa(out) }), 400));
 }

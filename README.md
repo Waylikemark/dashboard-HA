@@ -12,8 +12,7 @@ Een rustig dashboard in iOS-stijl als eigen pagina in Home Assistant (`panel_cus
 - Het toont alleen standen die Home Assistant echt heeft gemeld.
 - Instellingen staan in Home Assistant en gelden op al je apparaten.
 
-Nodig: Home Assistant 2025.12 of nieuwer. De kaart bij personen heeft een nieuwere versie nodig (werkt in elk geval vanaf 2026.9); zonder kaart
-werkt de rest gewoon. De teksten op het scherm zijn Nederlands.
+Nodig: Home Assistant 2026.11 of nieuwer. De teksten op het scherm zijn Nederlands.
 
 ## Bekijken zonder Home Assistant
 
@@ -26,40 +25,37 @@ Je ziet dan een verzonnen huis. Wat je instelt, blijft in je browser.
 
 ## Installeren
 
-Het dashboard komt naast je bestaande dashboards te staan.
+Het dashboard komt naast je bestaande dashboards te staan. Je installeert het met de Marketplace, die in Home Assistant zit.
 
-1. **Bestanden in Home Assistant** (met File editor, Studio Code Server of Samba):
-   - `ha/update.py` naar `/config/calm-dashboard/update.py`
-   - `ha/calm_dashboard.yaml` naar `/config/packages/calm_dashboard.yaml`
-   - `ha/pdf.py` naar `/config/calm-dashboard/pdf.py` (alleen nodig voor de FIA-documenten van F1)
-   - een lege map `/config/www`, als die er nog niet is
-2. **Webhookcode.** Verzin een lange, willekeurige code (bijvoorbeeld met `openssl rand -hex 32`) en zet in `/config/secrets.yaml`:
+1. Ga naar **Instellingen › Marketplace** en voeg in het menu een eigen repository toe: `https://github.com/Waylikemark/dashboard-HA`,
+   soort *Integratie*.
+2. Open **Calm Dashboard** en download het. Vraagt Home Assistant om een herstart, doe die dan.
+3. Ga naar **Instellingen › Apparaten en diensten › Integratie toevoegen** en kies **Calm Dashboard**. Daarna staat **Dashboard** in de zijbalk.
+4. Open het dashboard en voeg via het tandwiel rechtsboven je tabbladen en tegels toe. Dat kan alleen als beheerder.
 
-   ```yaml
-   calm_dashboard_webhook: DE_CODE
-   ```
+## Overstappen van de oude installatie
 
-3. **In `configuration.yaml`**, onder het blok `homeassistant:` (maak het als het er niet is):
+Alleen nodig als je het dashboard vóór versie 1.18.0 met de hand hebt geïnstalleerd (`calm_dashboard.yaml` en `update.py`). Je indeling staat in
+Home Assistant zelf en blijft bewaard.
 
-   ```yaml
-   homeassistant:
-     packages: !include_dir_named packages
-   ```
+1. Maak een back-up van Home Assistant, en kopieer de tekst bij Instellingen › Back-up van het dashboard.
+2. Doe stap 1 en 2 van *Installeren*. Het oude dashboard blijft nog gewoon werken.
+3. Verwijder `/config/packages/calm_dashboard.yaml` en herstart Home Assistant. Het dashboard is nu even weg.
+4. Doe stap 3 van *Installeren* en open het dashboard. Bij Instellingen › Versie van dit dashboard staat 1.18.0 of hoger.
 
-4. Controleer de configuratie en herstart Home Assistant. Na het opstarten haalt hij het dashboard op en staat
-   **Dashboard** in de zijbalk.
-5. Open het dashboard en voeg via het tandwiel rechtsboven je tabbladen en tegels toe. Dat kan alleen als beheerder.
+Werkt alles, dan kan dit weg:
 
-## FIA-documenten
+| Waar | Wat |
+|---|---|
+| `/config` | de map `calm-dashboard` |
+| `/config/www` | alle bestanden die met `calm-dashboard` beginnen |
+| `secrets.yaml` | de regel `calm_dashboard_webhook` |
+| `configuration.yaml` | de regel `packages: ...`, maar alleen als er niets anders in de map `packages` staat |
+| GitHub › Settings › Webhooks | de webhook naar je Home Assistant |
+| Cloudflare › IP access rules | de regels voor GitHub, als je ze alleen hiervoor had gemaakt |
 
-Een iPhone toont van een pdf op een andere site alleen de eerste pagina. Daarom haalt Home Assistant de pdf op bij de FIA en tekent het
-dashboard de pagina's zelf. Had je het dashboard al vóór versie 1.13.1, dan doe je dit één keer:
-
-1. Kopieer deze drie bestanden opnieuw naar Home Assistant: `ha/update.py` en `ha/pdf.py` naar `/config/calm-dashboard/`, en
-   `ha/calm_dashboard.yaml` naar `/config/packages/`.
-2. Start Home Assistant opnieuw. Bij het opstarten haalt het ook het extra bestand op waarmee het dashboard pdf's kan tekenen.
-
-`pdf.py` haalt alleen pdf's van fia.com op.
+Een tegel met het script *Dashboard bijwerken* toont daarna "Niet gevonden"; haal die weg. Werkt het niet? Zet `calm_dashboard.yaml` terug,
+verwijder de integratie en herstart: dan heb je het oude dashboard weer.
 
 ## Weergaven en accounts
 
@@ -77,37 +73,22 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](CHANGELOG.md). Welke ver
 dashboard, bijvoorbeeld `1.7.0 (a1b2c3d4)`. De code tussen haakjes hoort bij precies één bouw: is die op twee apparaten gelijk, dan draaien
 ze hetzelfde.
 
-Home Assistant haalt de nieuwste versie op bij het opstarten, en als je het script **Dashboard bijwerken** start.
-Gaat er iets mis, dan krijg je een melding met de reden en blijft de oude versie werken.
+Is er een nieuwe versie, dan toont Home Assistant een update. Dat kan tot twee dagen duren; ververs de repository in de Marketplace om meteen te
+kijken. Na het bijwerken vraagt Home Assistant om een herstart. Meestal is die niet nodig en is het genoeg om het dashboard opnieuw te
+openen (sluit de app op je telefoon helemaal af). Is een herstart wel nodig, dan staat dat bij de versie.
 
-### Meteen bijwerken na een push (voor je eigen repo of fork)
+Terug naar een eerdere versie: download hem opnieuw in de Marketplace en kies het versienummer.
 
-Elke push naar `main` wordt door GitHub getest en gebouwd (`.github/workflows/build.yml`). Het resultaat staat in de tak `ha`.
-Daarna kan GitHub je Home Assistant een seintje geven. Je Home Assistant moet daarvoor van buitenaf bereikbaar zijn.
+**Testversies.** Nieuwe versies komen eerst uit als testversie (*pre-release*). Wil je die ook, kies dan in het menu van de repository om
+pre-releases mee te nemen.
 
-1. Gebruik je een fork? Zet dan je eigen repo bij `REPO` in `ha/update.py`.
-2. Ga op GitHub naar Settings › Webhooks › Add webhook en vul in:
-   - **Payload URL:** `https://JOUW-HA-ADRES/api/webhook/DE_CODE`
-   - **Content type:** `application/json` (anders reageert Home Assistant niet)
-   - **Secret:** leeg laten
-   - **Which events:** *Let me select individual events* › alleen **Workflow runs** (zet *Pushes* uit)
+### Een versie uitbrengen (voor de eigenaar van de repo)
 
-Werkt het? Start op GitHub de bouw opnieuw (Actions › Test and build › Run workflow) en kijk in HA of de automatisering
-"Dashboard automatisch bijwerken" net is uitgevoerd. Bij de webhook op GitHub staat onder *Recent Deliveries* welk antwoord
-er terugkwam. Alleen een 200 bewijst niets: HA antwoordt ook zo op een webhook die hij niet kent.
+1. Merge een PR met een nieuw versienummer. GitHub test en bouwt (`.github/workflows/build.yml`) en zet de versie als *pre-release* bij
+   Releases. De allereerste is meteen een gewone versie.
+2. Goed bevonden? Open die versie bij Releases, kies *Edit* en zet *Set as a pre-release* uit. Iedereen krijgt dan precies dezelfde bestanden.
 
-**Achter Cloudflare** kan Bot Fight Mode het seintje tegenhouden (403 bij *Recent Deliveries*). Een *custom rule* helpt daar niet
-tegen, *IP access rules* wel. Laat deze drie toe (*Allow*), alleen voor je eigen domein: `AS36459`, `9.234.106.0/24` en
-`9.234.98.0/24`. Ze staan onder Security › Security rules › Create rule › IP access rules. Die keuze verschijnt pas als je al zo'n
-regel hebt; maak de eerste anders via de [API](https://developers.cloudflare.com/api/resources/firewall/subresources/access_rules/methods/create/).
-Deze adressen slaan daarna ook je andere Cloudflare-regels over. GitHub kan ze wijzigen: de actuele lijst staat bij `hooks` op
-<https://api.github.com/meta>.
-
-Zet de webhookcode en het adres van je Home Assistant nooit in de repo zelf.
-
-Terug naar een eerdere versie: draai de wijziging terug in git (`git revert`) en push.
-
-Met de hand kan ook: `npm run build`, kopieer `dist/` naar `/config/www/` en zet `calm-dashboard-version.txt` er als laatste neer.
+Zelf een installeerbaar bestand maken: `npm run build` en daarna `scripts/package.sh`.
 
 ## Back-up van je indeling
 

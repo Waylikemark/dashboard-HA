@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Builds these files into dist/. Copy all of them to /config/www/ in Home Assistant:
-//   calm-dashboard.js                small loader (the file you name in configuration.yaml)
+// Builds these files into dist/. scripts/package.sh puts them in the folder www of the integration:
+//   calm-dashboard.js                small loader (the file the integration registers)
 //   calm-dashboard-app-<version>.js  the dashboard itself
 //   calm-dashboard-version.txt       version number of the dashboard
 //   calm-dashboard-pdf-<code>.js     for showing pdfs, only loaded when needed (vite.pdf.config.js, built just before this)
-//   calm-dashboard-files.txt         names of such extra files, for ha/update.py
+//   calm-dashboard-files.txt         names of such extra files, only used while building
 //
-// Why a loader? Home Assistant lets browsers and the app keep files from /local for 31 days.
+// Why a loader? Home Assistant lets browsers and the app keep files for 31 days.
 // The loader never changes; it requests the (tiny) version number every time and then loads the
 // right version of the dashboard. Updating = replacing files, without restarting Home Assistant.
 const LOADER = `// Loader for calm-dashboard: always loads the latest version (see vite.config.js).
