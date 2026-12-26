@@ -1,0 +1,12 @@
+{
+  "name": "Rura Dash",
+  "country": [
+    "NL",
+    "BE"
+  ],
+  "homeassistant": "2026.11.0",
+  "zip_release": true,
+  "filename": "rura_dash.zip",
+  "hide_default_branch": true,
+  "render_readme": true
+}

@@ -1,6 +1,6 @@
 import { useHass } from "./HassContext.jsx";
 
-// Home Assistant gives the panel a `route`, for example { prefix: "/calm", path: "/tab/kitchen" }.
+// Home Assistant gives the panel a `route`, for example { prefix: "/rura-dash", path: "/tab/kitchen" }.
 // Navigating this way makes the back button and direct links work too.
 
 export function useRoute() {
@@ -25,7 +25,7 @@ export function useNavigate() {
 export function navigateTo(path, { replace = false } = {}) {
   const url = path || "/";
   if (replace) history.replaceState(history.state, "", url);
-  else history.pushState({ calmDashboard: true }, "", url);
+  else history.pushState({ ruraDash: true }, "", url);
   window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace } }));
 }
 
@@ -35,7 +35,7 @@ export function navigateTo(path, { replace = false } = {}) {
 export function useGoBack(parent = "") {
   const navigate = useNavigate();
   return (to = parent) => {
-    if (history.state?.calmDashboard) history.back();
+    if (history.state?.ruraDash) history.back();
     else navigate(typeof to === "string" ? to : parent, { replace: true });
   };
 }

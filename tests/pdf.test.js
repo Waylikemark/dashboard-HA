@@ -20,15 +20,15 @@ describe("zooming in a pdf", () => {
 
 describe("fetching a pdf through Home Assistant", () => {
   it("asks once, and hands out a fresh copy every time", async () => {
-    const callWS = vi.fn(async () => ({ response: { returncode: 0, stdout: btoa("%PDF-") } }));
+    const callWS = vi.fn(async () => ({ content: btoa("%PDF-") }));
     const first = await fetchPdf({ callWS }, "https://www.fia.com/a.pdf");
     first.fill(0); // pdf.js takes the bytes away
     expect(String.fromCharCode(...(await fetchPdf({ callWS }, "https://www.fia.com/a.pdf")))).toBe("%PDF-");
     expect(callWS).toHaveBeenCalledTimes(1);
-    expect(callWS.mock.calls[0][0]).toMatchObject({ service: "calm_dashboard_pdf", service_data: { url: "https://www.fia.com/a.pdf" }, return_response: true });
+    expect(callWS).toHaveBeenCalledWith({ type: "rura_dash/pdf", url: "https://www.fia.com/a.pdf" });
   });
   it("fails when Home Assistant could not get it, and does not remember that", async () => {
-    const callWS = vi.fn(async () => ({ response: { returncode: 1, stdout: "", stderr: "De FIA gaf fout 404" } }));
+    const callWS = vi.fn(() => Promise.reject(new Error("De FIA gaf fout 404")));
     await expect(fetchPdf({ callWS }, "https://www.fia.com/b.pdf")).rejects.toThrow("404");
     await expect(fetchPdf({ callWS }, "https://www.fia.com/b.pdf")).rejects.toThrow();
     expect(callWS).toHaveBeenCalledTimes(2);

@@ -1,11 +1,9 @@
-"""Fetches a pdf of the FIA for the dashboard and prints it as base64.
+"""Fetches a pdf of the FIA for the dashboard.
 
-Runs in Home Assistant (see calm_dashboard.yaml). Needed because a browser may not read files of another site, and an iPhone only shows
-the first page of a pdf that is embedded in a page. Only fetches from fia.com, so it cannot be used to reach anything else.
-Uses nothing but the Python standard library. The messages are in Dutch, because the dashboard can show them to the user.
+Needed because a browser may not read files of another site, and an iPhone only shows the first page of a pdf that is embedded in a page.
+Only fetches from fia.com, so it cannot be used to reach anything else. Blocking: run it in the executor.
+The messages are in Dutch, because the dashboard can show them to the user.
 """
-import base64
-import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,7 +29,7 @@ class SameSite(urllib.request.HTTPRedirectHandler):
 
 def fetch(url, opener=None):
     opener = opener or urllib.request.build_opener(SameSite)
-    request = urllib.request.Request(checked(url), headers={"User-Agent": "Mozilla/5.0 (compatible; calm-dashboard)", "Accept": "application/pdf"})
+    request = urllib.request.Request(checked(url), headers={"User-Agent": "Mozilla/5.0 (compatible; rura-dash)", "Accept": "application/pdf"})
     with opener.open(request, timeout=20) as response:
         content = response.read(MAX_BYTES + 1)
     if len(content) > MAX_BYTES:
@@ -40,13 +38,3 @@ def fetch(url, opener=None):
         raise ValueError("de FIA gaf geen pdf terug")
     return content
 
-
-if __name__ == "__main__":
-    try:
-        if len(sys.argv) != 2:
-            raise ValueError("geef precies één adres op")
-        print(base64.b64encode(fetch(sys.argv[1])).decode())
-    except urllib.error.HTTPError as error:
-        sys.exit(f"De FIA gaf fout {error.code}")
-    except (OSError, ValueError) as error:
-        sys.exit(f"Ophalen mislukt: {error}")

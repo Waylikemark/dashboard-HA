@@ -7,7 +7,7 @@ const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf
 
 describe("version", () => {
   it("shows the code of the build when the file name has one", () => {
-    expect(versionText("1.7.0", "https://ha.example/local/calm-dashboard-app-1.7.0-a1b2c3d4.js")).toBe("1.7.0 (a1b2c3d4)");
+    expect(versionText("1.7.0", "https://ha.example/local/rura-dash-app-1.7.0-a1b2c3d4.js")).toBe("1.7.0 (a1b2c3d4)");
     expect(versionText("1.7.0", "http://localhost:5173/src/version.js")).toBe("1.7.0");
   });
   it("is the same in package.json, package-lock.json and at the top of the changelog", () => {

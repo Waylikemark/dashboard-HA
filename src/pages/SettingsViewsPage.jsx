@@ -73,7 +73,7 @@ function Assignments() {
 function OpenWithUs() {
   const { hass, panel } = useHass();
   const [failed, setFailed] = useState(false);
-  const path = panel?.url_path ?? "calm";
+  const path = panel?.url_path ?? "rura-dash";
   if (opensWithUs(hass, path)) return null;
   const turnOn = () => {
     setFailed(false);

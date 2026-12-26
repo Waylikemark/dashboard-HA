@@ -18,7 +18,7 @@ const USER = QUERY.has("tablet")
 // Test mode: imitates Home Assistant, so you can design without a real installation.
 let states = f1Installed ? { ...initialStates, ...f1States } : initialStates;
 
-const el = document.createElement("calm-dashboard");
+const el = document.createElement("rura-dash");
 document.body.appendChild(el);
 
 function change(id, changes) {
@@ -188,7 +188,7 @@ function callService(domain, service, data = {}) {
 const OLD = new URLSearchParams(location.search).has("old");
 // ?noload: loading the settings fails, saving would work.
 const NO_LAYOUT = new URLSearchParams(location.search).has("noload");
-const STORAGE_KEY = "calm-mock-system-data";
+const STORAGE_KEY = "rura-mock-system-data";
 const INITIAL_STORAGE = { calm_dashboard: layout };
 const systemStore = (() => {
   try {
@@ -236,7 +236,7 @@ window.addEventListener("storage", (ev) => {
 });
 
 // Home Assistant user data, per account, kept in this browser.
-const USER_KEY = `calm-mock-user-data-${USER.id}`;
+const USER_KEY = `rura-mock-user-data-${USER.id}`;
 const userStore = (() => {
   try {
     return JSON.parse(localStorage.getItem(USER_KEY)) ?? {};
@@ -269,7 +269,7 @@ const authList = () =>
 function callWS(msg) {
   if (msg.type === "map_tiles/access_token") return QUERY.has("nomap") ? Promise.reject({ code: "unknown_command" }) : Promise.resolve({ token: "demo" });
   if (msg.type === "f1_sensor/race_control_log/get") return f1Log();
-  if (msg.type === "call_service" && msg.service === "calm_dashboard_pdf") return f1Pdf();
+  if (msg.type === "rura_dash/pdf") return f1Pdf();
   if (msg.type === "f1_sensor/entities") return f1Entities();
   if (msg.type === "manifest/get") return Promise.resolve({ domain: msg.integration, version: "6.3.2" });
   if (msg.type === "config/auth/list") return authList();
@@ -348,7 +348,7 @@ const allPanels = [
   { url_path: "dashboard-demo", component_name: "lovelace", title: "Oud dashboard", config: { mode: "storage" } },
   { url_path: "dashboard-admin", component_name: "lovelace", title: "Beheer", config: { mode: "storage" }, require_admin: true },
   { url_path: "history", component_name: "history", title: "Geschiedenis", config: null },
-  { url_path: "calm", component_name: "custom", title: "Dashboard", config: {} },
+  { url_path: "rura-dash", component_name: "custom", title: "Dashboard", config: {} },
 ];
 const panels = Object.fromEntries(allPanels.filter((p) => USER.is_admin || !p.require_admin).map((p) => [p.url_path, p]));
 
@@ -361,12 +361,12 @@ function hassUrl(path) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-// As in Home Assistant: the address determines the route (prefix "" instead of "/calm").
+// As in Home Assistant: the address determines the route (prefix "" instead of "/rura-dash").
 const elsewhere = document.createElement("p"); // stands in for a page of Home Assistant itself
 const parent = el.parentNode;
 function update() {
   const page = panels[location.pathname.split("/")[1]];
-  const away = page && page.url_path !== "calm";
+  const away = page && page.url_path !== "rura-dash";
   elsewhere.textContent = away ? `Home Assistant: ${page.title}` : "";
   // Home Assistant removes our element when another page is shown, and creates it again later.
   if (away) { el.remove(); parent.append(elsewhere); return; }
@@ -374,7 +374,7 @@ function update() {
   if (!el.isConnected) parent.append(el);
   el.narrow = window.innerWidth < 870;
   el.route = { prefix: "", path: location.pathname === "/" ? "" : location.pathname };
-  el.panel = { url_path: "calm" };
+  el.panel = { url_path: "rura-dash" };
   el.hass = {
     states: ALARM ? { ...states, [leakSensor]: { ...states[leakSensor], state: "on" } } : states, areas, devices, entities, user: USER, callService, callWS, connection, panels, hassUrl, config: { components: f1Installed ? ["f1_sensor"] : [] },
     userData: userStore.core ?? {}, systemData: systemStore.core ?? {},

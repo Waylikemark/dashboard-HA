@@ -11,3 +11,6 @@ CLAUDE.local.md
 .claude/
 secrets.yaml
 token.txt
+
+# Made by scripts/package.sh
+rura_dash.zip

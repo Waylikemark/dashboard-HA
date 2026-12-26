@@ -13,7 +13,7 @@ const panels = {
   old: { url_path: "old", component_name: "lovelace", title: "Oud", config: { mode: "yaml" } },
   admin: { url_path: "admin", component_name: "lovelace", title: "Beheer", config: { mode: "storage" }, require_admin: true },
   history: { url_path: "history", component_name: "history", title: "history" },
-  calm: { url_path: "calm", component_name: "custom", title: "Dashboard", config: {} },
+  "rura-dash": { url_path: "rura-dash", component_name: "custom", title: "Dashboard", config: {} },
 };
 // Imitates the storage of Home Assistant for one account.
 function home(user = {}, system = {}) {
@@ -38,29 +38,29 @@ describe("dashboards of Home Assistant", () => {
 });
 
 describe("going to the chosen dashboard", () => {
-  const next = (o) => nextPlace({ ourPath: "calm", panels, launched: false, ...o });
+  const next = (o) => nextPlace({ ourPath: "rura-dash", panels, launched: false, ...o });
   it("knows whether Home Assistant was opened with the start page", () => {
-    for (const u of ["https://ha.example/", "https://ha.example/?external_auth=1", "https://ha.example/calm", "https://ha.example/calm/tab/x"]) expect(launchedAt(u, "calm")).toBe(true);
-    for (const u of ["https://ha.example/energy", "https://ha.example/config/x", "https://ha.example/calm/settings/views"]) expect(launchedAt(u, "calm")).toBe(false);
+    for (const u of ["https://ha.example/", "https://ha.example/?external_auth=1", "https://ha.example/rura-dash", "https://ha.example/rura-dash/tab/x"]) expect(launchedAt(u, "rura-dash")).toBe(true);
+    for (const u of ["https://ha.example/energy", "https://ha.example/config/x", "https://ha.example/rura-dash/settings/views"]) expect(launchedAt(u, "rura-dash")).toBe(false);
   });
   it("goes there on opening, but stays when someone comes here through the sidebar", () => {
-    expect(next({ wish: "old", launched: true, at: "/calm" })).toBe("old");
-    expect(next({ wish: "old", at: "/calm" })).toBeNull();
-    expect(next({ wish: null, launched: true, at: "/calm" })).toBeNull();
+    expect(next({ wish: "old", launched: true, at: "/rura-dash" })).toBe("old");
+    expect(next({ wish: "old", at: "/rura-dash" })).toBeNull();
+    expect(next({ wish: null, launched: true, at: "/rura-dash" })).toBeNull();
   });
   it("switches a screen that is on: to Home Assistant, to another one, and back to this dashboard", () => {
-    expect(next({ wish: "old", previous: null, at: "/calm/tab/kitchen" })).toBe("old");
+    expect(next({ wish: "old", previous: null, at: "/rura-dash/tab/kitchen" })).toBe("old");
     expect(next({ wish: "home", previous: "old", at: "/old/0" })).toBe("home");
-    expect(next({ wish: null, previous: "home", at: "/home" })).toBe("calm");
+    expect(next({ wish: null, previous: "home", at: "/home" })).toBe("rura-dash");
   });
   it("leaves alone who is somewhere else or in the settings, and does nothing without a change", () => {
     expect(next({ wish: null, previous: "home", at: "/history" })).toBeNull();
-    expect(next({ wish: null, previous: "home", at: "/calm" })).toBeNull();
-    expect(next({ wish: "old", previous: null, at: "/calm/settings/views" })).toBeNull();
-    expect(next({ wish: "old", previous: "old", at: "/calm" })).toBeNull();
+    expect(next({ wish: null, previous: "home", at: "/rura-dash" })).toBeNull();
+    expect(next({ wish: "old", previous: null, at: "/rura-dash/settings/views" })).toBeNull();
+    expect(next({ wish: "old", previous: "old", at: "/rura-dash" })).toBeNull();
   });
   it("stays when the dashboard is gone or not allowed", () => {
-    expect(next({ wish: "gone", launched: true, at: "/calm" })).toBeNull();
+    expect(next({ wish: "gone", launched: true, at: "/rura-dash" })).toBeNull();
   });
 });
 
@@ -80,8 +80,8 @@ describe("the start page that version 1.7.0 stored for the account", () => {
   });
   it("sets the start page for everyone without losing other system data", async () => {
     const hass = home({}, { core: { other: 1 } });
-    await openEveryoneWithUs(hass, "calm");
-    expect(hass.data.system.core).toEqual({ other: 1, default_panel: "calm" });
+    await openEveryoneWithUs(hass, "rura-dash");
+    expect(hass.data.system.core).toEqual({ other: 1, default_panel: "rura-dash" });
   });
 });
 
